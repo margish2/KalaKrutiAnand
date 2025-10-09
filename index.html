@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chaniya Choli Couture - Custom Indian Fashion</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-brand">
+                <h2>✨ Chaniya Choli Couture</h2>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-link" data-section="home">Home</button>
+                <button class="nav-link" data-section="catalog">Shop</button>
+                <button class="nav-link" data-section="customizer">Customize</button>
+                <button class="nav-link" data-section="appointments">Book Visit</button>
+                <button class="nav-link" data-section="contact">Contact</button>
+                <div class="nav-actions">
+                    <button class="nav-link" data-section="account">Account</button>
+                    <button class="cart-btn" data-section="cart">
+                        🛒 Cart (<span id="cart-count">0</span>)
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Home Section -->
+    <section id="home" class="section active">
+        <!-- Hero Section -->
+        <div class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h1>Exquisite Chaniya Choli Collections</h1>
+                    <p>Create your perfect traditional outfit with our custom designs, premium fabrics, and expert craftsmanship</p>
+                    <div class="hero-actions">
+                        <button class="btn btn--primary btn--lg" data-section="customizer">Design Your Own</button>
+                        <button class="btn btn--outline btn--lg" data-section="catalog">Browse Collections</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Featured Collections -->
+        <div class="container">
+            <section class="featured-section">
+                <h2>Featured Collections</h2>
+                <div class="featured-grid" id="featured-products"></div>
+            </section>
+
+            <!-- Navratri Colors -->
+            <section class="navratri-section">
+                <h2>Navratri Color Guide</h2>
+                <div class="navratri-colors" id="navratri-colors"></div>
+            </section>
+
+            <!-- Testimonials -->
+            <section class="testimonials-section">
+                <h2>What Our Customers Say</h2>
+                <div class="testimonials-grid" id="testimonials"></div>
+            </section>
+        </div>
+    </section>
+
+    <!-- Product Catalog -->
+    <section id="catalog" class="section">
+        <div class="container">
+            <div class="catalog-header">
+                <h1>Our Collections</h1>
+                <div class="filters">
+                    <select id="fabric-filter" class="form-control">
+                        <option value="">All Fabrics</option>
+                    </select>
+                    <select id="pattern-filter" class="form-control">
+                        <option value="">All Patterns</option>
+                    </select>
+                    <select id="price-filter" class="form-control">
+                        <option value="">All Prices</option>
+                        <option value="0-300">$0 - $300</option>
+                        <option value="301-500">$301 - $500</option>
+                        <option value="501+">$501+</option>
+                    </select>
+                </div>
+            </div>
+            <div class="products-grid" id="products-grid"></div>
+        </div>
+    </section>
+
+    <!-- Custom Designer Tool -->
+    <section id="customizer" class="section">
+        <div class="container">
+            <div class="customizer-container">
+                <div class="customizer-nav">
+                    <div class="step-indicator">
+                        <div class="step active" data-step="1">1. Fabric</div>
+                        <div class="step" data-step="2">2. Color</div>
+                        <div class="step" data-step="3">3. Pattern</div>
+                        <div class="step" data-step="4">4. Style</div>
+                        <div class="step" data-step="5">5. Measurements</div>
+                    </div>
+                </div>
+                
+                <div class="customizer-content">
+                    <!-- Step 1: Fabric Selection -->
+                    <div class="customizer-step active" id="step-1">
+                        <h2>Choose Your Fabric</h2>
+                        <div class="fabric-grid" id="fabric-selection"></div>
+                    </div>
+
+                    <!-- Step 2: Color Selection -->
+                    <div class="customizer-step" id="step-2">
+                        <h2>Select Color</h2>
+                        <div class="color-section">
+                            <h3>Navratri Colors</h3>
+                            <div class="color-grid" id="navratri-color-selection"></div>
+                            <h3>Custom Colors</h3>
+                            <div class="color-picker-section">
+                                <input type="color" id="custom-color" class="color-picker">
+                                <div class="selected-colors" id="selected-colors"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Pattern Selection -->
+                    <div class="customizer-step" id="step-3">
+                        <h2>Choose Pattern</h2>
+                        <div class="pattern-grid" id="pattern-selection"></div>
+                    </div>
+
+                    <!-- Step 4: Style Variations -->
+                    <div class="customizer-step" id="step-4">
+                        <h2>Style Preferences</h2>
+                        <div class="style-options">
+                            <div class="style-group">
+                                <h3>Choli Style</h3>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="choli-style" value="halter"> Halter Neck</label>
+                                    <label><input type="radio" name="choli-style" value="sleeveless" checked> Sleeveless</label>
+                                    <label><input type="radio" name="choli-style" value="full-sleeve"> Full Sleeve</label>
+                                </div>
+                            </div>
+                            <div class="style-group">
+                                <h3>Chaniya Length</h3>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="chaniya-length" value="floor" checked> Floor Length</label>
+                                    <label><input type="radio" name="chaniya-length" value="ankle"> Ankle Length</label>
+                                    <label><input type="radio" name="chaniya-length" value="tea"> Tea Length</label>
+                                </div>
+                            </div>
+                            <div class="style-group">
+                                <h3>Dupatta Style</h3>
+                                <div class="radio-group">
+                                    <label><input type="radio" name="dupatta-style" value="plain" checked> Plain</label>
+                                    <label><input type="radio" name="dupatta-style" value="bordered"> Bordered</label>
+                                    <label><input type="radio" name="dupatta-style" value="matching"> Matching Pattern</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 5: Measurements -->
+                    <div class="customizer-step" id="step-5">
+                        <h2>Your Measurements</h2>
+                        <div class="measurement-form">
+                            <div class="measurement-grid" id="measurement-inputs"></div>
+                            <div class="measurement-help">
+                                <h3>Measurement Guide</h3>
+                                <p>For best results, we recommend scheduling a consultation with our expert tailors.</p>
+                                <button class="btn btn--outline" data-section="appointments">Book Consultation</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="customizer-actions">
+                    <button class="btn btn--outline" id="prev-step" style="display: none;">Previous</button>
+                    <div class="customizer-summary">
+                        <div class="price-summary">
+                            <span>Total: $<span id="custom-price">0</span></span>
+                        </div>
+                    </div>
+                    <button class="btn btn--primary" id="next-step">Next</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Appointments -->
+    <section id="appointments" class="section">
+        <div class="container">
+            <h1>Book Your Consultation</h1>
+            <div class="appointment-container">
+                <div class="appointment-options">
+                    <div class="appointment-type">
+                        <h3>Choose Consultation Type</h3>
+                        <div class="radio-group">
+                            <label><input type="radio" name="appointment-type" value="store" checked> Store Visit</label>
+                            <label><input type="radio" name="appointment-type" value="virtual"> Virtual Call</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="appointment-calendar">
+                    <h3>Available Slots</h3>
+                    <div class="calendar-grid" id="appointment-slots"></div>
+                </div>
+                <form class="appointment-form" id="appointment-form">
+                    <div class="form-group">
+                        <label class="form-label">Name *</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone *</label>
+                        <input type="tel" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Special Requirements</label>
+                        <textarea class="form-control" rows="3"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full-width">Book Appointment</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shopping Cart -->
+    <section id="cart" class="section">
+        <div class="container">
+            <h1>Shopping Cart</h1>
+            <div class="cart-content">
+                <div class="cart-items" id="cart-items"></div>
+                <div class="cart-summary">
+                    <div class="cart-total">
+                        <h3>Order Summary</h3>
+                        <div class="total-line">
+                            <span>Subtotal:</span>
+                            <span>$<span id="cart-subtotal">0</span></span>
+                        </div>
+                        <div class="total-line">
+                            <span>Tax:</span>
+                            <span>$<span id="cart-tax">0</span></span>
+                        </div>
+                        <div class="total-line total">
+                            <span>Total:</span>
+                            <span>$<span id="cart-total">0</span></span>
+                        </div>
+                        <button class="btn btn--primary btn--full-width" id="checkout-btn">Proceed to Checkout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Checkout -->
+    <section id="checkout" class="section">
+        <div class="container">
+            <h1>Checkout</h1>
+            <div class="checkout-container">
+                <form class="checkout-form" id="checkout-form">
+                    <div class="checkout-section">
+                        <h3>Contact Information</h3>
+                        <div class="form-group">
+                            <label class="form-label">Email *</label>
+                            <input type="email" class="form-control" required>
+                        </div>
+                    </div>
+
+                    <div class="checkout-section">
+                        <h3>Shipping Address</h3>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label">First Name *</label>
+                                <input type="text" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Last Name *</label>
+                                <input type="text" class="form-control" required>
+                            </div>
+                            <div class="form-group full-width">
+                                <label class="form-label">Address *</label>
+                                <input type="text" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">City *</label>
+                                <input type="text" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">State *</label>
+                                <input type="text" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">ZIP Code *</label>
+                                <input type="text" class="form-control" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="checkout-section">
+                        <h3>Payment Method</h3>
+                        <div class="payment-options">
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="card" checked>
+                                <span>Credit/Debit Card</span>
+                            </label>
+                            <label class="payment-option">
+                                <input type="radio" name="payment-method" value="zelle">
+                                <span>Zelle Payment</span>
+                            </label>
+                        </div>
+
+                        <div class="payment-details" id="card-details">
+                            <div class="form-group">
+                                <label class="form-label">Card Number *</label>
+                                <input type="text" class="form-control" placeholder="1234 5678 9012 3456" required>
+                            </div>
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">Expiry Date *</label>
+                                    <input type="text" class="form-control" placeholder="MM/YY" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">CVV *</label>
+                                    <input type="text" class="form-control" placeholder="123" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="payment-details hidden" id="zelle-details">
+                            <p>Send payment to: <strong>payments@chaniyacolicouture.com</strong></p>
+                            <div class="form-group">
+                                <label class="form-label">Transaction ID *</label>
+                                <input type="text" class="form-control" placeholder="Enter Zelle transaction ID" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn--primary btn--full-width btn--lg">Complete Order</button>
+                </form>
+
+                <div class="checkout-summary">
+                    <h3>Order Summary</h3>
+                    <div class="summary-items" id="checkout-items"></div>
+                    <div class="summary-totals">
+                        <div class="total-line">
+                            <span>Subtotal:</span>
+                            <span>$<span id="checkout-subtotal">0</span></span>
+                        </div>
+                        <div class="total-line">
+                            <span>Tax:</span>
+                            <span>$<span id="checkout-tax">0</span></span>
+                        </div>
+                        <div class="total-line">
+                            <span>Shipping:</span>
+                            <span>Free</span>
+                        </div>
+                        <div class="total-line total">
+                            <span>Total:</span>
+                            <span>$<span id="checkout-total">0</span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- User Account -->
+    <section id="account" class="section">
+        <div class="container">
+            <div class="account-container">
+                <div class="account-sidebar">
+                    <div class="account-nav">
+                        <button class="account-nav-item active" data-tab="login">Login / Register</button>
+                        <button class="account-nav-item" data-tab="profile">Profile</button>
+                        <button class="account-nav-item" data-tab="orders">Order History</button>
+                        <button class="account-nav-item" data-tab="measurements">Saved Measurements</button>
+                    </div>
+                </div>
+                
+                <div class="account-content">
+                    <!-- Login/Register Tab -->
+                    <div class="account-tab active" id="login-tab">
+                        <div class="auth-forms">
+                            <div class="auth-form" id="login-form">
+                                <h2>Login</h2>
+                                <form>
+                                    <div class="form-group">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Password</label>
+                                        <input type="password" class="form-control" required>
+                                    </div>
+                                    <button type="submit" class="btn btn--primary btn--full-width">Login</button>
+                                </form>
+                                <p><button class="link-btn" id="show-register">Don't have an account? Register</button></p>
+                            </div>
+                            
+                            <div class="auth-form hidden" id="register-form">
+                                <h2>Register</h2>
+                                <form>
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label class="form-label">First Name</label>
+                                            <input type="text" class="form-control" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label class="form-label">Last Name</label>
+                                            <input type="text" class="form-control" required>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Password</label>
+                                        <input type="password" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Confirm Password</label>
+                                        <input type="password" class="form-control" required>
+                                    </div>
+                                    <button type="submit" class="btn btn--primary btn--full-width">Register</button>
+                                </form>
+                                <p><button class="link-btn" id="show-login">Already have an account? Login</button></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Profile Tab -->
+                    <div class="account-tab" id="profile-tab">
+                        <h2>My Profile</h2>
+                        <form class="profile-form">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label class="form-label">First Name</label>
+                                    <input type="text" class="form-control" value="Priya">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Last Name</label>
+                                    <input type="text" class="form-control" value="Sharma">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email</label>
+                                <input type="email" class="form-control" value="priya.sharma@email.com">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Phone</label>
+                                <input type="tel" class="form-control" value="+1 (555) 123-4567">
+                            </div>
+                            <button type="submit" class="btn btn--primary">Update Profile</button>
+                        </form>
+                    </div>
+
+                    <!-- Orders Tab -->
+                    <div class="account-tab" id="orders-tab">
+                        <h2>Order History</h2>
+                        <div class="orders-list" id="orders-list"></div>
+                    </div>
+
+                    <!-- Measurements Tab -->
+                    <div class="account-tab" id="measurements-tab">
+                        <h2>Saved Measurements</h2>
+                        <div class="measurements-list" id="saved-measurements"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact -->
+    <section id="contact" class="section">
+        <div class="container">
+            <h1>Contact Us</h1>
+            <div class="contact-container">
+                <div class="contact-info">
+                    <h3>Get in Touch</h3>
+                    <div class="contact-item">
+                        <strong>Phone:</strong>
+                        <p>+1 (555) 123-4567</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Email:</strong>
+                        <p>info@chaniyacolicouture.com</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Address:</strong>
+                        <p>123 Fashion Street<br>Style District, CA 90210</p>
+                    </div>
+                    <div class="contact-item">
+                        <strong>Store Hours:</strong>
+                        <p>Mon-Sat: 10 AM - 8 PM<br>Sun: 12 PM - 6 PM</p>
+                    </div>
+                </div>
+                
+                <form class="contact-form">
+                    <h3>Send us a Message</h3>
+                    <div class="form-group">
+                        <label class="form-label">Name *</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Subject *</label>
+                        <input type="text" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Message *</label>
+                        <textarea class="form-control" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full-width">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Order Confirmation Modal -->
+    <div class="modal hidden" id="order-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Order Confirmed!</h2>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Thank you for your order! Your invoice has been sent to your email.</p>
+                <div class="order-details" id="order-confirmation-details"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn--primary" id="continue-shopping">Continue Shopping</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
