@@ -1,0 +1,55 @@
+{
+  "appointmentSettings": {
+    "storeName": "KalaKruti Anand Boutique",
+    "storeAddress": "123 Fashion Street, Anand, Gujarat, India",
+    "phone": "+91 98765 43210",
+    "email": "appointments@kalakrutianand.com",
+    "operatingHours": {
+      "monday": { "open": "10:00", "close": "20:00" },
+      "tuesday": { "open": "10:00", "close": "20:00" },
+      "wednesday": { "open": "10:00", "close": "20:00" },
+      "thursday": { "open": "10:00", "close": "20:00" },
+      "friday": { "open": "10:00", "close": "20:00" },
+      "saturday": { "open": "10:00", "close": "20:00" },
+      "sunday": { "open": "12:00", "close": "18:00" }
+    },
+    "slotDuration": 60,
+    "consultationTypes": {
+      "store": {
+        "name": "Store Visit",
+        "description": "Visit our boutique in Anand for personalized consultation",
+        "available": true
+      },
+      "virtual": {
+        "name": "Virtual Consultation",
+        "description": "Video call consultation from anywhere in the world",
+        "available": true,
+        "platforms": ["Zoom", "Google Meet", "WhatsApp"]
+      }
+    }
+  },
+  "bookedAppointments": [
+    {
+      "date": "2024-11-15",
+      "time": "14:00",
+      "type": "store",
+      "booked": true
+    },
+    {
+      "date": "2024-11-15",
+      "time": "16:00",
+      "type": "virtual",
+      "booked": true
+    },
+    {
+      "date": "2024-11-16",
+      "time": "11:00",
+      "type": "store",
+      "booked": true
+    }
+  ],
+  "timeSlots": [
+    "10:00", "11:00", "12:00", "13:00", "14:00", 
+    "15:00", "16:00", "17:00", "18:00", "19:00"
+  ]
+}

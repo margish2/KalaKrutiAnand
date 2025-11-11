@@ -1,0 +1,30 @@
+{
+  "paymentGateways": {
+    "stripe": {
+      "enabled": true,
+      "publishableKey": "pk_test_XXXXXXXXXXXXXXXXXXXXXXXX",
+      "supportedCurrencies": ["USD", "GBP", "EUR", "CAD", "AUD"],
+      "supportedMethods": ["card", "apple_pay", "google_pay"]
+    },
+    "razorpay": {
+      "enabled": true,
+      "keyId": "rzp_test_XXXXXXXXXXXXXXXX",
+      "supportedCurrencies": ["INR"],
+      "supportedMethods": ["card", "netbanking", "upi", "wallet"]
+    },
+    "paypal": {
+      "enabled": true,
+      "clientId": "XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX",
+      "supportedCurrencies": ["USD", "GBP", "EUR", "CAD", "AUD"]
+    },
+    "zelle": {
+      "enabled": true,
+      "email": "payments@kalakrutianand.com",
+      "phone": "+1-555-123-4567",
+      "instructions": "Please send payment to our Zelle account and enter the transaction ID in the form"
+    }
+  },
+  "defaultGateway": "stripe",
+  "testMode": true,
+  "webhookSecret": "whsec_XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX"
+}

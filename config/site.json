@@ -1,0 +1,102 @@
+{
+  "site": {
+    "name": "KalaKruti Anand",
+    "tagline": "Exquisite Chaniya Choli Collections",
+    "description": "E-commerce platform for traditional Indian Chaniya Choli, serving NRIs worldwide with home delivery and local pickup in Anand, Gujarat",
+    "url": "https://kalakrutianand.com",
+    "email": "info@kalakrutianand.com",
+    "phone": "+91 98765 43210",
+    "address": {
+      "street": "123 Fashion Street",
+      "city": "Anand",
+      "state": "Gujarat",
+      "country": "India",
+      "postalCode": "388001"
+    }
+  },
+  "business": {
+    "registrationNumber": "GJ-XXXX-XXXXX",
+    "gstNumber": "24XXXXXXXXXXXXX",
+    "establishedYear": 2015
+  },
+  "currencies": {
+    "default": "USD",
+    "supported": ["USD", "INR", "GBP", "EUR", "CAD", "AUD"],
+    "exchangeRates": {
+      "USD": 1,
+      "INR": 83.5,
+      "GBP": 0.79,
+      "EUR": 0.92,
+      "CAD": 1.36,
+      "AUD": 1.53
+    }
+  },
+  "shipping": {
+    "domestic": {
+      "enabled": true,
+      "freeThreshold": 100,
+      "standardRate": 10,
+      "expressRate": 25,
+      "estimatedDays": "5-7"
+    },
+    "international": {
+      "enabled": true,
+      "freeThreshold": 500,
+      "regions": {
+        "northAmerica": {
+          "rate": 35,
+          "estimatedDays": "10-14"
+        },
+        "europe": {
+          "rate": 40,
+          "estimatedDays": "12-16"
+        },
+        "asia": {
+          "rate": 25,
+          "estimatedDays": "7-10"
+        },
+        "oceania": {
+          "rate": 45,
+          "estimatedDays": "14-18"
+        }
+      }
+    },
+    "localPickup": {
+      "enabled": true,
+      "location": "Anand, Gujarat",
+      "instructions": "Contact us 24 hours before pickup"
+    }
+  },
+  "tax": {
+    "enabled": true,
+    "defaultRate": 0.08,
+    "regions": {
+      "US": 0.08,
+      "CA": 0.13,
+      "IN": 0.18,
+      "UK": 0.20,
+      "EU": 0.21
+    }
+  },
+  "features": {
+    "customDesigner": true,
+    "appointments": true,
+    "userAccounts": true,
+    "wishlist": false,
+    "reviews": true,
+    "newsletter": true,
+    "socialSharing": true
+  },
+  "limits": {
+    "maxCartItems": 50,
+    "maxCustomColors": 3,
+    "minOrderAmount": 50,
+    "maxOrderAmount": 10000
+  },
+  "socialMedia": {
+    "facebook": "https://facebook.com/kalakrutianand",
+    "instagram": "https://instagram.com/kalakrutianand",
+    "pinterest": "https://pinterest.com/kalakrutianand",
+    "whatsapp": "+919876543210"
+  }
+}

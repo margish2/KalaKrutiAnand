@@ -1,0 +1,76 @@
+{
+  "measurements": [
+    {
+      "name": "bust",
+      "label": "Bust",
+      "unit": "inches",
+      "required": true,
+      "min": 28,
+      "max": 50,
+      "helpText": "Measure around the fullest part of your bust"
+    },
+    {
+      "name": "waist",
+      "label": "Waist",
+      "unit": "inches",
+      "required": true,
+      "min": 22,
+      "max": 48,
+      "helpText": "Measure around your natural waistline"
+    },
+    {
+      "name": "hips",
+      "label": "Hips",
+      "unit": "inches",
+      "required": true,
+      "min": 30,
+      "max": 54,
+      "helpText": "Measure around the fullest part of your hips"
+    },
+    {
+      "name": "choliLength",
+      "label": "Choli Length",
+      "unit": "inches",
+      "required": true,
+      "min": 10,
+      "max": 18,
+      "helpText": "From shoulder to desired length of choli"
+    },
+    {
+      "name": "chaniyaLength",
+      "label": "Chaniya Length",
+      "unit": "inches",
+      "required": true,
+      "min": 36,
+      "max": 48,
+      "helpText": "From waist to floor (or desired length)"
+    },
+    {
+      "name": "shoulderWidth",
+      "label": "Shoulder Width",
+      "unit": "inches",
+      "required": true,
+      "min": 12,
+      "max": 20,
+      "helpText": "From shoulder point to shoulder point"
+    },
+    {
+      "name": "armLength",
+      "label": "Arm Length (if full sleeve)",
+      "unit": "inches",
+      "required": false,
+      "min": 20,
+      "max": 28,
+      "helpText": "From shoulder to wrist"
+    },
+    {
+      "name": "neckDepth",
+      "label": "Neck Depth",
+      "unit": "inches",
+      "required": false,
+      "min": 3,
+      "max": 10,
+      "helpText": "Depth of neckline from collar bone"
+    }
+  ]
+}

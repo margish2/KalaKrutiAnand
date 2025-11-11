@@ -1,0 +1,195 @@
+{
+  "products": [
+    {
+      "id": "cc-001",
+      "name": "Royal Silk Chaniya Choli",
+      "fabric": "Silk",
+      "pattern": "Embroidered",
+      "price": 450,
+      "colors": ["#DC143C", "#FFD700"],
+      "description": "Luxurious silk chaniya choli with intricate embroidery work",
+      "featured": true,
+      "inStock": true,
+      "sizes": ["XS", "S", "M", "L", "XL"],
+      "rating": 4.8,
+      "reviews": 24,
+      "images": [
+        "/assets/images/products/cc-001-1.jpg",
+        "/assets/images/products/cc-001-2.jpg"
+      ]
+    },
+    {
+      "id": "cc-002",
+      "name": "Velvet Navratri Special",
+      "fabric": "Velvet",
+      "pattern": "Mirror Work",
+      "price": 380,
+      "colors": ["#800080", "#FFD700"],
+      "description": "Rich velvet with traditional mirror work, perfect for Navratri",
+      "featured": true,
+      "inStock": true,
+      "sizes": ["S", "M", "L", "XL"],
+      "rating": 4.9,
+      "reviews": 31,
+      "images": [
+        "/assets/images/products/cc-002-1.jpg"
+      ]
+    },
+    {
+      "id": "cc-003",
+      "name": "Cotton Comfort Collection",
+      "fabric": "Cotton",
+      "pattern": "Block Print",
+      "price": 120,
+      "colors": ["#FF6B6B", "#4ECDC4"],
+      "description": "Comfortable cotton with authentic block print designs",
+      "featured": false,
+      "inStock": true,
+      "sizes": ["XS", "S", "M", "L", "XL", "XXL"],
+      "rating": 4.5,
+      "reviews": 18,
+      "images": [
+        "/assets/images/products/cc-003-1.jpg"
+      ]
+    },
+    {
+      "id": "cc-004",
+      "name": "Georgette Elegance",
+      "fabric": "Georgette",
+      "pattern": "Sequin Work",
+      "price": 280,
+      "colors": ["#FFD700", "#FFFFFF"],
+      "description": "Flowing georgette with elegant sequin embellishments",
+      "featured": true,
+      "inStock": true,
+      "sizes": ["S", "M", "L"],
+      "rating": 4.7,
+      "reviews": 22,
+      "images": [
+        "/assets/images/products/cc-004-1.jpg"
+      ]
+    },
+    {
+      "id": "cc-005",
+      "name": "Bandhani Traditional",
+      "fabric": "Cotton Silk",
+      "pattern": "Bandhani",
+      "price": 320,
+      "colors": ["#DC143C", "#FF6347"],
+      "description": "Authentic Gujarati bandhani work on premium cotton silk",
+      "featured": false,
+      "inStock": true,
+      "sizes": ["S", "M", "L", "XL"],
+      "rating": 4.6,
+      "reviews": 15,
+      "images": [
+        "/assets/images/products/cc-005-1.jpg"
+      ]
+    },
+    {
+      "id": "cc-006",
+      "name": "Satin Shimmer",
+      "fabric": "Satin",
+      "pattern": "Embroidered",
+      "price": 350,
+      "colors": ["#4B0082", "#FFD700"],
+      "description": "Lustrous satin with detailed embroidery for special occasions",
+      "featured": true,
+      "inStock": false,
+      "sizes": ["M", "L", "XL"],
+      "rating": 4.8,
+      "reviews": 27,
+      "images": [
+        "/assets/images/products/cc-006-1.jpg"
+      ]
+    }
+  ],
+  "fabrics": [
+    {
+      "id": "fab-silk",
+      "name": "Silk",
+      "basePrice": 150,
+      "description": "Premium quality silk with natural sheen",
+      "properties": ["Luxurious", "Breathable", "Durable"]
+    },
+    {
+      "id": "fab-velvet",
+      "name": "Velvet",
+      "basePrice": 130,
+      "description": "Rich velvet fabric perfect for festive occasions",
+      "properties": ["Rich Texture", "Warm", "Elegant"]
+    },
+    {
+      "id": "fab-cotton",
+      "name": "Cotton",
+      "basePrice": 80,
+      "description": "Comfortable cotton for all-day wear",
+      "properties": ["Comfortable", "Breathable", "Easy Care"]
+    },
+    {
+      "id": "fab-georgette",
+      "name": "Georgette",
+      "basePrice": 100,
+      "description": "Lightweight and flowing georgette",
+      "properties": ["Lightweight", "Flowing", "Elegant"]
+    },
+    {
+      "id": "fab-cotton-silk",
+      "name": "Cotton Silk",
+      "basePrice": 120,
+      "description": "Best of both cotton comfort and silk elegance",
+      "properties": ["Comfortable", "Elegant", "Versatile"]
+    },
+    {
+      "id": "fab-satin",
+      "name": "Satin",
+      "basePrice": 110,
+      "description": "Smooth satin with beautiful drape",
+      "properties": ["Smooth", "Lustrous", "Elegant"]
+    }
+  ],
+  "patterns": [
+    {
+      "id": "pat-embroidery",
+      "name": "Embroidered",
+      "additionalPrice": 100,
+      "complexity": "High",
+      "description": "Intricate hand embroidery work"
+    },
+    {
+      "id": "pat-mirror",
+      "name": "Mirror Work",
+      "additionalPrice": 80,
+      "complexity": "Medium",
+      "description": "Traditional mirror work embellishments"
+    },
+    {
+      "id": "pat-blockprint",
+      "name": "Block Print",
+      "additionalPrice": 30,
+      "complexity": "Low",
+      "description": "Authentic Rajasthani block printing"
+    },
+    {
+      "id": "pat-sequin",
+      "name": "Sequin Work",
+      "additionalPrice": 70,
+      "complexity": "Medium",
+      "description": "Sparkling sequin embellishments"
+    },
+    {
+      "id": "pat-bandhani",
+      "name": "Bandhani",
+      "additionalPrice": 90,
+      "complexity": "High",
+      "description": "Traditional tie-dye Bandhani patterns"
+    },
+    {
+      "id": "pat-plain",
+      "name": "Plain",
+      "additionalPrice": 0,
+      "complexity": "Low",
+      "description": "Simple solid color design"
+    }
+  ]
+}

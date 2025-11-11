@@ -1,0 +1,64 @@
+{
+  "testimonials": [
+    {
+      "id": "test-001",
+      "name": "Priya Sharma",
+      "location": "New Jersey, USA",
+      "rating": 5,
+      "text": "Absolutely stunning! The quality exceeded my expectations. The custom measurements were perfect, and the embroidery work is exquisite. I wore it to Navratri and received so many compliments!",
+      "date": "2024-10-15",
+      "productId": "cc-001",
+      "verified": true
+    },
+    {
+      "id": "test-002",
+      "name": "Anita Patel",
+      "location": "London, UK",
+      "rating": 5,
+      "text": "I ordered for my daughter's garba event and it arrived on time. The fabric quality is excellent and the colors are vibrant. The pickup option in Anand was very convenient when we visited Gujarat.",
+      "date": "2024-09-28",
+      "productId": "cc-002",
+      "verified": true
+    },
+    {
+      "id": "test-003",
+      "name": "Meera Desai",
+      "location": "California, USA",
+      "rating": 4,
+      "text": "Beautiful chaniya choli! The customization options were great. Only wish there were more color combinations available. Overall very satisfied with my purchase.",
+      "date": "2024-10-05",
+      "productId": "cc-004",
+      "verified": true
+    },
+    {
+      "id": "test-004",
+      "name": "Riya Mehta",
+      "location": "Toronto, Canada",
+      "rating": 5,
+      "text": "The customer service was exceptional! They helped me with measurements and sent multiple photos before shipping. The bandhani work is authentic and beautiful. Highly recommend!",
+      "date": "2024-09-20",
+      "productId": "cc-005",
+      "verified": true
+    },
+    {
+      "id": "test-005",
+      "name": "Kavita Shah",
+      "location": "Sydney, Australia",
+      "rating": 5,
+      "text": "Perfect for Navratri celebrations! The mirror work is stunning and catches the light beautifully. International shipping was smooth and tracking was accurate.",
+      "date": "2024-10-12",
+      "productId": "cc-002",
+      "verified": true
+    },
+    {
+      "id": "test-006",
+      "name": "Sneha Joshi",
+      "location": "Dubai, UAE",
+      "rating": 4,
+      "text": "Great quality and authentic Gujarati designs. The only minor issue was the delivery took a bit longer than expected, but it was worth the wait!",
+      "date": "2024-09-18",
+      "productId": "cc-003",
+      "verified": true
+    }
+  ]
+}

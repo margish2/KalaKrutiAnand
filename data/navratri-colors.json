@@ -1,0 +1,76 @@
+{
+  "navratriColors": [
+    {
+      "day": "Day 1",
+      "color": "#FFFF00",
+      "colorName": "Yellow",
+      "goddess": "Shailputri",
+      "meaning": "Represents happiness and brightness",
+      "hexCode": "#FFFF00"
+    },
+    {
+      "day": "Day 2",
+      "color": "#008000",
+      "colorName": "Green",
+      "goddess": "Brahmacharini",
+      "meaning": "Symbolizes growth and harmony",
+      "hexCode": "#008000"
+    },
+    {
+      "day": "Day 3",
+      "color": "#808080",
+      "colorName": "Grey",
+      "goddess": "Chandraghanta",
+      "meaning": "Represents strength and determination",
+      "hexCode": "#808080"
+    },
+    {
+      "day": "Day 4",
+      "color": "#FFA500",
+      "colorName": "Orange",
+      "goddess": "Kushmanda",
+      "meaning": "Symbolizes warmth and energy",
+      "hexCode": "#FFA500"
+    },
+    {
+      "day": "Day 5",
+      "color": "#FFFFFF",
+      "colorName": "White",
+      "goddess": "Skandamata",
+      "meaning": "Represents peace and purity",
+      "hexCode": "#FFFFFF"
+    },
+    {
+      "day": "Day 6",
+      "color": "#FF0000",
+      "colorName": "Red",
+      "goddess": "Katyayani",
+      "meaning": "Symbolizes love and courage",
+      "hexCode": "#FF0000"
+    },
+    {
+      "day": "Day 7",
+      "color": "#0000FF",
+      "colorName": "Royal Blue",
+      "goddess": "Kaalratri",
+      "meaning": "Represents royalty and elegance",
+      "hexCode": "#0000FF"
+    },
+    {
+      "day": "Day 8",
+      "color": "#FFC0CB",
+      "colorName": "Pink",
+      "goddess": "Mahagauri",
+      "meaning": "Symbolizes universal love and harmony",
+      "hexCode": "#FFC0CB"
+    },
+    {
+      "day": "Day 9",
+      "color": "#800080",
+      "colorName": "Purple",
+      "goddess": "Siddhidatri",
+      "meaning": "Represents spiritual awakening",
+      "hexCode": "#800080"
+    }
+  ]
+}
