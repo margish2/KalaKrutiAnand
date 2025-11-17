@@ -19,7 +19,8 @@ import { Contact } from './modules/contact.js';
 import { Storage } from './utils/storage.js';
 import { Notify } from './utils/notify.js';
 import { DOM } from './utils/dom.js';
-import { SECTIONS } from './utils/constants.js';
+import { ROUTES } from './utils/constants.js';
+import { Sanitizer } from './utils/sanitizer.js';
 
 /**
  * Main Application Class
