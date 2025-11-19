@@ -16,11 +16,8 @@ import { Navratri } from './modules/navratri.js';
 import { Contact } from './modules/contact.js';
 
 // Import utilities
-import { Storage } from './utils/storage.js';
 import { Notify } from './utils/notify.js';
 import { DOM } from './utils/dom.js';
-import { ROUTES } from './utils/constants.js';
-import { Sanitizer } from './utils/sanitizer.js';
 
 /**
  * Main Application Class
@@ -38,7 +35,7 @@ class KalaKrutiApp {
       account: Account,
       testimonials: Testimonials,
       navratri: Navratri,
-      contact: Contact
+      contact: Contact,
     };
   }
 
@@ -48,7 +45,7 @@ class KalaKrutiApp {
   async init() {
     try {
       console.log('🚀 Initializing KalaKruti Anand...');
-      
+
       // Show loading state
       this.showLoading();
 
@@ -69,7 +66,7 @@ class KalaKrutiApp {
 
       this.initialized = true;
       console.log('✅ KalaKruti Anand initialized successfully!');
-      
+
       Notify.success('Welcome to KalaKruti Anand!');
     } catch (error) {
       console.error('❌ Error initializing application:', error);
@@ -82,13 +79,13 @@ class KalaKrutiApp {
    */
   async initializeCore() {
     console.log('Initializing core modules...');
-    
+
     // 1. Initialize Cart (needs to load from storage first)
     Cart.init();
-    
+
     // 2. Initialize Navigation
     Navigation.init();
-    
+
     console.log('✓ Core modules initialized');
   }
 
@@ -97,24 +94,20 @@ class KalaKrutiApp {
    */
   async initializeModules() {
     console.log('Initializing feature modules...');
-    
+
     try {
       // Initialize modules in parallel where possible
-      await Promise.all([
-        Products.init(),
-        Testimonials.init(),
-        Navratri.init()
-      ]);
+      await Promise.all([Products.init(), Testimonials.init(), Navratri.init()]);
 
       // Initialize modules that depend on products
       Customizer.init();
-      
+
       // Initialize other modules
       Appointments.init();
       Checkout.init();
       Account.init();
       Contact.init();
-      
+
       console.log('✓ All feature modules initialized');
     } catch (error) {
       console.error('Error initializing modules:', error);
@@ -127,7 +120,7 @@ class KalaKrutiApp {
    */
   setupGlobalListeners() {
     // Navigation button clicks
-    document.querySelectorAll('[data-section]').forEach(button => {
+    document.querySelectorAll('[data-section]').forEach((button) => {
       button.addEventListener('click', (e) => {
         const section = e.currentTarget.getAttribute('data-section');
         Navigation.navigateTo(section);
@@ -172,10 +165,10 @@ class KalaKrutiApp {
    */
   handleInitialRoute() {
     const hash = window.location.hash.slice(1);
-    if (hash && Object.values(SECTIONS).includes(hash)) {
+    if (hash) {
       Navigation.navigateTo(hash);
     } else {
-      Navigation.navigateTo(SECTIONS.HOME);
+      Navigation.navigateTo('home');
     }
   }
 
@@ -188,15 +181,19 @@ class KalaKrutiApp {
       DOM.show(loading);
     } else {
       // Create loading overlay if it doesn't exist
-      const overlay = DOM.create('div', {
-        id: 'loading-overlay',
-        className: 'loading-overlay'
-      }, `
+      const overlay = DOM.create(
+        'div',
+        {
+          id: 'loading-overlay',
+          className: 'loading-overlay',
+        },
+        `
         <div class="loading-spinner">
           <div class="spinner"></div>
           <p>Loading...</p>
         </div>
-      `);
+      `
+      );
       document.body.appendChild(overlay);
     }
   }
@@ -217,7 +214,7 @@ class KalaKrutiApp {
    */
   closeAllModals() {
     const modals = document.querySelectorAll('.modal:not(.hidden)');
-    modals.forEach(modal => {
+    modals.forEach((modal) => {
       DOM.hide(modal);
     });
   }
@@ -228,7 +225,7 @@ class KalaKrutiApp {
   handleResize() {
     // Update any responsive elements
     const width = window.innerWidth;
-    
+
     // Mobile menu adjustments
     if (width < 768) {
       // Mobile view

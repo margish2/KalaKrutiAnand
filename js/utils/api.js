@@ -14,11 +14,11 @@ export const API = {
   async fetchJSON(endpoint) {
     try {
       const response = await fetch(`${this.baseURL}/${endpoint}`);
-      
+
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
-      
+
       return await response.json();
     } catch (error) {
       console.error(`Error fetching ${endpoint}:`, error);
@@ -37,9 +37,9 @@ export const API = {
       const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json'
+          'Content-Type': 'application/json',
         },
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
       });
 
       if (!response.ok) {
@@ -101,14 +101,14 @@ export const API = {
   async submitOrder(orderData) {
     // TODO: Replace with actual API endpoint
     console.log('Submitting order:', orderData);
-    
+
     // Simulate API call
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve({
           success: true,
           orderId: `ORD-${Date.now()}`,
-          message: 'Order placed successfully'
+          message: 'Order placed successfully',
         });
       }, 1000);
     });
@@ -122,13 +122,13 @@ export const API = {
   async bookAppointment(appointmentData) {
     // TODO: Replace with actual API endpoint
     console.log('Booking appointment:', appointmentData);
-    
+
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve({
           success: true,
           bookingId: `APT-${Date.now()}`,
-          message: 'Appointment booked successfully'
+          message: 'Appointment booked successfully',
         });
       }, 1000);
     });
@@ -142,14 +142,14 @@ export const API = {
   async submitContact(contactData) {
     // TODO: Replace with actual API endpoint
     console.log('Submitting contact form:', contactData);
-    
+
     return new Promise((resolve) => {
       setTimeout(() => {
         resolve({
           success: true,
-          message: 'Message sent successfully'
+          message: 'Message sent successfully',
         });
       }, 1000);
     });
-  }
+  },
 };

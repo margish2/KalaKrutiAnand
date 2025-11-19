@@ -20,7 +20,7 @@ export const Validator = {
    * @returns {boolean} Validation result
    */
   isValidPhone(phone) {
-    const phoneRegex = /^[\d\s\-\+\(\)]{10,}$/;
+    const phoneRegex = /^[\d\s\-+()]{10,}$/;
     return phoneRegex.test(phone);
   },
 
@@ -77,7 +77,7 @@ export const Validator = {
     const result = {
       valid: false,
       strength: 'weak',
-      errors: []
+      errors: [],
     };
 
     if (password.length < 8) {
@@ -111,7 +111,7 @@ export const Validator = {
     const usZip = /^\d{5}(-\d{4})?$/;
     const caZip = /^[A-Z]\d[A-Z]\s?\d[A-Z]\d$/i;
     const inZip = /^\d{6}$/;
-    
+
     return usZip.test(zip) || caZip.test(zip) || inZip.test(zip);
   },
 
@@ -122,7 +122,7 @@ export const Validator = {
    */
   isValidCardNumber(cardNumber) {
     const cleaned = cardNumber.replace(/\s/g, '');
-    
+
     if (!/^\d{13,19}$/.test(cleaned)) {
       return false;
     }
@@ -146,5 +146,5 @@ export const Validator = {
     }
 
     return sum % 10 === 0;
-  }
+  },
 };

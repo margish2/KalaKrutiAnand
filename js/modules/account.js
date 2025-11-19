@@ -102,5 +102,5 @@ export const Account = {
   isLoggedIn() {
     // TODO: Check for valid session
     return !!this.currentUser;
-  }
+  },
 };

@@ -13,10 +13,7 @@
       "sizes": ["XS", "S", "M", "L", "XL"],
       "rating": 4.8,
       "reviews": 24,
-      "images": [
-        "/assets/images/products/cc-001-1.jpg",
-        "/assets/images/products/cc-001-2.jpg"
-      ]
+      "images": ["/assets/images/products/cc-001-1.jpg", "/assets/images/products/cc-001-2.jpg"]
     },
     {
       "id": "cc-002",
@@ -31,9 +28,7 @@
       "sizes": ["S", "M", "L", "XL"],
       "rating": 4.9,
       "reviews": 31,
-      "images": [
-        "/assets/images/products/cc-002-1.jpg"
-      ]
+      "images": ["/assets/images/products/cc-002-1.jpg"]
     },
     {
       "id": "cc-003",
@@ -48,9 +43,7 @@
       "sizes": ["XS", "S", "M", "L", "XL", "XXL"],
       "rating": 4.5,
       "reviews": 18,
-      "images": [
-        "/assets/images/products/cc-003-1.jpg"
-      ]
+      "images": ["/assets/images/products/cc-003-1.jpg"]
     },
     {
       "id": "cc-004",
@@ -65,9 +58,7 @@
       "sizes": ["S", "M", "L"],
       "rating": 4.7,
       "reviews": 22,
-      "images": [
-        "/assets/images/products/cc-004-1.jpg"
-      ]
+      "images": ["/assets/images/products/cc-004-1.jpg"]
     },
     {
       "id": "cc-005",
@@ -82,9 +73,7 @@
       "sizes": ["S", "M", "L", "XL"],
       "rating": 4.6,
       "reviews": 15,
-      "images": [
-        "/assets/images/products/cc-005-1.jpg"
-      ]
+      "images": ["/assets/images/products/cc-005-1.jpg"]
     },
     {
       "id": "cc-006",
@@ -99,9 +88,7 @@
       "sizes": ["M", "L", "XL"],
       "rating": 4.8,
       "reviews": 27,
-      "images": [
-        "/assets/images/products/cc-006-1.jpg"
-      ]
+      "images": ["/assets/images/products/cc-006-1.jpg"]
     }
   ],
   "fabrics": [

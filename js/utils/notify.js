@@ -45,7 +45,7 @@ export const Notify = {
     // TODO: Implement proper toast notification UI
     // For now, use console and alert
     console.log(`[${type.toUpperCase()}] ${message}`);
-    
+
     // You can replace this with a proper toast library
     // or custom notification component
     const notification = document.createElement('div');
@@ -84,7 +84,7 @@ export const Notify = {
       success: '#10b981',
       error: '#ef4444',
       warning: '#f59e0b',
-      info: '#3b82f6'
+      info: '#3b82f6',
     };
     return colors[type] || colors.info;
   },
@@ -97,7 +97,7 @@ export const Notify = {
   confirm(message) {
     // TODO: Implement custom confirmation modal
     return Promise.resolve(window.confirm(message));
-  }
+  },
 };
 
 // Add CSS animation if not exists

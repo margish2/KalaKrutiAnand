@@ -36,6 +36,7 @@ KalaKrutiAnand/
 #### Option 1: Simple HTTP Server (Recommended)
 
 Using Python:
+
 ```bash
 # Python 3
 python -m http.server 8000
@@ -45,11 +46,13 @@ python -m SimpleHTTPServer 8000
 ```
 
 Using Node.js:
+
 ```bash
 npx http-server -p 8000
 ```
 
 Using PHP:
+
 ```bash
 php -S localhost:8000
 ```
@@ -77,6 +80,7 @@ git checkout -b feature/your-feature-name
 ### 2. Make Changes
 
 Edit files as needed. The project uses:
+
 - Vanilla JavaScript (ES6+ modules)
 - CSS Custom Properties
 - JSON for data storage
@@ -107,7 +111,7 @@ On GitHub, create a pull request from your feature branch to main.
 ```javascript
 // Use ES6+ features
 const items = [];
-const filteredItems = items.filter(item => item.active);
+const filteredItems = items.filter((item) => item.active);
 
 // Use meaningful variable names
 const userShoppingCart = [];
@@ -140,35 +144,39 @@ async function loadProducts() {
 ```css
 /* Use CSS custom properties */
 :root {
-  --color-primary: #DC143C;
+  --color-primary: #dc143c;
   --spacing-base: 16px;
 }
 
 /* Use BEM naming convention */
-.product-card { }
-.product-card__image { }
-.product-card__title { }
-.product-card--featured { }
+.product-card {
+}
+.product-card__image {
+}
+.product-card__title {
+}
+.product-card--featured {
+}
 
 /* Group related properties */
 .element {
   /* Positioning */
   position: relative;
   top: 0;
-  
+
   /* Display & Box Model */
   display: flex;
   width: 100%;
   padding: 16px;
-  
+
   /* Typography */
   font-size: 16px;
   color: var(--color-text);
-  
+
   /* Visual */
   background: white;
   border: 1px solid var(--color-border);
-  
+
   /* Misc */
   transition: all 0.3s ease;
 }
@@ -187,14 +195,10 @@ async function loadProducts() {
 <footer></footer>
 
 <!-- Add accessibility attributes -->
-<button aria-label="Add to cart">
-  🛒
-</button>
+<button aria-label="Add to cart">🛒</button>
 
 <!-- Use data attributes for JS hooks -->
-<button data-action="add-to-cart" data-product-id="cc-001">
-  Add to Cart
-</button>
+<button data-action="add-to-cart" data-product-id="cc-001">Add to Cart</button>
 ```
 
 ## Module Development
@@ -215,7 +219,7 @@ export const Wishlist = {
 
   addItem(item) {
     // Add item to wishlist
-  }
+  },
 };
 ```
 
@@ -269,7 +273,7 @@ export const ModuleName = {
    */
   render() {
     // Update UI
-  }
+  },
 };
 ```
 
@@ -278,18 +282,21 @@ export const ModuleName = {
 ### Manual Testing Checklist
 
 #### Navigation
+
 - [ ] All nav links work
 - [ ] Browser back/forward works
 - [ ] URL hash updates correctly
 - [ ] Active nav state updates
 
 #### Products
+
 - [ ] Products load and display
 - [ ] Filters work correctly
 - [ ] Product details show properly
 - [ ] Add to cart functions
 
 #### Customizer
+
 - [ ] All 5 steps accessible
 - [ ] Selections persist across steps
 - [ ] Price updates correctly
@@ -297,6 +304,7 @@ export const ModuleName = {
 - [ ] Can complete custom order
 
 #### Cart
+
 - [ ] Items add to cart
 - [ ] Quantity updates
 - [ ] Remove item works
@@ -304,18 +312,21 @@ export const ModuleName = {
 - [ ] Cart persists on refresh
 
 #### Checkout
+
 - [ ] Form validation works
 - [ ] Payment method switching
 - [ ] Order submission
 - [ ] Confirmation modal
 
 #### Appointments
+
 - [ ] Calendar displays slots
 - [ ] Slot selection works
 - [ ] Form submission
 - [ ] Confirmation
 
 #### Account
+
 - [ ] Login/register forms
 - [ ] Tab switching
 - [ ] Profile updates
@@ -324,6 +335,7 @@ export const ModuleName = {
 ### Browser Testing
 
 Test in:
+
 - Chrome (latest)
 - Firefox (latest)
 - Safari (latest)
@@ -333,6 +345,7 @@ Test in:
 ### Responsive Testing
 
 Test at breakpoints:
+
 - Mobile: 375px, 414px
 - Tablet: 768px, 1024px
 - Desktop: 1280px, 1920px
@@ -358,20 +371,24 @@ console.timeEnd('loadProducts');
 ### Common Issues
 
 **Module not found:**
+
 - Check file path in import statement
 - Ensure file extension `.js` is included
 - Verify file exists
 
 **CORS errors:**
+
 - Use a local server (don't open files directly)
 - Check browser console for details
 
 **localStorage not working:**
+
 - Check browser privacy settings
 - Ensure you're not in incognito mode
 - Check for JSON parse errors
 
 **Styles not applying:**
+
 - Check CSS selector specificity
 - Look for typos in class names
 - Verify CSS file is linked in HTML

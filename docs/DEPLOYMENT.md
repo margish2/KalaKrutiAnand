@@ -11,18 +11,21 @@
 ## Environment Setup
 
 1. **Clone the repository**
+
 ```bash
 git clone https://github.com/margish2/KalaKrutiAnand.git
 cd KalaKrutiAnand
 ```
 
 2. **Configure environment variables**
+
 ```bash
 cp .env.example .env
 # Edit .env with your actual credentials
 ```
 
 3. **Install dependencies** (if using build process)
+
 ```bash
 npm install
 ```
@@ -77,6 +80,7 @@ When backend is implemented:
 #### AWS Deployment
 
 1. **Frontend (S3 + CloudFront):**
+
 ```bash
 # Build frontend
 npm run build
@@ -87,6 +91,7 @@ aws cloudfront create-invalidation --distribution-id YOUR_DIST_ID --paths "/*"
 ```
 
 2. **Backend (EC2 or Lambda):**
+
 ```bash
 # SSH to EC2 instance
 ssh -i key.pem ec2-user@your-instance-ip
@@ -107,11 +112,13 @@ pm2 start server.js
 #### Google Cloud Platform
 
 1. **Frontend (Cloud Storage + CDN):**
+
 ```bash
 gsutil -m rsync -r ./dist gs://kalakrutianand-frontend
 ```
 
 2. **Backend (Cloud Run):**
+
 ```bash
 # Build container
 docker build -t gcr.io/PROJECT_ID/kalakruti-backend .
@@ -149,6 +156,7 @@ heroku run npm run migrate
 ### Option 2: VPS (DigitalOcean, Linode, etc.)
 
 1. **Initial Server Setup:**
+
 ```bash
 # Update system
 sudo apt update && sudo apt upgrade -y
@@ -168,6 +176,7 @@ sudo npm install -g pm2
 ```
 
 2. **Deploy Application:**
+
 ```bash
 # Clone repository
 cd /var/www
@@ -188,6 +197,7 @@ pm2 startup
 ```
 
 3. **Configure Nginx:**
+
 ```nginx
 # /etc/nginx/sites-available/kalakrutianand
 server {
@@ -212,6 +222,7 @@ server {
 ```
 
 4. **Enable SSL with Certbot:**
+
 ```bash
 sudo apt install certbot python3-certbot-nginx
 sudo certbot --nginx -d kalakrutianand.com -d www.kalakrutianand.com
@@ -233,6 +244,7 @@ GRANT ALL PRIVILEGES ON DATABASE kalakruti TO kalakruti_user;
 ```
 
 Run migrations (when backend is ready):
+
 ```bash
 npm run migrate
 ```
@@ -265,6 +277,7 @@ npm run migrate
 2. Create API key with Mail Send permission
 3. Verify sender email
 4. Add to `.env`:
+
 ```
 EMAIL_SERVICE=sendgrid
 EMAIL_API_KEY=SG.xxxxxxxx
@@ -286,6 +299,7 @@ pm2 logs kalakruti
 ### Error Tracking
 
 Recommended services:
+
 - Sentry (https://sentry.io)
 - Rollbar (https://rollbar.com)
 - LogRocket (https://logrocket.com)
@@ -315,6 +329,7 @@ rsync -avz /var/www/KalaKrutiAnand/assets s3://kalakruti-backups/
 ## Performance Optimization
 
 1. **Enable Gzip compression** (Nginx):
+
 ```nginx
 gzip on;
 gzip_types text/plain text/css application/json application/javascript;
@@ -354,19 +369,20 @@ gzip_types text/plain text/css application/json application/javascript;
 ### GitHub Actions
 
 Create `.github/workflows/deploy.yml`:
+
 ```yaml
 name: Deploy to Production
 
 on:
   push:
-    branches: [ main ]
+    branches: [main]
 
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
-      
+
       - name: Deploy to server
         uses: appleboy/ssh-action@master
         with:
@@ -410,6 +426,7 @@ pm2 flush
 ## Troubleshooting
 
 ### Application won't start
+
 ```bash
 # Check logs
 pm2 logs kalakruti --lines 100
@@ -419,6 +436,7 @@ sudo netstat -tulpn | grep :3000
 ```
 
 ### Database connection issues
+
 ```bash
 # Test database connection
 psql -U kalakruti_user -d kalakruti -h localhost
@@ -428,6 +446,7 @@ sudo systemctl status postgresql
 ```
 
 ### SSL certificate issues
+
 ```bash
 # Renew certificate
 sudo certbot renew
@@ -439,5 +458,6 @@ sudo certbot renew --dry-run
 ## Support
 
 For deployment issues:
+
 - Email: tech@kalakrutianand.com
 - Documentation: https://github.com/margish2/KalaKrutiAnand/wiki

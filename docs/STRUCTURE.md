@@ -62,63 +62,79 @@ KalaKrutiAnand/
 ## Module Descriptions
 
 ### Navigation Module (`navigation.js`)
+
 Handles section switching and browser navigation state.
 
 ### Cart Module (`cart.js`)
+
 Manages shopping cart operations, localStorage persistence, and calculations.
 
 ### Products Module (`products.js`)
+
 Loads, filters, and displays product catalog.
 
 ### Customizer Module (`customizer.js`)
+
 5-step custom design tool for creating personalized chaniya choli.
 
 ### Appointments Module (`appointments.js`)
+
 Booking system for store visits and virtual consultations.
 
 ### Checkout Module (`checkout.js`)
+
 Handles payment processing and order submission.
 
 ### Account Module (`account.js`)
+
 User authentication, profile management, and order history.
 
 ### Testimonials Module (`testimonials.js`)
+
 Displays customer reviews and ratings.
 
 ### Navratri Module (`navratri.js`)
+
 Shows Navratri color guide and integrates with customizer.
 
 ### Contact Module (`contact.js`)
+
 Contact form submission and validation.
 
 ## Utility Functions
 
 ### API (`api.js`)
+
 - Fetch JSON data from static files
 - POST to backend APIs (when implemented)
 - Centralized error handling
 
 ### Storage (`storage.js`)
+
 - LocalStorage wrapper with error handling
 - JSON serialization/deserialization
 
 ### Validation (`validation.js`)
+
 - Email, phone, ZIP code validation
 - Password strength checking
 - Credit card validation (Luhn algorithm)
 
 ### Formatter (`formatter.js`)
+
 - Currency formatting
 - Date/time formatting
 - Phone number formatting
 - Text truncation
 
 ### Notify (`notify.js`)
+
 - Toast notifications
 - Success/error messages
 - Confirmation dialogs
 
 ### DOM (`dom.js`)
+
 - jQuery-like selectors
 - Event delegation
 - Element creation helpers
@@ -127,6 +143,7 @@ Contact form submission and validation.
 ## Data Structure
 
 ### Products
+
 ```json
 {
   "id": "cc-001",
@@ -141,6 +158,7 @@ Contact form submission and validation.
 ```
 
 ### Cart Items
+
 ```json
 {
   "id": "cart-item-id",
@@ -155,6 +173,7 @@ Contact form submission and validation.
 ## Configuration
 
 ### Site Config (`config/site.json`)
+
 - Business information
 - Shipping settings
 - Tax rates
@@ -162,6 +181,7 @@ Contact form submission and validation.
 - Social media links
 
 ### Payment Config (`config/payment.json`)
+
 - Payment gateway credentials
 - Supported currencies
 - Payment methods

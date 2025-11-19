@@ -97,7 +97,7 @@ export const DOM = {
    */
   create(tag, attrs = {}, content = '') {
     const element = document.createElement(tag);
-    
+
     Object.entries(attrs).forEach(([key, value]) => {
       if (key === 'className') {
         element.className = value;
@@ -136,7 +136,7 @@ export const DOM = {
     element?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
-      ...options
+      ...options,
     });
   },
 
@@ -148,11 +148,11 @@ export const DOM = {
   getFormData(form) {
     const formData = new FormData(form);
     const data = {};
-    
+
     for (const [key, value] of formData.entries()) {
       data[key] = value;
     }
-    
+
     return data;
-  }
+  },
 };

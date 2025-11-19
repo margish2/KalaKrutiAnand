@@ -61,5 +61,5 @@ export const Storage = {
       console.error('Error clearing localStorage', error);
       return false;
     }
-  }
+  },
 };

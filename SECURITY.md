@@ -5,9 +5,11 @@
 ### Critical Issues
 
 #### 1. **Payment Key Exposure** 🔴 CRITICAL
+
 **Problem**: API keys in `config/payment.json` will be visible to anyone viewing page source.
 
-**Solution**: 
+**Solution**:
+
 - Move ALL payment processing to backend server
 - Never expose secret keys or publishable keys directly
 - Backend should load keys from environment variables
@@ -29,6 +31,7 @@ const paymentIntent = await stripe.paymentIntents.create({...});
 ```
 
 #### 2. **No XSS Protection** 🟡 HIGH PRIORITY
+
 **Problem**: User input can inject malicious scripts.
 
 **Solution**: Sanitize all user inputs before displaying.
@@ -43,9 +46,11 @@ element.textContent = userInput;
 ```
 
 #### 3. **No Backend for Order Processing** 🔴 CRITICAL
+
 **Problem**: Can't securely process orders without server.
 
 **Solution**: Required backend endpoints:
+
 - `POST /api/orders` - Create order, validate, save to database
 - `POST /api/payments/create` - Initialize payment with gateway
 - `POST /api/appointments` - Save appointment bookings
@@ -58,12 +63,14 @@ element.textContent = userInput;
 ### Frontend Security (Current Project)
 
 #### Input Validation ✅ DONE
+
 - [x] Email validation
 - [x] Phone validation
 - [x] Required field checks
 - [x] Length validation
 
 #### Need to Add:
+
 - [ ] **Sanitize HTML output** - Prevent XSS attacks
 - [ ] **CSRF tokens** - For form submissions
 - [ ] **Rate limiting** - Prevent spam/abuse
@@ -71,6 +78,7 @@ element.textContent = userInput;
 - [ ] **Content Security Policy** - Block unauthorized scripts
 
 #### Code Hardening:
+
 ```javascript
 // Add to js/utils/sanitizer.js
 export const Sanitizer = {
@@ -99,20 +107,23 @@ export const Sanitizer = {
   isSafeURL(url) {
     const pattern = /^(https?:\/\/|\/|#)/i;
     return pattern.test(url);
-  }
+  },
 };
 ```
 
 ### Backend Security (MUST BUILD)
 
 #### Required Backend Stack:
+
 **Option 1: Node.js + Express** (Recommended - JavaScript everywhere)
+
 ```bash
 npm init -y
 npm install express stripe razorpay helmet cors express-rate-limit
 ```
 
 **Option 2: Python + Flask**
+
 ```bash
 pip install flask stripe razorpay flask-cors flask-limiter
 ```
@@ -120,7 +131,9 @@ pip install flask stripe razorpay flask-cors flask-limiter
 **Option 3: PHP + Laravel** (If you prefer PHP)
 
 #### Backend Security Requirements:
+
 1. **Environment Variables** - Store all secrets
+
    ```
    STRIPE_SECRET_KEY=sk_live_XXXXX
    RAZORPAY_KEY_SECRET=XXXXX
@@ -140,6 +153,7 @@ pip install flask stripe razorpay flask-cors flask-limiter
 ## Payment Security (CRITICAL)
 
 ### Current Config Issues:
+
 Your `config/payment.json` has test keys - this is OK for development but:
 
 ⚠️ **NEVER commit real keys to Git**
@@ -167,6 +181,7 @@ Frontend: Show thank you page
 ```
 
 ### Implementation:
+
 ```javascript
 // Frontend (checkout.js)
 async processPayment(orderData) {
@@ -209,8 +224,8 @@ app.post('/api/payments/create', async (req, res) => {
       currency: req.body.currency || 'usd',
       metadata: {
         orderId: generateOrderId(),
-        customerId: req.body.customer.id
-      }
+        customerId: req.body.customer.id,
+      },
     });
 
     // Save order to database
@@ -218,11 +233,11 @@ app.post('/api/payments/create', async (req, res) => {
       id: paymentIntent.metadata.orderId,
       amount: req.body.amount,
       status: 'pending',
-      items: req.body.items
+      items: req.body.items,
     });
 
-    res.json({ 
-      clientSecret: paymentIntent.client_secret 
+    res.json({
+      clientSecret: paymentIntent.client_secret,
     });
   } catch (error) {
     console.error('Payment error:', error);
@@ -236,10 +251,12 @@ app.post('/api/payments/create', async (req, res) => {
 ## HTTPS & Deployment
 
 ### Development (Current):
+
 - HTTP is OK for `localhost` testing
 - Use test API keys only
 
 ### Production (When going live):
+
 1. **Get SSL Certificate** - Let's Encrypt (free) or Cloudflare
 2. **Force HTTPS Redirect**:
    ```javascript
@@ -251,6 +268,7 @@ app.post('/api/payments/create', async (req, res) => {
 4. **Enable HSTS Header** - Force HTTPS at server level
 
 ### Recommended Hosting:
+
 - **Frontend**: Netlify, Vercel, or Cloudflare Pages (free HTTPS)
 - **Backend**: Heroku, Railway, Render, or DigitalOcean
 - **Database**: PostgreSQL on Railway/Render, or MongoDB Atlas
@@ -260,6 +278,7 @@ app.post('/api/payments/create', async (req, res) => {
 ## Data Protection
 
 ### Customer Data:
+
 - [ ] Encrypt sensitive data (measurements, addresses)
 - [ ] Comply with privacy laws (GDPR if EU customers)
 - [ ] Add privacy policy and terms of service
@@ -267,6 +286,7 @@ app.post('/api/payments/create', async (req, res) => {
 - [ ] Regular backups
 
 ### PCI Compliance:
+
 - [ ] **NEVER store credit card numbers**
 - [ ] Use Stripe/Razorpay tokens only
 - [ ] Let payment gateways handle card data
@@ -277,12 +297,14 @@ app.post('/api/payments/create', async (req, res) => {
 ## Immediate Action Items
 
 ### Phase 1: Fix Critical Issues (Do Now)
+
 1. ✅ Create sanitizer utility (see code above)
 2. ✅ Add CSP headers
 3. ✅ Remove payment keys from frontend
 4. ✅ Add `.env` file for secrets (add to .gitignore)
 
 ### Phase 2: Build Backend (Before Launch)
+
 1. Choose stack (Node.js recommended)
 2. Create API endpoints for:
    - Order processing
@@ -294,6 +316,7 @@ app.post('/api/payments/create', async (req, res) => {
 5. Add email notifications (SendGrid/AWS SES)
 
 ### Phase 3: Production Hardening (Before Going Live)
+
 1. Get SSL certificate
 2. Set up monitoring (Sentry for errors)
 3. Add logging (Winston/Bunyan)
@@ -308,12 +331,14 @@ app.post('/api/payments/create', async (req, res) => {
 ### Do you need Vite/Angular/React?
 
 **For Security: NO** - Your vanilla JavaScript is fine if you:
+
 - Sanitize inputs properly
 - Build a backend
 - Use HTTPS
 - Follow best practices above
 
 **Consider frameworks IF:**
+
 - Team prefers them
 - Need complex state management
 - Want built-in routing
@@ -322,7 +347,9 @@ app.post('/api/payments/create', async (req, res) => {
 **For your size project (small e-commerce), vanilla JS + backend is perfect.**
 
 ### If you want a build tool:
+
 **Vite** (lightweight, fast):
+
 ```bash
 npm create vite@latest
 # Benefits: Code minification, environment variables, dev server
@@ -334,12 +361,14 @@ npm create vite@latest
 ## Testing Security
 
 ### Manual Checks:
+
 1. Try entering `<script>alert('XSS')</script>` in forms
 2. Check if payment keys visible in browser DevTools
 3. Test without HTTPS (should redirect)
 4. Submit forms rapidly (should rate limit)
 
 ### Tools:
+
 - **OWASP ZAP** - Free security scanner
 - **Burp Suite** - Request interceptor
 - **npm audit** - Check dependencies (if using Node.js)
@@ -363,7 +392,7 @@ I can help you build the secure backend once you decide on the stack!
 🔴 **Build a backend ASAP** - Required for security  
 ⚠️ **Add input sanitization** - Prevent XSS  
 🔐 **Use HTTPS in production** - Essential  
-💳 **Never expose payment keys** - Server-side only  
+💳 **Never expose payment keys** - Server-side only
 
 **Security = Backend + HTTPS + Input Sanitization + Best Practices**
 
