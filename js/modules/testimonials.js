@@ -29,5 +29,5 @@ export const Testimonials = {
     // TODO: Generate testimonial cards HTML
     // TODO: Add to testimonials grid
     // TODO: Format ratings
-  }
+  },
 };

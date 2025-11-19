@@ -14,7 +14,7 @@ export const Navigation = {
 
     // Add click listeners to all navigation buttons
     const navButtons = document.querySelectorAll('[data-nav]');
-    navButtons.forEach(button => {
+    navButtons.forEach((button) => {
       button.addEventListener('click', (e) => {
         e.preventDefault();
         const targetSection = button.getAttribute('data-nav');
@@ -83,7 +83,7 @@ export const Navigation = {
   updateActiveNav(sectionId) {
     // Remove active class from all nav items
     const navButtons = document.querySelectorAll('[data-nav]');
-    navButtons.forEach(button => {
+    navButtons.forEach((button) => {
       button.classList.remove('active');
     });
 
@@ -92,5 +92,5 @@ export const Navigation = {
     if (activeButton) {
       activeButton.classList.add('active');
     }
-  }
+  },
 };

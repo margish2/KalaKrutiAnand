@@ -37,5 +37,5 @@ export const Navratri = {
   renderToCustomizer() {
     // TODO: Generate color options for customizer
     // TODO: Add to color selection grid
-  }
+  },
 };

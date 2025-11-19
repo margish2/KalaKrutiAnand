@@ -13,9 +13,9 @@ export const Customizer = {
     style: {
       choliStyle: 'sleeveless',
       chaniyaLength: 'floor',
-      dupattaStyle: 'plain'
+      dupattaStyle: 'plain',
     },
-    measurements: {}
+    measurements: {},
   },
 
   /**
@@ -134,5 +134,5 @@ export const Customizer = {
     // TODO: Clear design object
     // TODO: Go to step 1
     // TODO: Clear all selections
-  }
+  },
 };

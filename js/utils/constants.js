@@ -8,7 +8,7 @@ export const STORAGE_KEYS = {
   USER: 'kalakruti_user',
   SESSION: 'kalakruti_session',
   PREFERENCES: 'kalakruti_preferences',
-  WISHLIST: 'kalakruti_wishlist'
+  WISHLIST: 'kalakruti_wishlist',
 };
 
 export const SECTIONS = {
@@ -19,14 +19,14 @@ export const SECTIONS = {
   CART: 'cart',
   CHECKOUT: 'checkout',
   ACCOUNT: 'account',
-  CONTACT: 'contact'
+  CONTACT: 'contact',
 };
 
 export const ACCOUNT_TABS = {
   LOGIN: 'login',
   PROFILE: 'profile',
   ORDERS: 'orders',
-  MEASUREMENTS: 'measurements'
+  MEASUREMENTS: 'measurements',
 };
 
 export const CUSTOMIZER_STEPS = {
@@ -34,7 +34,7 @@ export const CUSTOMIZER_STEPS = {
   COLOR: 2,
   PATTERN: 3,
   STYLE: 4,
-  MEASUREMENTS: 5
+  MEASUREMENTS: 5,
 };
 
 export const ORDER_STATUS = {
@@ -43,19 +43,19 @@ export const ORDER_STATUS = {
   CONFIRMED: 'confirmed',
   SHIPPED: 'shipped',
   DELIVERED: 'delivered',
-  CANCELLED: 'cancelled'
+  CANCELLED: 'cancelled',
 };
 
 export const APPOINTMENT_TYPES = {
   STORE: 'store',
-  VIRTUAL: 'virtual'
+  VIRTUAL: 'virtual',
 };
 
 export const PAYMENT_METHODS = {
   CARD: 'card',
   ZELLE: 'zelle',
   PAYPAL: 'paypal',
-  RAZORPAY: 'razorpay'
+  RAZORPAY: 'razorpay',
 };
 
 export const REGEX_PATTERNS = {
@@ -63,7 +63,7 @@ export const REGEX_PATTERNS = {
   PHONE: /^[\d\s\-+()]{10,}$/,
   ZIP_US: /^\d{5}(-\d{4})?$/,
   ZIP_CA: /^[A-Z]\d[A-Z]\s?\d[A-Z]\d$/i,
-  ZIP_IN: /^\d{6}$/
+  ZIP_IN: /^\d{6}$/,
 };
 
 export const NAVRATRI_DAYS = 9;
@@ -79,7 +79,7 @@ export const API_ENDPOINTS = {
   TESTIMONIALS: '/data/testimonials.json',
   NAVRATRI_COLORS: '/data/navratri-colors.json',
   APPOINTMENTS: '/data/appointments.json',
-  MEASUREMENTS: '/data/measurements.json'
+  MEASUREMENTS: '/data/measurements.json',
 };
 
 export const ERROR_MESSAGES = {
@@ -88,7 +88,7 @@ export const ERROR_MESSAGES = {
   INVALID_PHONE: 'Please enter a valid phone number.',
   REQUIRED_FIELD: 'This field is required.',
   INVALID_CARD: 'Please enter a valid card number.',
-  GENERIC_ERROR: 'Something went wrong. Please try again.'
+  GENERIC_ERROR: 'Something went wrong. Please try again.',
 };
 
 export const SUCCESS_MESSAGES = {
@@ -96,5 +96,5 @@ export const SUCCESS_MESSAGES = {
   ORDER_PLACED: 'Order placed successfully!',
   APPOINTMENT_BOOKED: 'Appointment booked successfully!',
   PROFILE_UPDATED: 'Profile updated successfully!',
-  MESSAGE_SENT: 'Message sent successfully!'
+  MESSAGE_SENT: 'Message sent successfully!',
 };

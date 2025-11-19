@@ -7,14 +7,17 @@
 Files that MUST stay in the root directory:
 
 #### `index.html` ✅ ROOT ENTRY POINT
+
 **Location**: `/index.html`  
-**Why**: 
+**Why**:
+
 - This is the main entry point of your application
 - Web servers look for `index.html` in the root by default
 - Browsers expect it at the domain root: `yoursite.com/index.html`
 - **MUST stay in root - DO NOT MOVE**
 
-**Example**: 
+**Example**:
+
 ```
 https://kalakrutianand.com/
 ↓ serves
@@ -26,19 +29,23 @@ https://kalakrutianand.com/
 ### **CSS Files**
 
 #### `style.css` ✅ NOW IN css/ FOLDER
+
 **Location**: `/css/style.css`  
 **Why**:
+
 - Keeps styles organized and separate from HTML
 - Makes it easy to add more stylesheets later
 - Standard web development practice
 - Better for maintainability
 
 **Referenced in HTML as**:
+
 ```html
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css" />
 ```
 
 **Future CSS structure** could be:
+
 ```
 css/
 ├── style.css           # Main styles
@@ -52,28 +59,35 @@ css/
 ### **JavaScript Files**
 
 #### `app.js` ⚠️ TO BE CREATED IN js/
+
 **Location**: `/js/app.js`  
 **Why**:
+
 - All JavaScript should be in `js/` folder
 - Main entry point for JavaScript
 - Imports and initializes all modules
 - Keeps root clean
 
 **Referenced in HTML as**:
+
 ```html
 <script type="module" src="js/app.js"></script>
 ```
 
 #### **Modules** ✅ IN js/modules/
+
 **Location**: `/js/modules/*.js`  
 **Why**:
+
 - Organized by feature/functionality
 - Easy to find specific features
 - Promotes code reusability
 
 #### **Utilities** ✅ IN js/utils/
+
 **Location**: `/js/utils/*.js`  
 **Why**:
+
 - Helper functions used across modules
 - Common functionality in one place
 - Reduces code duplication
@@ -134,6 +148,7 @@ KalaKrutiAnand/
 ## 🎯 Why This Organization?
 
 ### **Separation of Concerns**
+
 - HTML = Structure (root)
 - CSS = Presentation (css/)
 - JavaScript = Behavior (js/)
@@ -143,14 +158,18 @@ KalaKrutiAnand/
 - Docs = Documentation (docs/)
 
 ### **Scalability**
+
 Easy to add new files:
+
 - New CSS file? → Add to `css/`
 - New feature? → Add module to `js/modules/`
 - New data? → Add JSON to `data/`
 - New utility? → Add to `js/utils/`
 
 ### **Standard Practice**
+
 This follows industry-standard web project organization:
+
 ```
 Most Modern Web Projects:
 ├── index.html          ← Root entry
@@ -161,7 +180,9 @@ Most Modern Web Projects:
 ```
 
 ### **Build Tool Friendly**
+
 This structure works well with build tools like:
+
 - Webpack
 - Vite
 - Parcel
@@ -172,18 +193,20 @@ If you add a build process later, it will expect this structure.
 ## 📝 Path Reference in Files
 
 ### **In index.html**:
+
 ```html
 <!-- CSS -->
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css" />
 
 <!-- JavaScript (at end of body) -->
 <script type="module" src="js/app.js"></script>
 
 <!-- Images -->
-<img src="assets/images/products/cc-001-1.jpg" alt="Product">
+<img src="assets/images/products/cc-001-1.jpg" alt="Product" />
 ```
 
 ### **In app.js**:
+
 ```javascript
 // Import modules (relative paths)
 import { Navigation } from './modules/navigation.js';
@@ -192,6 +215,7 @@ import { API } from './utils/api.js';
 ```
 
 ### **In any module**:
+
 ```javascript
 // Import utilities (relative from modules/ to utils/)
 import { Storage } from '../utils/storage.js';
@@ -199,6 +223,7 @@ import { Validator } from '../utils/validation.js';
 ```
 
 ### **In API utility**:
+
 ```javascript
 // Load data files (relative or absolute)
 const response = await fetch('/data/products.json');
@@ -209,6 +234,7 @@ const response = await fetch('./data/products.json');
 ## ⚠️ Common Mistakes to Avoid
 
 ### **❌ DON'T DO THIS:**
+
 ```
 KalaKrutiAnand/
 ├── index.html
@@ -219,6 +245,7 @@ KalaKrutiAnand/
 ```
 
 ### **✅ DO THIS:**
+
 ```
 KalaKrutiAnand/
 ├── index.html             ← Correct (root entry)
@@ -235,6 +262,7 @@ KalaKrutiAnand/
 ## 🚀 What Changed Today
 
 ### **Before:**
+
 ```
 KalaKrutiAnand/
 ├── index.html
@@ -243,6 +271,7 @@ KalaKrutiAnand/
 ```
 
 ### **After:**
+
 ```
 KalaKrutiAnand/
 ├── index.html         ← Still in root (correct)
@@ -252,6 +281,7 @@ KalaKrutiAnand/
 ```
 
 ### **Updated:**
+
 - ✅ Moved `style.css` to `css/style.css`
 - ✅ Updated `index.html` to reference `css/style.css`
 - ✅ Updated all documentation files
@@ -260,13 +290,13 @@ KalaKrutiAnand/
 
 When you create these files, put them here:
 
-| File to Create | Location | Purpose |
-|---------------|----------|---------|
-| `app.js` | `/js/app.js` | Main JavaScript entry |
-| Product images | `/assets/images/products/` | Product photos |
-| Pattern samples | `/assets/images/patterns/` | Pattern thumbnails |
-| Logo | `/assets/images/logo.png` | Site branding |
-| Favicon | `/assets/icons/favicon.ico` | Browser tab icon |
+| File to Create  | Location                    | Purpose               |
+| --------------- | --------------------------- | --------------------- |
+| `app.js`        | `/js/app.js`                | Main JavaScript entry |
+| Product images  | `/assets/images/products/`  | Product photos        |
+| Pattern samples | `/assets/images/patterns/`  | Pattern thumbnails    |
+| Logo            | `/assets/images/logo.png`   | Site branding         |
+| Favicon         | `/assets/icons/favicon.ico` | Browser tab icon      |
 
 ## ✨ Benefits of Current Structure
 

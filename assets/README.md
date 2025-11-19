@@ -16,6 +16,7 @@ assets/
 ## Product Images
 
 Product images should follow this naming convention:
+
 - `{product-id}-{variant-number}.jpg`
 - Example: `cc-001-1.jpg`, `cc-001-2.jpg`
 
@@ -30,6 +31,7 @@ Product images should follow this naming convention:
 ### Optimization
 
 Before uploading images, optimize them using:
+
 - [TinyPNG](https://tinypng.com/)
 - [Squoosh](https://squoosh.app/)
 - ImageOptim (Mac)
@@ -38,6 +40,7 @@ Before uploading images, optimize them using:
 ## Pattern Images
 
 Pattern samples should be:
+
 - 200x200px thumbnails
 - Showing the pattern detail clearly
 - Consistent lighting and background
@@ -45,6 +48,7 @@ Pattern samples should be:
 ## Icons
 
 UI icons should be:
+
 - SVG format preferred
 - 24x24px or 32x32px
 - Monochrome or matching brand colors

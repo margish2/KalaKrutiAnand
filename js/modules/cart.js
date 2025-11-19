@@ -16,7 +16,7 @@ export const Cart = {
    */
   init() {
     console.log('🛒 Cart module initializing...');
-    
+
     // Load cart from localStorage
     const savedCart = Storage.get('cart');
     if (savedCart && Array.isArray(savedCart)) {
@@ -25,10 +25,10 @@ export const Cart = {
 
     // Update cart count in UI
     this.updateCartCount();
-    
+
     // Render cart if on cart page
     this.render();
-    
+
     console.log(`✅ Cart initialized with ${this.items.length} items`);
   },
 
@@ -39,7 +39,7 @@ export const Cart = {
    */
   addItem(item, quantity = 1) {
     // Check if item already exists in cart
-    const existingIndex = this.items.findIndex(cartItem => cartItem.id === item.id);
+    const existingIndex = this.items.findIndex((cartItem) => cartItem.id === item.id);
 
     if (existingIndex > -1) {
       // Update quantity if item exists
@@ -50,14 +50,14 @@ export const Cart = {
       this.items.push({
         ...item,
         quantity: quantity,
-        addedAt: new Date().toISOString()
+        addedAt: new Date().toISOString(),
       });
       Notify.success(`${item.name} added to cart!`);
     }
 
     // Save to localStorage
     this.save();
-    
+
     // Update UI
     this.updateCartCount();
     this.render();
@@ -70,9 +70,9 @@ export const Cart = {
    * @param {string} itemId - The item ID to remove
    */
   removeItem(itemId) {
-    const item = this.items.find(i => i.id === itemId);
-    
-    this.items = this.items.filter(i => i.id !== itemId);
+    const item = this.items.find((i) => i.id === itemId);
+
+    this.items = this.items.filter((i) => i.id !== itemId);
     this.save();
     this.updateCartCount();
     this.render();
@@ -90,8 +90,8 @@ export const Cart = {
    * @param {number} quantity - New quantity
    */
   updateQuantity(itemId, quantity) {
-    const item = this.items.find(i => i.id === itemId);
-    
+    const item = this.items.find((i) => i.id === itemId);
+
     if (!item) return;
 
     if (quantity <= 0) {
@@ -112,7 +112,7 @@ export const Cart = {
    */
   calculateTotals() {
     const subtotal = this.items.reduce((sum, item) => {
-      return sum + (item.price * item.quantity);
+      return sum + item.price * item.quantity;
     }, 0);
 
     const tax = subtotal * this.TAX_RATE;
@@ -122,7 +122,7 @@ export const Cart = {
       subtotal,
       tax,
       total,
-      itemCount: this.items.reduce((sum, item) => sum + item.quantity, 0)
+      itemCount: this.items.reduce((sum, item) => sum + item.quantity, 0),
     };
   },
 
@@ -140,14 +140,16 @@ export const Cart = {
           <button class="btn btn-primary" data-nav="products">Browse Products</button>
         </div>
       `;
-      
+
       // Update totals to zero
       this.updateTotalsDisplay({ subtotal: 0, tax: 0, total: 0, itemCount: 0 });
       return;
     }
 
     // Render cart items
-    cartContainer.innerHTML = this.items.map(item => `
+    cartContainer.innerHTML = this.items
+      .map(
+        (item) => `
       <div class="cart-item" data-item-id="${item.id}">
         <div class="cart-item-image">
           <img src="${item.images?.[0] || '/assets/images/placeholder.jpg'}" 
@@ -176,7 +178,9 @@ export const Cart = {
           ×
         </button>
       </div>
-    `).join('');
+    `
+      )
+      .join('');
 
     // Attach event listeners
     this.attachCartEventListeners();
@@ -191,7 +195,7 @@ export const Cart = {
    */
   attachCartEventListeners() {
     // Remove buttons
-    document.querySelectorAll('.cart-item-remove').forEach(btn => {
+    document.querySelectorAll('.cart-item-remove').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const itemId = e.target.getAttribute('data-item-id');
         this.removeItem(itemId);
@@ -199,10 +203,10 @@ export const Cart = {
     });
 
     // Quantity decrease
-    document.querySelectorAll('.qty-decrease').forEach(btn => {
+    document.querySelectorAll('.qty-decrease').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const itemId = e.target.getAttribute('data-item-id');
-        const item = this.items.find(i => i.id === itemId);
+        const item = this.items.find((i) => i.id === itemId);
         if (item) {
           this.updateQuantity(itemId, item.quantity - 1);
         }
@@ -210,10 +214,10 @@ export const Cart = {
     });
 
     // Quantity increase
-    document.querySelectorAll('.qty-increase').forEach(btn => {
+    document.querySelectorAll('.qty-increase').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const itemId = e.target.getAttribute('data-item-id');
-        const item = this.items.find(i => i.id === itemId);
+        const item = this.items.find((i) => i.id === itemId);
         if (item && item.quantity < 99) {
           this.updateQuantity(itemId, item.quantity + 1);
         }
@@ -221,7 +225,7 @@ export const Cart = {
     });
 
     // Quantity input
-    document.querySelectorAll('.qty-input').forEach(input => {
+    document.querySelectorAll('.qty-input').forEach((input) => {
       input.addEventListener('change', (e) => {
         const itemId = e.target.getAttribute('data-item-id');
         const newQty = parseInt(e.target.value) || 1;
@@ -236,7 +240,7 @@ export const Cart = {
   updateCartCount() {
     const badge = document.getElementById('cart-count');
     const totalItems = this.items.reduce((sum, item) => sum + item.quantity, 0);
-    
+
     if (badge) {
       badge.textContent = totalItems;
       badge.style.display = totalItems > 0 ? 'inline-block' : 'none';
@@ -284,7 +288,7 @@ export const Cart = {
     const totals = this.calculateTotals();
     return {
       items: this.items,
-      ...totals
+      ...totals,
     };
-  }
+  },
 };

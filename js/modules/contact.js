@@ -33,5 +33,5 @@ export const Contact = {
     // TODO: Validate email format
     // TODO: Validate message length
     // TODO: Return errors if any
-  }
+  },
 };

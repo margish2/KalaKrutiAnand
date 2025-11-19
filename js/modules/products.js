@@ -12,7 +12,7 @@ export const Products = {
   filters: {
     fabric: '',
     pattern: '',
-    priceRange: ''
+    priceRange: '',
   },
 
   /**
@@ -20,7 +20,7 @@ export const Products = {
    */
   async init() {
     console.log('🛍️ Products module initializing...');
-    
+
     try {
       await this.loadProducts();
       this.populateFilters();
@@ -82,7 +82,7 @@ export const Products = {
    * Filter products based on current filter state
    */
   filterProducts() {
-    this.filteredProducts = this.allProducts.filter(product => {
+    this.filteredProducts = this.allProducts.filter((product) => {
       // Filter by fabric
       if (this.filters.fabric && product.fabric !== this.filters.fabric) {
         return false;
@@ -123,7 +123,9 @@ export const Products = {
       return;
     }
 
-    grid.innerHTML = this.filteredProducts.map(product => `
+    grid.innerHTML = this.filteredProducts
+      .map(
+        (product) => `
       <div class="product-card" data-product-id="${product.id}">
         <div class="product-image">
           <img src="${product.images[0]}" alt="${product.name}" onerror="this.src='/assets/images/placeholder.jpg'">
@@ -145,10 +147,12 @@ export const Products = {
           </button>
         </div>
       </div>
-    `).join('');
+    `
+      )
+      .join('');
 
     // Attach event listeners to add-to-cart buttons
-    grid.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+    grid.querySelectorAll('.add-to-cart-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const productId = e.target.getAttribute('data-product-id');
         this.handleAddToCart(productId);
@@ -163,9 +167,11 @@ export const Products = {
     const grid = document.getElementById('featured-products');
     if (!grid) return;
 
-    const featured = this.allProducts.filter(p => p.featured).slice(0, 6);
-    
-    grid.innerHTML = featured.map(product => `
+    const featured = this.allProducts.filter((p) => p.featured).slice(0, 6);
+
+    grid.innerHTML = featured
+      .map(
+        (product) => `
       <div class="product-card featured" data-product-id="${product.id}">
         <div class="product-image">
           <img src="${product.images[0]}" alt="${product.name}" onerror="this.src='/assets/images/placeholder.jpg'">
@@ -184,10 +190,12 @@ export const Products = {
           </button>
         </div>
       </div>
-    `).join('');
+    `
+      )
+      .join('');
 
     // Attach event listeners
-    grid.querySelectorAll('.add-to-cart-btn').forEach(btn => {
+    grid.querySelectorAll('.add-to-cart-btn').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         const productId = e.target.getAttribute('data-product-id');
         this.handleAddToCart(productId);
@@ -201,7 +209,7 @@ export const Products = {
    * @returns {Object} Product object
    */
   getProductById(productId) {
-    return this.allProducts.find(p => p.id === productId);
+    return this.allProducts.find((p) => p.id === productId);
   },
 
   /**
@@ -209,10 +217,10 @@ export const Products = {
    */
   populateFilters() {
     // Extract unique fabrics
-    const fabrics = [...new Set(this.allProducts.map(p => p.fabric))];
+    const fabrics = [...new Set(this.allProducts.map((p) => p.fabric))];
     const fabricFilter = document.getElementById('fabric-filter');
     if (fabricFilter) {
-      fabrics.forEach(fabric => {
+      fabrics.forEach((fabric) => {
         const option = document.createElement('option');
         option.value = fabric;
         option.textContent = fabric;
@@ -221,10 +229,10 @@ export const Products = {
     }
 
     // Extract unique patterns
-    const patterns = [...new Set(this.allProducts.map(p => p.pattern))];
+    const patterns = [...new Set(this.allProducts.map((p) => p.pattern))];
     const patternFilter = document.getElementById('pattern-filter');
     if (patternFilter) {
-      patterns.forEach(pattern => {
+      patterns.forEach((pattern) => {
         const option = document.createElement('option');
         option.value = pattern;
         option.textContent = pattern;
@@ -245,5 +253,5 @@ export const Products = {
     import('./cart.js').then(({ Cart }) => {
       Cart.addItem(product);
     });
-  }
+  },
 };

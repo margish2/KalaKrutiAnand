@@ -12,7 +12,7 @@ export const Checkout = {
   orderData: {
     contact: {},
     shipping: {},
-    payment: {}
+    payment: {},
   },
   paymentMethod: 'card',
 
@@ -21,16 +21,16 @@ export const Checkout = {
    */
   init() {
     console.log('💳 Checkout module initializing...');
-    
+
     // Load cart items for review
     this.loadCartItems();
-    
+
     // Set up payment method listeners
     this.setupPaymentMethodListeners();
-    
+
     // Set up form submission
     this.setupFormSubmission();
-    
+
     console.log('✅ Checkout initialized');
   },
 
@@ -41,20 +41,22 @@ export const Checkout = {
     // Import Cart module dynamically
     import('./cart.js').then(({ Cart }) => {
       const checkoutData = Cart.getCheckoutData();
-      
+
       // Render items
       const itemsContainer = document.getElementById('checkout-items');
       if (itemsContainer) {
         if (checkoutData.items.length === 0) {
           itemsContainer.innerHTML = '<p>Your cart is empty. Please add items before checkout.</p>';
-          
+
           // Disable checkout button
           const checkoutBtn = document.getElementById('checkout-submit-btn');
           if (checkoutBtn) checkoutBtn.disabled = true;
           return;
         }
 
-        itemsContainer.innerHTML = checkoutData.items.map(item => `
+        itemsContainer.innerHTML = checkoutData.items
+          .map(
+            (item) => `
           <div class="checkout-item">
             <div class="checkout-item-info">
               <span class="checkout-item-name">${item.name}</span>
@@ -64,7 +66,9 @@ export const Checkout = {
               ${Formatter.currency(item.price * item.quantity)}
             </div>
           </div>
-        `).join('');
+        `
+          )
+          .join('');
       }
 
       // Display totals
@@ -85,8 +89,8 @@ export const Checkout = {
    */
   setupPaymentMethodListeners() {
     const paymentRadios = document.querySelectorAll('input[name="payment-method"]');
-    
-    paymentRadios.forEach(radio => {
+
+    paymentRadios.forEach((radio) => {
       radio.addEventListener('change', (e) => {
         this.setPaymentMethod(e.target.value);
       });
@@ -107,7 +111,7 @@ export const Checkout = {
     this.paymentMethod = method;
 
     // Hide all payment forms
-    document.querySelectorAll('.payment-form').forEach(form => {
+    document.querySelectorAll('.payment-form').forEach((form) => {
       form.style.display = 'none';
     });
 
@@ -125,7 +129,7 @@ export const Checkout = {
    */
   setupFormSubmission() {
     const checkoutForm = document.getElementById('checkout-form');
-    
+
     if (checkoutForm) {
       checkoutForm.addEventListener('submit', (e) => {
         this.submitOrder(e);
@@ -201,7 +205,7 @@ export const Checkout = {
 
     return {
       isValid: errors.length === 0,
-      errors
+      errors,
     };
   },
 
@@ -216,9 +220,9 @@ export const Checkout = {
 
     // Validate form
     const validation = this.validateForm();
-    
+
     if (!validation.isValid) {
-      validation.errors.forEach(error => Notify.error(error));
+      validation.errors.forEach((error) => Notify.error(error));
       return;
     }
 
@@ -236,18 +240,18 @@ export const Checkout = {
         contact: {
           email: Sanitizer.cleanInput(document.getElementById('contact-email')?.value),
           phone: Sanitizer.cleanInput(document.getElementById('contact-phone')?.value),
-          name: Sanitizer.cleanInput(document.getElementById('contact-name')?.value)
+          name: Sanitizer.cleanInput(document.getElementById('contact-name')?.value),
         },
         shipping: {
           address: Sanitizer.cleanInput(document.getElementById('shipping-address')?.value),
           city: Sanitizer.cleanInput(document.getElementById('shipping-city')?.value),
           state: Sanitizer.cleanInput(document.getElementById('shipping-state')?.value),
           zipCode: Sanitizer.cleanInput(document.getElementById('shipping-zip')?.value),
-          country: Sanitizer.cleanInput(document.getElementById('shipping-country')?.value)
+          country: Sanitizer.cleanInput(document.getElementById('shipping-country')?.value),
         },
         payment: {
-          method: this.paymentMethod
-        }
+          method: this.paymentMethod,
+        },
       };
 
       // Get cart data
@@ -260,15 +264,15 @@ export const Checkout = {
         totals: {
           subtotal: checkoutData.subtotal,
           tax: checkoutData.tax,
-          total: checkoutData.total
+          total: checkoutData.total,
         },
         ...this.orderData,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
       };
 
       // TODO: Send to backend API when available
       // const response = await API.post('/orders', orderDetails);
-      
+
       // For now, simulate successful order
       await this.simulateOrderProcessing(orderDetails);
 
@@ -279,7 +283,6 @@ export const Checkout = {
       this.showConfirmation(orderDetails);
 
       console.log('✅ Order placed successfully:', orderDetails.orderId);
-
     } catch (error) {
       console.error('❌ Order processing failed:', error);
       Notify.error('Order processing failed. Please try again.');
@@ -298,8 +301,8 @@ export const Checkout = {
    */
   async simulateOrderProcessing(orderDetails) {
     // Simulate API delay
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+
     // Store order in localStorage for now
     const orders = JSON.parse(localStorage.getItem('orders') || '[]');
     orders.push(orderDetails);
@@ -342,11 +345,11 @@ export const Checkout = {
     // Navigate to home after delay
     setTimeout(() => {
       if (modal) modal.style.display = 'none';
-      
+
       // Navigate to home
       import('./navigation.js').then(({ Navigation }) => {
         Navigation.navigateTo('home');
       });
     }, 5000);
-  }
+  },
 };

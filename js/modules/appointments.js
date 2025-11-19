@@ -65,5 +65,5 @@ export const Appointments = {
     // TODO: Send to backend/API
     // TODO: Show confirmation
     // TODO: Send confirmation email
-  }
+  },
 };

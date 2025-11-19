@@ -23,7 +23,7 @@ export const Sanitizer = {
    */
   cleanInput(input, maxLength = 1000) {
     if (!input) return '';
-    
+
     return String(input)
       .trim()
       .replace(/[<>]/g, '') // Remove angle brackets
@@ -37,7 +37,7 @@ export const Sanitizer = {
    */
   isSafeURL(url) {
     if (!url) return false;
-    
+
     // Only allow http, https, relative paths, and hash links
     const pattern = /^(https?:\/\/|\/|#)/i;
     return pattern.test(url) && !url.toLowerCase().includes('javascript:');
@@ -55,13 +55,13 @@ export const Sanitizer = {
 
     // Remove all script tags
     const scripts = div.querySelectorAll('script');
-    scripts.forEach(script => script.remove());
+    scripts.forEach((script) => script.remove());
 
     // Remove event handlers
     const allElements = div.querySelectorAll('*');
-    allElements.forEach(el => {
+    allElements.forEach((el) => {
       // Remove event attributes (onclick, onerror, etc.)
-      Array.from(el.attributes).forEach(attr => {
+      Array.from(el.attributes).forEach((attr) => {
         if (attr.name.startsWith('on')) {
           el.removeAttribute(attr.name);
         }
@@ -95,7 +95,7 @@ export const Sanitizer = {
    */
   sanitizeObject(obj) {
     const sanitized = {};
-    
+
     for (const [key, value] of Object.entries(obj)) {
       // Only include safe keys (alphanumeric + underscore)
       if (/^[a-zA-Z0-9_]+$/.test(key)) {
@@ -104,13 +104,13 @@ export const Sanitizer = {
         } else if (typeof value === 'number' || typeof value === 'boolean') {
           sanitized[key] = value;
         } else if (Array.isArray(value)) {
-          sanitized[key] = value.map(item => 
+          sanitized[key] = value.map((item) =>
             typeof item === 'string' ? this.cleanInput(item) : item
           );
         }
       }
     }
-    
+
     return sanitized;
   },
 
@@ -121,7 +121,7 @@ export const Sanitizer = {
   generateCSRFToken() {
     const array = new Uint8Array(32);
     crypto.getRandomValues(array);
-    return Array.from(array, byte => byte.toString(16).padStart(2, '0')).join('');
+    return Array.from(array, (byte) => byte.toString(16).padStart(2, '0')).join('');
   },
 
   /**
@@ -132,7 +132,7 @@ export const Sanitizer = {
    */
   validateCSRFToken(token, storedToken) {
     return token === storedToken && token.length === 64;
-  }
+  },
 };
 
 /**
@@ -153,6 +153,8 @@ export const CSP = {
       img-src 'self' data: https:;
       connect-src 'self' https://api.stripe.com https://api.razorpay.com;
       frame-src https://js.stripe.com https://api.razorpay.com;
-    `.replace(/\s+/g, ' ').trim();
-  }
+    `
+      .replace(/\s+/g, ' ')
+      .trim();
+  },
 };

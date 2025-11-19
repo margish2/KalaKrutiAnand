@@ -11,11 +11,13 @@ Currently, the application loads data from static JSON files. These will be repl
 ### Products API
 
 #### Get All Products
+
 ```javascript
 const data = await API.getProducts();
 ```
 
 **Response:**
+
 ```json
 {
   "products": [
@@ -43,11 +45,13 @@ const data = await API.getProducts();
 ### Navratri Colors API
 
 #### Get Navratri Colors
+
 ```javascript
 const data = await API.getNavratriColors();
 ```
 
 **Response:**
+
 ```json
 {
   "navratriColors": [
@@ -66,11 +70,13 @@ const data = await API.getNavratriColors();
 ### Testimonials API
 
 #### Get Testimonials
+
 ```javascript
 const data = await API.getTestimonials();
 ```
 
 **Response:**
+
 ```json
 {
   "testimonials": [
@@ -91,11 +97,13 @@ const data = await API.getTestimonials();
 ### Appointments API
 
 #### Get Appointment Settings
+
 ```javascript
 const data = await API.getAppointments();
 ```
 
 **Response:**
+
 ```json
 {
   "appointmentSettings": {
@@ -111,11 +119,13 @@ const data = await API.getAppointments();
 ### Measurements API
 
 #### Get Measurement Definitions
+
 ```javascript
 const data = await API.getMeasurements();
 ```
 
 **Response:**
+
 ```json
 {
   "measurements": [
@@ -139,11 +149,13 @@ When the backend is implemented, these endpoints should be created:
 ### Orders API
 
 #### Create Order
+
 ```
 POST /api/orders
 ```
 
 **Request Body:**
+
 ```json
 {
   "items": [...],
@@ -154,6 +166,7 @@ POST /api/orders
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -163,11 +176,13 @@ POST /api/orders
 ```
 
 #### Get Order
+
 ```
 GET /api/orders/:orderId
 ```
 
 **Response:**
+
 ```json
 {
   "orderId": "ORD-1234567890",
@@ -181,11 +196,13 @@ GET /api/orders/:orderId
 ### Appointments API
 
 #### Create Appointment
+
 ```
 POST /api/appointments
 ```
 
 **Request Body:**
+
 ```json
 {
   "type": "store",
@@ -197,6 +214,7 @@ POST /api/appointments
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -208,11 +226,13 @@ POST /api/appointments
 ### Users API
 
 #### Register User
+
 ```
 POST /api/users/register
 ```
 
 **Request Body:**
+
 ```json
 {
   "email": "user@example.com",
@@ -223,11 +243,13 @@ POST /api/users/register
 ```
 
 #### Login User
+
 ```
 POST /api/users/login
 ```
 
 **Request Body:**
+
 ```json
 {
   "email": "user@example.com",
@@ -236,6 +258,7 @@ POST /api/users/login
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -245,12 +268,14 @@ POST /api/users/login
 ```
 
 #### Get User Profile
+
 ```
 GET /api/users/profile
 Headers: Authorization: Bearer {token}
 ```
 
 #### Update User Profile
+
 ```
 PUT /api/users/profile
 Headers: Authorization: Bearer {token}
@@ -259,11 +284,13 @@ Headers: Authorization: Bearer {token}
 ### Contact API
 
 #### Submit Contact Form
+
 ```
 POST /api/contact
 ```
 
 **Request Body:**
+
 ```json
 {
   "name": "John Doe",
@@ -309,6 +336,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 ## Rate Limiting
 
 API endpoints will be rate limited:
+
 - 100 requests per 15 minutes per IP address
 - 1000 requests per day per authenticated user
 
@@ -317,11 +345,13 @@ API endpoints will be rate limited:
 Payment gateway webhooks should be configured:
 
 ### Stripe Webhook
+
 ```
 POST /api/webhooks/stripe
 ```
 
 ### Razorpay Webhook
+
 ```
 POST /api/webhooks/razorpay
 ```
@@ -331,10 +361,12 @@ POST /api/webhooks/razorpay
 Use the following test credentials:
 
 ### Test Cards (Stripe)
+
 - Success: 4242 4242 4242 4242
 - Declined: 4000 0000 0000 0002
 - Requires 3D Secure: 4000 0027 6000 3184
 
 ### Test UPI (Razorpay)
+
 - Success: success@razorpay
 - Failure: failure@razorpay

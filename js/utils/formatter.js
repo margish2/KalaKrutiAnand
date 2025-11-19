@@ -15,13 +15,13 @@ export const Formatter = {
       USD: { symbol: '$', position: 'before' },
       INR: { symbol: '₹', position: 'before' },
       GBP: { symbol: '£', position: 'before' },
-      EUR: { symbol: '€', position: 'before' }
+      EUR: { symbol: '€', position: 'before' },
     };
 
     const format = formats[currency] || formats.USD;
     const formatted = amount.toFixed(2);
 
-    return format.position === 'before' 
+    return format.position === 'before'
       ? `${format.symbol}${formatted}`
       : `${formatted}${format.symbol}`;
   },
@@ -34,7 +34,7 @@ export const Formatter = {
    */
   date(date, format = 'short') {
     const d = new Date(date);
-    
+
     if (isNaN(d.getTime())) {
       return 'Invalid Date';
     }
@@ -42,7 +42,7 @@ export const Formatter = {
     const options = {
       short: { year: 'numeric', month: '2-digit', day: '2-digit' },
       long: { year: 'numeric', month: 'long', day: 'numeric' },
-      time: { hour: '2-digit', minute: '2-digit' }
+      time: { hour: '2-digit', minute: '2-digit' },
     };
 
     return d.toLocaleDateString('en-US', options[format] || options.short);
@@ -55,11 +55,11 @@ export const Formatter = {
    */
   phone(phone) {
     const cleaned = phone.replace(/\D/g, '');
-    
+
     if (cleaned.length === 10) {
       return `(${cleaned.slice(0, 3)}) ${cleaned.slice(3, 6)}-${cleaned.slice(6)}`;
     }
-    
+
     return phone;
   },
 
@@ -84,9 +84,9 @@ export const Formatter = {
   fileSize(bytes) {
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     if (bytes === 0) return '0 Bytes';
-    
+
     const i = Math.floor(Math.log(bytes) / Math.log(1024));
-    return Math.round(bytes / Math.pow(1024, i) * 100) / 100 + ' ' + sizes[i];
+    return Math.round((bytes / Math.pow(1024, i)) * 100) / 100 + ' ' + sizes[i];
   },
 
   /**
@@ -117,5 +117,5 @@ export const Formatter = {
    */
   orderId(id) {
     return `#${id.toUpperCase()}`;
-  }
+  },
 };
