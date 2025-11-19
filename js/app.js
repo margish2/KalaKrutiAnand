@@ -16,11 +16,8 @@ import { Navratri } from './modules/navratri.js';
 import { Contact } from './modules/contact.js';
 
 // Import utilities
-import { Storage } from './utils/storage.js';
 import { Notify } from './utils/notify.js';
 import { DOM } from './utils/dom.js';
-import { ROUTES } from './utils/constants.js';
-import { Sanitizer } from './utils/sanitizer.js';
 
 /**
  * Main Application Class
@@ -172,10 +169,10 @@ class KalaKrutiApp {
    */
   handleInitialRoute() {
     const hash = window.location.hash.slice(1);
-    if (hash && Object.values(SECTIONS).includes(hash)) {
+    if (hash) {
       Navigation.navigateTo(hash);
     } else {
-      Navigation.navigateTo(SECTIONS.HOME);
+      Navigation.navigateTo('home');
     }
   }
 

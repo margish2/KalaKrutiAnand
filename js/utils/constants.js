@@ -60,7 +60,7 @@ export const PAYMENT_METHODS = {
 
 export const REGEX_PATTERNS = {
   EMAIL: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-  PHONE: /^[\d\s\-\+\(\)]{10,}$/,
+  PHONE: /^[\d\s\-+()]{10,}$/,
   ZIP_US: /^\d{5}(-\d{4})?$/,
   ZIP_CA: /^[A-Z]\d[A-Z]\s?\d[A-Z]\d$/i,
   ZIP_IN: /^\d{6}$/
