@@ -51,9 +51,7 @@ export const Testimonials = {
     }
 
     // Show only verified testimonials on homepage (first 6)
-    const displayTestimonials = this.testimonials
-      .filter((t) => t.verified)
-      .slice(0, 6);
+    const displayTestimonials = this.testimonials.filter((t) => t.verified).slice(0, 6);
 
     grid.innerHTML = displayTestimonials
       .map(
@@ -79,7 +77,7 @@ export const Testimonials = {
           ${testimonial.verified ? '<span class="badge verified">✓ Verified</span>' : ''}
         </div>
       </div>
-    `,
+    `
       )
       .join('');
   },

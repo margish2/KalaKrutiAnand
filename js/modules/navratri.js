@@ -62,7 +62,7 @@ export const Navratri = {
         <p class="color-meaning">${colorInfo.meaning}</p>
         <p class="color-significance">${colorInfo.significance}</p>
       </div>
-    `,
+    `
       )
       .join('');
   },
@@ -81,7 +81,7 @@ export const Navratri = {
         <div class="color-preview" style="background-color: ${colorInfo.color}"></div>
         <span class="color-label">${colorInfo.name}</span>
       </div>
-    `,
+    `
       )
       .join('');
 
