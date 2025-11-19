@@ -1,0 +1,18 @@
+{
+  "name": "kalakruti-anand",
+  "version": "0.1.0",
+  "private": true,
+  "description": "KalaKrutiAnand — e-commerce starter tooling",
+  "scripts": {
+    "lint": "eslint \"**/*.{js,jsx}\" --max-warnings=0",
+    "format": "prettier --write \"**/*.{js,jsx,css,html,json,md}\"",
+    "check:format": "prettier --check \"**/*.{js,jsx,css,html,json,md}\"",
+    "check": "npm run lint && npm run check:format"
+  },
+  "devDependencies": {
+    "eslint": "^8.45.0",
+    "eslint-config-prettier": "^9.0.0",
+    "eslint-plugin-import": "^2.30.0",
+    "prettier": "^2.9.0"
+  }
+}
