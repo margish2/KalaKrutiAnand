@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Custom Chaniya Choli designs with premium fabrics and expert craftsmanship. Shop traditional Indian fashion online."
+    />
     <title>Chaniya Choli Couture - Custom Indian Fashion</title>
 
     <!-- Security: Content Security Policy -->
@@ -14,21 +18,43 @@
     <link rel="stylesheet" href="css/style.css" />
   </head>
   <body>
+    <!-- Skip to main content link for accessibility -->
+    <a href="#main-content" class="skip-to-content">Skip to main content</a>
+
     <!-- Navigation -->
-    <nav class="navbar">
+    <nav class="navbar" role="navigation" aria-label="Main navigation">
       <div class="container">
         <div class="nav-brand">
           <h2>✨ Chaniya Choli Couture</h2>
         </div>
-        <div class="nav-menu">
-          <button class="nav-link" data-section="home">Home</button>
-          <button class="nav-link" data-section="catalog">Shop</button>
-          <button class="nav-link" data-section="customizer">Customize</button>
-          <button class="nav-link" data-section="appointments">Book Visit</button>
-          <button class="nav-link" data-section="contact">Contact</button>
+        <!-- Hamburger Menu Button for Mobile -->
+        <button
+          class="hamburger-menu"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="nav-menu" id="nav-menu">
+          <button class="nav-link" data-section="home" aria-label="Go to home page">Home</button>
+          <button class="nav-link" data-section="catalog" aria-label="Shop our collections">
+            Shop
+          </button>
+          <button class="nav-link" data-section="customizer" aria-label="Customize your outfit">
+            Customize
+          </button>
+          <button class="nav-link" data-section="appointments" aria-label="Book a visit">
+            Book Visit
+          </button>
+          <button class="nav-link" data-section="contact" aria-label="Contact us">Contact</button>
           <div class="nav-actions">
-            <button class="nav-link" data-section="account">Account</button>
-            <button class="cart-btn" data-section="cart">
+            <button class="nav-link" data-section="account" aria-label="Your account">
+              Account
+            </button>
+            <button class="cart-btn" data-section="cart" aria-label="Shopping cart with 0 items">
               🛒 Cart (<span id="cart-count">0</span>)
             </button>
           </div>
@@ -37,9 +63,9 @@
     </nav>
 
     <!-- Home Section -->
-    <section id="home" class="section active">
+    <section id="home" class="section active" role="main" aria-labelledby="main-content">
       <!-- Hero Section -->
-      <div class="hero">
+      <div class="hero" id="main-content">
         <div class="container">
           <div class="hero-content">
             <h1>Exquisite Chaniya Choli Collections</h1>
@@ -61,38 +87,38 @@
 
       <!-- Featured Collections -->
       <div class="container">
-        <section class="featured-section">
-          <h2>Featured Collections</h2>
-          <div class="featured-grid" id="featured-products"></div>
+        <section class="featured-section" aria-labelledby="featured-heading">
+          <h2 id="featured-heading">Featured Collections</h2>
+          <div class="featured-grid" id="featured-products" role="list"></div>
         </section>
 
         <!-- Navratri Colors -->
-        <section class="navratri-section">
-          <h2>Navratri Color Guide</h2>
-          <div class="navratri-colors" id="navratri-colors"></div>
+        <section class="navratri-section" aria-labelledby="navratri-heading">
+          <h2 id="navratri-heading">Navratri Color Guide</h2>
+          <div class="navratri-colors" id="navratri-colors" role="list"></div>
         </section>
 
         <!-- Testimonials -->
-        <section class="testimonials-section">
-          <h2>What Our Customers Say</h2>
-          <div class="testimonials-grid" id="testimonials"></div>
+        <section class="testimonials-section" aria-labelledby="testimonials-heading">
+          <h2 id="testimonials-heading">What Our Customers Say</h2>
+          <div class="testimonials-grid" id="testimonials" role="list"></div>
         </section>
       </div>
     </section>
 
     <!-- Product Catalog -->
-    <section id="catalog" class="section">
+    <section id="catalog" class="section" role="main" aria-labelledby="catalog-heading">
       <div class="container">
         <div class="catalog-header">
-          <h1>Our Collections</h1>
-          <div class="filters">
-            <select id="fabric-filter" class="form-control">
+          <h1 id="catalog-heading">Our Collections</h1>
+          <div class="filters" role="group" aria-label="Product filters">
+            <select id="fabric-filter" class="form-control" aria-label="Filter by fabric">
               <option value="">All Fabrics</option>
             </select>
-            <select id="pattern-filter" class="form-control">
+            <select id="pattern-filter" class="form-control" aria-label="Filter by pattern">
               <option value="">All Patterns</option>
             </select>
-            <select id="price-filter" class="form-control">
+            <select id="price-filter" class="form-control" aria-label="Filter by price">
               <option value="">All Prices</option>
               <option value="0-300">$0 - $300</option>
               <option value="301-500">$301 - $500</option>
@@ -100,12 +126,12 @@
             </select>
           </div>
         </div>
-        <div class="products-grid" id="products-grid"></div>
+        <div class="products-grid" id="products-grid" role="list"></div>
       </div>
     </section>
 
     <!-- Custom Designer Tool -->
-    <section id="customizer" class="section">
+    <section id="customizer" class="section" role="main" aria-labelledby="customizer-heading">
       <div class="container">
         <div class="customizer-container">
           <div class="customizer-nav">

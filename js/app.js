@@ -18,6 +18,7 @@ import { Contact } from './modules/contact.js';
 // Import utilities
 import { Notify } from './utils/notify.js';
 import { DOM } from './utils/dom.js';
+import { MobileMenu } from './utils/mobile-menu.js';
 
 /**
  * Main Application Class
@@ -37,6 +38,7 @@ class KalaKrutiApp {
       navratri: Navratri,
       contact: Contact,
     };
+    this.mobileMenu = new MobileMenu();
   }
 
   /**
@@ -80,10 +82,13 @@ class KalaKrutiApp {
   async initializeCore() {
     console.log('Initializing core modules...');
 
-    // 1. Initialize Cart (needs to load from storage first)
+    // 1. Initialize Mobile Menu (for responsive navigation)
+    this.mobileMenu.init();
+
+    // 2. Initialize Cart (needs to load from storage first)
     Cart.init();
 
-    // 2. Initialize Navigation
+    // 3. Initialize Navigation
     Navigation.init();
 
     console.log('✓ Core modules initialized');
