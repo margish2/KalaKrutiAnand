@@ -7,6 +7,7 @@ import { Validator } from '../utils/validation.js';
 import { Formatter } from '../utils/formatter.js';
 import { Notify } from '../utils/notify.js';
 import { Sanitizer } from '../utils/sanitizer.js';
+import { rateLimiter } from '../utils/rate-limiter.js';
 
 export const Checkout = {
   orderData: {
@@ -223,6 +224,18 @@ export const Checkout = {
 
     if (!validation.isValid) {
       validation.errors.forEach((error) => Notify.error(error));
+      return;
+    }
+
+    // Get email for rate limiting
+    const email = document.getElementById('contact-email')?.value.toLowerCase();
+
+    // Check rate limiting
+    if (!rateLimiter.attempt('checkout', email)) {
+      const resetTime = rateLimiter.getTimeUntilReset('checkout', email);
+      Notify.error(
+        `Too many checkout attempts. Please try again in ${Math.ceil(resetTime / 60)} minutes.`
+      );
       return;
     }
 
