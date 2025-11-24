@@ -19,6 +19,7 @@ import { Contact } from './modules/contact.js';
 import { Notify } from './utils/notify.js';
 import { DOM } from './utils/dom.js';
 import { MobileMenu } from './utils/mobile-menu.js';
+import { enforceHTTPS } from './utils/security-config.js';
 
 /**
  * Main Application Class
@@ -47,6 +48,9 @@ class KalaKrutiApp {
   async init() {
     try {
       console.log('🚀 Initializing KalaKruti Anand...');
+
+      // Enforce HTTPS in production
+      enforceHTTPS();
 
       // Show loading state
       this.showLoading();
