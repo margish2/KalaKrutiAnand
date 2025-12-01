@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - KalaKruti Anand</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/admin.css" />
+  </head>
+  <body class="admin-body">
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <h2>🎨 KalaKruti Admin</h2>
+        <p id="admin-username">Admin User</p>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#dashboard" class="nav-item active" data-section="dashboard"> 📊 Dashboard </a>
+        <a href="#products" class="nav-item" data-section="products"> 🛍️ Products </a>
+        <a href="#orders" class="nav-item" data-section="orders"> 📦 Orders </a>
+        <a href="#settings" class="nav-item" data-section="settings"> ⚙️ Settings </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="index.html" class="btn-secondary" target="_blank"> 👁️ View Site </a>
+        <button id="logout-btn" class="btn-danger">🚪 Logout</button>
+      </div>
+    </aside>
+
+    <!-- Admin Main Content -->
+    <main class="admin-main">
+      <!-- Header -->
+      <header class="admin-header">
+        <h1 id="page-title">Dashboard</h1>
+        <div class="header-actions">
+          <button id="add-product-btn" class="btn-primary" style="display: none">
+            ➕ Add New Product
+          </button>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <div class="admin-content">
+        <!-- Dashboard Section -->
+        <section id="section-dashboard" class="admin-section active">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h3>Total Products</h3>
+              <p class="stat-value" id="stat-products">0</p>
+            </div>
+            <div class="stat-card">
+              <h3>In Stock</h3>
+              <p class="stat-value" id="stat-instock">0</p>
+            </div>
+            <div class="stat-card">
+              <h3>Low Stock</h3>
+              <p class="stat-value" id="stat-lowstock">0</p>
+            </div>
+            <div class="stat-card">
+              <h3>Out of Stock</h3>
+              <p class="stat-value" id="stat-outofstock">0</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="section-products" class="admin-section">
+          <!-- Product List View -->
+          <div id="products-list-view">
+            <div class="table-controls">
+              <input
+                type="search"
+                id="product-search-admin"
+                placeholder="🔍 Search products..."
+                class="search-input"
+              />
+              <select id="filter-category" class="filter-select">
+                <option value="">All Categories</option>
+                <option value="chaniya-choli">Chaniya Choli</option>
+                <option value="lehenga">Lehenga</option>
+                <option value="saree">Saree</option>
+              </select>
+            </div>
+
+            <div class="table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Price</th>
+                    <th>Stock</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="products-table-body">
+                  <!-- Products will be loaded here -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Product Form View -->
+          <div id="product-form-view" style="display: none">
+            <div class="form-header">
+              <h2 id="form-title">Add New Product</h2>
+              <button id="cancel-form-btn" class="btn-secondary">Cancel</button>
+            </div>
+
+            <form id="product-form" class="admin-form">
+              <input type="hidden" id="product-id" />
+
+              <div class="form-grid">
+                <!-- Basic Information -->
+                <div class="form-section">
+                  <h3>Basic Information</h3>
+
+                  <div class="form-group">
+                    <label for="product-name">Product Name *</label>
+                    <input
+                      type="text"
+                      id="product-name"
+                      required
+                      placeholder="e.g., Royal Blue Chaniya Choli"
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="product-category">Category *</label>
+                    <select id="product-category" required>
+                      <option value="">Select Category</option>
+                      <option value="chaniya-choli">Chaniya Choli</option>
+                      <option value="lehenga">Lehenga</option>
+                      <option value="saree">Saree</option>
+                      <option value="dupatta">Dupatta</option>
+                      <option value="accessories">Accessories</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="product-description">Description *</label>
+                    <textarea
+                      id="product-description"
+                      rows="4"
+                      required
+                      placeholder="Detailed product description..."
+                    ></textarea>
+                  </div>
+                </div>
+
+                <!-- Fabric & Pattern -->
+                <div class="form-section">
+                  <h3>Fabric & Pattern</h3>
+
+                  <div class="form-group">
+                    <label for="product-fabric">Fabric *</label>
+                    <select id="product-fabric" required>
+                      <option value="">Select Fabric</option>
+                      <option value="Cotton">Cotton</option>
+                      <option value="Silk">Silk</option>
+                      <option value="Georgette">Georgette</option>
+                      <option value="Velvet">Velvet</option>
+                      <option value="Chanderi">Chanderi</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="product-pattern">Pattern *</label>
+                    <select id="product-pattern" required>
+                      <option value="">Select Pattern</option>
+                      <option value="Embroidered">Embroidered</option>
+                      <option value="Printed">Printed</option>
+                      <option value="Plain">Plain</option>
+                      <option value="Mirror Work">Mirror Work</option>
+                      <option value="Bandhani">Bandhani</option>
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Pricing -->
+                <div class="form-section">
+                  <h3>Pricing</h3>
+
+                  <div class="form-group">
+                    <label for="product-price">Current Price ($) *</label>
+                    <input
+                      type="number"
+                      id="product-price"
+                      required
+                      min="0"
+                      step="0.01"
+                      placeholder="299.99"
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="product-original-price">Original Price ($)</label>
+                    <input
+                      type="number"
+                      id="product-original-price"
+                      min="0"
+                      step="0.01"
+                      placeholder="399.99 (for sale pricing)"
+                    />
+                  </div>
+                </div>
+
+                <!-- Stock Management -->
+                <div class="form-section">
+                  <h3>Stock Management</h3>
+
+                  <div class="form-group">
+                    <label for="product-stock">Stock Quantity *</label>
+                    <input type="number" id="product-stock" required min="0" placeholder="15" />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="product-sku">SKU *</label>
+                    <input type="text" id="product-sku" required placeholder="KA-CC-001" />
+                  </div>
+
+                  <div class="form-group checkbox-group">
+                    <label>
+                      <input type="checkbox" id="product-instock" checked />
+                      In Stock
+                    </label>
+                  </div>
+
+                  <div class="form-group checkbox-group">
+                    <label>
+                      <input type="checkbox" id="product-featured" />
+                      Featured Product
+                    </label>
+                  </div>
+
+                  <div class="form-group checkbox-group">
+                    <label>
+                      <input type="checkbox" id="product-made-to-order" />
+                      Made to Order
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Product Options -->
+                <div class="form-section">
+                  <h3>Product Options</h3>
+
+                  <div class="form-group">
+                    <label for="product-sizes">Available Sizes (comma-separated)</label>
+                    <input type="text" id="product-sizes" placeholder="S, M, L, XL, XXL" />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="product-colors">Available Colors (comma-separated)</label>
+                    <input type="text" id="product-colors" placeholder="Red, Blue, Green, Yellow" />
+                  </div>
+
+                  <div class="form-group checkbox-group">
+                    <label>
+                      <input type="checkbox" id="product-requires-measurements" />
+                      Requires Custom Measurements
+                    </label>
+                  </div>
+
+                  <div class="form-group checkbox-group">
+                    <label>
+                      <input type="checkbox" id="product-customizable" />
+                      Customizable (colors/fabrics)
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Shipping -->
+                <div class="form-section">
+                  <h3>Shipping</h3>
+
+                  <div class="form-group">
+                    <label for="product-weight">Weight (grams)</label>
+                    <input type="number" id="product-weight" min="0" placeholder="750" />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="product-delivery-time">Delivery Time</label>
+                    <input type="text" id="product-delivery-time" placeholder="3-5 days" />
+                  </div>
+                </div>
+
+                <!-- Tags -->
+                <div class="form-section">
+                  <h3>Search Tags</h3>
+
+                  <div class="form-group">
+                    <label for="product-tags">Tags (comma-separated)</label>
+                    <input
+                      type="text"
+                      id="product-tags"
+                      placeholder="wedding, festive, traditional, silk"
+                    />
+                  </div>
+                </div>
+
+                <!-- Images -->
+                <div class="form-section full-width">
+                  <h3>Product Images</h3>
+
+                  <div class="form-group">
+                    <label>Image URLs (one per line) *</label>
+                    <textarea
+                      id="product-images"
+                      rows="4"
+                      required
+                      placeholder="/assets/images/products/cc-001-1.jpg&#10;/assets/images/products/cc-001-2.jpg&#10;/assets/images/products/cc-001-3.jpg"
+                    ></textarea>
+                    <small
+                      >Enter image URLs or paths, one per line. First image will be the main
+                      image.</small
+                    >
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">💾 Save Product</button>
+                <button type="button" id="cancel-form-btn-2" class="btn-secondary">Cancel</button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Orders Section (Placeholder) -->
+        <section id="section-orders" class="admin-section">
+          <div class="placeholder">
+            <h2>📦 Orders Management</h2>
+            <p>Order management feature coming soon...</p>
+          </div>
+        </section>
+
+        <!-- Settings Section (Placeholder) -->
+        <section id="section-settings" class="admin-section">
+          <div class="placeholder">
+            <h2>⚙️ Settings</h2>
+            <p>Settings panel coming soon...</p>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <script type="module" src="js/admin/admin.js"></script>
+  </body>
+</html>

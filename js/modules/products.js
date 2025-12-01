@@ -45,13 +45,23 @@ export const Products = {
   },
 
   // Load products from data source
-
   async loadProducts() {
     try {
-      const data = await API.getProducts();
-      this.allProducts = data.products || [];
+      // Check if admin has saved products in localStorage
+      const adminProducts = localStorage.getItem('adminProducts');
+
+      if (adminProducts) {
+        // Use admin-saved products
+        this.allProducts = JSON.parse(adminProducts);
+        console.log(`📦 Loaded ${this.allProducts.length} products from admin`);
+      } else {
+        // Load from JSON file
+        const data = await API.getProducts();
+        this.allProducts = data.products || [];
+        console.log(`📦 Loaded ${this.allProducts.length} products from file`);
+      }
+
       this.filteredProducts = [...this.allProducts];
-      console.log(`📦 Loaded ${this.allProducts.length} products`);
     } catch (error) {
       console.error('Failed to load products:', error);
       throw error;
