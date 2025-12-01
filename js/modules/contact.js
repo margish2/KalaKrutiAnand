@@ -8,6 +8,7 @@ import { Sanitizer } from '../utils/sanitizer.js';
 import { Notify } from '../utils/notify.js';
 import { rateLimiter } from '../utils/rate-limiter.js';
 import { SecurityConfig } from '../utils/security-config.js';
+import { notificationService } from '../services/notification-service.js';
 
 export const Contact = {
   /**
@@ -70,6 +71,10 @@ export const Contact = {
     // Submit form
     try {
       await this.submitForm(sanitizedData);
+
+      // Send notifications
+      await notificationService.notifyContactFormSubmission(sanitizedData);
+
       Notify.success('Message sent successfully! We will get back to you soon.');
       form.reset();
       this.clearErrors();

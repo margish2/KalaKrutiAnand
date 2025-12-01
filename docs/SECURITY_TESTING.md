@@ -11,9 +11,11 @@ This document outlines the security testing procedures and results for the KalaK
 ## 1. Rate Limiting Tests
 
 ### Contact Form Rate Limiting
+
 **Configuration**: 3 attempts per hour per email address
 
 **Test Procedure**:
+
 1. Open the application at http://localhost:8000
 2. Navigate to the Contact page
 3. Fill out the contact form with valid data
@@ -21,11 +23,13 @@ This document outlines the security testing procedures and results for the KalaK
 5. Observe rate limiting behavior on the 4th attempt
 
 **Expected Behavior**:
+
 - First 3 submissions: Should process normally (or show success/validation errors)
 - 4th submission: Should display error message "Too many contact attempts. Please try again in X minutes."
 - Rate limit should reset after 60 minutes
 
 **Manual Testing Steps**:
+
 ```
 1. Submit contact form (Attempt 1) ✓
 2. Submit contact form (Attempt 2) ✓
@@ -36,9 +40,11 @@ This document outlines the security testing procedures and results for the KalaK
 ```
 
 ### Checkout Rate Limiting
+
 **Configuration**: 10 attempts per hour per email address
 
 **Test Procedure**:
+
 1. Add items to cart
 2. Navigate to checkout
 3. Fill out checkout form with valid data
@@ -46,19 +52,23 @@ This document outlines the security testing procedures and results for the KalaK
 5. Observe rate limiting behavior on the 11th attempt
 
 **Expected Behavior**:
+
 - First 10 submissions: Should process normally
 - 11th submission: Should display error message "Too many checkout attempts. Please try again in X minutes."
 - Rate limit should reset after 60 minutes
 
 ### Login Rate Limiting
+
 **Configuration**: 5 attempts per 15 minutes per email address
 
 **Test Procedure**:
+
 1. Navigate to account/login page
 2. Attempt to login with incorrect credentials 6 times
 3. Observe rate limiting behavior on the 6th attempt
 
 **Expected Behavior**:
+
 - First 5 attempts: Should show invalid credentials error
 - 6th attempt: Should be blocked with rate limit message
 - Rate limit should reset after 15 minutes
@@ -66,7 +76,9 @@ This document outlines the security testing procedures and results for the KalaK
 ## 2. XSS Prevention Tests
 
 ### Contact Form XSS Test
+
 **Test Vectors**:
+
 ```javascript
 // Test 1: Script tag injection
 Name: <script>alert('XSS')</script>
@@ -84,6 +96,7 @@ Message: &#60;script&#62;alert('XSS')&#60;/script&#62;
 ```
 
 **Expected Behavior**:
+
 - All HTML tags should be sanitized before submission
 - Script tags should be removed or escaped
 - Event handlers should be stripped
@@ -91,15 +104,18 @@ Message: &#60;script&#62;alert('XSS')&#60;/script&#62;
 - Sanitizer utility should clean all inputs
 
 **Verification**:
+
 ```javascript
 // Check in browser console
 import { Sanitizer } from './js/utils/sanitizer.js';
-Sanitizer.cleanInput('<script>alert("XSS")</script>'); 
+Sanitizer.cleanInput('<script>alert("XSS")</script>');
 // Should return: 'alert("XSS")'
 ```
 
 ### Checkout Form XSS Test
+
 **Test Vectors**:
+
 ```javascript
 // Test billing information fields
 Name: <script>alert('XSS')</script>
@@ -108,6 +124,7 @@ City: <svg onload=alert('XSS')>
 ```
 
 **Expected Behavior**:
+
 - All form fields should be sanitized using Sanitizer.cleanInput()
 - No script execution should occur
 - Data stored in cart should be cleaned
@@ -115,7 +132,9 @@ City: <svg onload=alert('XSS')>
 ## 3. CSRF Protection Tests
 
 ### Token Generation
+
 **Test Procedure**:
+
 ```javascript
 // In browser console
 import { Sanitizer } from './js/utils/sanitizer.js';
@@ -134,13 +153,16 @@ console.log('Invalid Token:', isInvalid); // Should be false
 ```
 
 **Expected Behavior**:
+
 - generateCSRFToken() should return a unique 32-character string
 - validateCSRFToken() should return true for valid tokens
 - validateCSRFToken() should return false for invalid tokens
 - Tokens should be stored securely (not in URLs)
 
 ### Form CSRF Protection
+
 **Implementation Status**: ⚠️ PENDING - Backend Required
+
 - CSRF tokens need to be implemented on backend
 - Frontend has token generation and validation utilities ready
 - Tokens should be included in all state-changing requests (POST, PUT, DELETE)
@@ -148,7 +170,9 @@ console.log('Invalid Token:', isInvalid); // Should be false
 ## 4. Input Validation Tests
 
 ### Contact Form Validation
+
 **Test Cases**:
+
 ```javascript
 // Name validation
 ❌ Empty name → "Name is required"
@@ -175,7 +199,9 @@ console.log('Invalid Token:', isInvalid); // Should be false
 ```
 
 ### Spam Detection
+
 **Test Vectors**:
+
 ```javascript
 // Test 1: Multiple URLs
 Message: "Check out http://spam.com and http://scam.com and http://fake.com"
@@ -191,7 +217,9 @@ Expected: Rejected with "Message contains potentially unsafe content"
 ```
 
 ### Password Validation (Auth Module)
+
 **Test Cases**:
+
 ```javascript
 // In browser console
 import { Auth } from './js/utils/auth.js';
@@ -210,6 +238,7 @@ Auth.validatePassword('P@ssw0rd!Strong');
 ```
 
 **Requirements**:
+
 - Minimum 8 characters
 - At least one uppercase letter
 - At least one lowercase letter
@@ -219,9 +248,11 @@ Auth.validatePassword('P@ssw0rd!Strong');
 ## 5. Session Management Tests
 
 ### Session Timeout
+
 **Configuration**: 30 minutes with 5-minute renewal threshold
 
 **Test Procedure**:
+
 ```javascript
 // In browser console
 import { Auth } from './js/utils/auth.js';
@@ -240,13 +271,16 @@ console.log('Authenticated:', Auth.isAuthenticated()); // Should be false
 ```
 
 **Expected Behavior**:
+
 - Sessions should expire after 30 minutes of inactivity
 - Sessions should auto-renew if within 5 minutes of expiry
 - Expired sessions should be cleared automatically
 - User should be redirected to login after session expiry
 
 ### Token Storage
+
 **Security Check**:
+
 - Tokens stored in memory (not localStorage) ✓
 - Tokens cleared on logout ✓
 - Tokens have expiration timestamps ✓
@@ -255,12 +289,15 @@ console.log('Authenticated:', Auth.isAuthenticated()); // Should be false
 ## 6. HTTPS Enforcement Tests
 
 ### Production HTTPS Redirect
+
 **Test Procedure**:
+
 1. Set production environment: `NODE_ENV=production`
 2. Access site via HTTP: http://kalakrutianand.com
 3. Should automatically redirect to: https://kalakrutianand.com
 
 **Implementation**:
+
 ```javascript
 // In js/utils/security-config.js
 export function enforceHTTPS() {
@@ -271,6 +308,7 @@ export function enforceHTTPS() {
 ```
 
 **Expected Behavior**:
+
 - Development (localhost): No redirect, HTTP allowed
 - Production: Automatic redirect from HTTP to HTTPS
 - Called on app initialization in js/app.js
@@ -278,30 +316,37 @@ export function enforceHTTPS() {
 ## 7. Security Headers Tests
 
 ### CSP Headers (Frontend)
+
 **Current Implementation**: Meta tag in index.html
+
 ```html
-<meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; 
+<meta
+  http-equiv="Content-Security-Policy"
+  content="default-src 'self'; 
                script-src 'self' https://js.stripe.com https://checkout.razorpay.com; 
                style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; 
                font-src 'self' https://fonts.gstatic.com; 
                img-src 'self' data: https:; 
                connect-src 'self' https://api.stripe.com https://api.razorpay.com; 
-               frame-src https://js.stripe.com https://api.razorpay.com;" />
+               frame-src https://js.stripe.com https://api.razorpay.com;"
+/>
 ```
 
 **Testing**:
+
 1. Open browser DevTools → Console
 2. Try to execute inline script: `eval('alert("CSP Test")')`
 3. Should see CSP violation error
 4. Check Network tab for CSP reports
 
 ### Backend Security Headers
+
 **Status**: ⚠️ PENDING - Backend Implementation Required
 
 Refer to `docs/SECURITY_HEADERS.md` for implementation guide.
 
 **Required Headers**:
+
 - `Content-Security-Policy`
 - `X-Frame-Options: DENY`
 - `X-Content-Type-Options: nosniff`
@@ -311,6 +356,7 @@ Refer to `docs/SECURITY_HEADERS.md` for implementation guide.
 - `Permissions-Policy: geolocation=(), microphone=(), camera=()`
 
 **Testing Tools**:
+
 ```bash
 # Test security headers (when backend is deployed)
 curl -I https://kalakrutianand.com
@@ -323,6 +369,7 @@ curl -I https://kalakrutianand.com
 ## 8. localStorage Security Audit
 
 ### Data Stored in localStorage
+
 ```javascript
 // Check in browser console
 Object.keys(localStorage);
@@ -333,6 +380,7 @@ Object.keys(localStorage);
 ```
 
 **Security Validation**:
+
 - ✓ No authentication tokens in localStorage
 - ✓ No passwords or credentials
 - ✓ No personal identifiable information (PII)
@@ -342,15 +390,19 @@ Object.keys(localStorage);
 ## 9. Automated Security Testing
 
 ### ESLint Security Rules
+
 ```bash
 npm run lint
 ```
+
 **Status**: ✓ 0 errors, 0 warnings
 
 ### Dependency Vulnerability Scan
+
 ```bash
 npm audit
 ```
+
 **Action Required**: Run audit and address any high/critical vulnerabilities
 
 ## 10. Manual Testing Checklist
@@ -375,15 +427,19 @@ npm audit
 **Date Tested**: [To be filled after manual testing]
 
 ### Passed Tests
+
 - [To be filled]
 
 ### Failed Tests
+
 - [To be filled]
 
 ### Issues Found
+
 - [To be filled]
 
 ### Recommendations
+
 - Implement backend CSRF protection
 - Deploy backend security headers (see SECURITY_HEADERS.md)
 - Set up automated security scanning in CI/CD
