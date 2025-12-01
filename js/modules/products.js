@@ -540,4 +540,345 @@ export const Products = {
       Cart.addItem(product);
     });
   },
+
+  // Show product detail modal
+  showProductDetail(productId) {
+    const product = this.getProductById(productId);
+    if (!product) {
+      console.error('Product not found:', productId);
+      return;
+    }
+
+    // Create modal overlay
+    const modal = document.createElement('div');
+    modal.className = 'product-detail-modal';
+    modal.innerHTML = `
+      <div class="modal-overlay" onclick="Products.closeProductDetail()"></div>
+      <div class="modal-content">
+        <button class="modal-close" onclick="Products.closeProductDetail()">×</button>
+        
+        <div class="product-detail-container">
+          <!-- Image Gallery -->
+          <div class="product-gallery">
+            <div class="gallery-main">
+              <img id="main-product-image" src="${product.images[0]}" alt="${product.name}">
+              ${product.featured ? '<span class="badge featured">Featured</span>' : ''}
+              ${this.calculateDiscountBadge(product)}
+              ${product.stockQuantity === 0 ? '<span class="badge badge-danger">Out of Stock</span>' : ''}
+              ${product.stockQuantity > 0 && product.stockQuantity < 5 ? `<span class="badge badge-warning">Only ${product.stockQuantity} left</span>` : ''}
+            </div>
+            <div class="gallery-thumbnails">
+              ${product.images
+                .map(
+                  (img, index) => `
+                <img src="${img}" 
+                     alt="${product.name} ${index + 1}" 
+                     class="thumbnail ${index === 0 ? 'active' : ''}"
+                     onclick="Products.changeMainImage('${img}', event)">
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+
+          <!-- Product Info -->
+          <div class="product-info-detail">
+            <h2 class="product-title">${product.name}</h2>
+            <div class="product-sku">SKU: ${product.sku || product.id}</div>
+            
+            ${
+              product.rating
+                ? `
+              <div class="product-rating-detail">
+                <span class="stars">${'★'.repeat(Math.floor(product.rating))}${'☆'.repeat(5 - Math.floor(product.rating))}</span>
+                <span class="rating-value">${product.rating.toFixed(1)}</span>
+                <span class="review-count">(${product.reviews} reviews)</span>
+              </div>
+            `
+                : ''
+            }
+
+            <div class="product-price-detail">
+              ${product.originalPrice ? `<span class="original-price">${Formatter.currency(product.originalPrice)}</span>` : ''}
+              <span class="current-price">${Formatter.currency(product.price)}</span>
+              ${product.originalPrice ? `<span class="discount-badge">Save ${this.calculateDiscountPercent(product)}%</span>` : ''}
+            </div>
+
+            <p class="product-description">${product.description}</p>
+
+            <!-- Product Details -->
+            <div class="product-details-list">
+              <div class="detail-item">
+                <span class="detail-label">Fabric:</span>
+                <span class="detail-value">${product.fabric}</span>
+              </div>
+              <div class="detail-item">
+                <span class="detail-label">Pattern:</span>
+                <span class="detail-value">${product.pattern}</span>
+              </div>
+              ${
+                product.weight
+                  ? `
+                <div class="detail-item">
+                  <span class="detail-label">Weight:</span>
+                  <span class="detail-value">${product.weight}g</span>
+                </div>
+              `
+                  : ''
+              }
+              ${
+                product.deliveryTime
+                  ? `
+                <div class="detail-item">
+                  <span class="detail-label">Delivery Time:</span>
+                  <span class="detail-value">${product.deliveryTime}</span>
+                </div>
+              `
+                  : ''
+              }
+              <div class="detail-item">
+                <span class="detail-label">Stock Status:</span>
+                <span class="detail-value ${product.stockQuantity === 0 ? 'text-danger' : product.stockQuantity < 5 ? 'text-warning' : 'text-success'}">
+                  ${product.stockQuantity === 0 ? 'Out of Stock' : product.stockQuantity < 5 ? `Only ${product.stockQuantity} left` : 'In Stock'}
+                </span>
+              </div>
+            </div>
+
+            ${
+              product.requiresMeasurements
+                ? `
+              <div class="measurements-notice">
+                <strong>📏 Custom Measurements Required</strong>
+                <p>This product requires your body measurements for a perfect fit. You'll be prompted to enter your measurements when adding to cart.</p>
+                <a href="#customizer" class="btn btn-link">View Measurement Guide</a>
+              </div>
+            `
+                : ''
+            }
+
+            ${
+              product.customizable
+                ? `
+              <div class="customization-notice">
+                <strong>🎨 Customizable Product</strong>
+                <p>This design can be customized with your choice of colors and fabrics. Contact us for customization options.</p>
+              </div>
+            `
+                : ''
+            }
+
+            ${
+              product.madeToOrder
+                ? `
+              <div class="made-to-order-notice">
+                <strong>✨ Made to Order</strong>
+                <p>This item is crafted especially for you after your order is placed. Delivery time: ${product.deliveryTime || '2-3 weeks'}</p>
+              </div>
+            `
+                : ''
+            }
+
+            <!-- Size Selector (if applicable) -->
+            ${
+              product.sizes && product.sizes.length > 0
+                ? `
+              <div class="size-selector">
+                <label class="size-label">Select Size:</label>
+                <div class="size-options">
+                  ${product.sizes
+                    .map(
+                      (size) => `
+                    <button class="size-option" data-size="${size}" onclick="Products.selectSize('${size}', event)">
+                      ${size}
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            `
+                : ''
+            }
+
+            <!-- Color Selector (if applicable) -->
+            ${
+              product.colors && product.colors.length > 1
+                ? `
+              <div class="color-selector">
+                <label class="color-label">Available Colors:</label>
+                <div class="color-options">
+                  ${product.colors
+                    .map(
+                      (color, index) => `
+                    <button class="color-option ${index === 0 ? 'active' : ''}" 
+                            data-color="${color}" 
+                            onclick="Products.selectColor('${color}', event)"
+                            title="${color}">
+                      <span class="color-swatch" style="background-color: ${color.toLowerCase()}"></span>
+                    </button>
+                  `
+                    )
+                    .join('')}
+                </div>
+              </div>
+            `
+                : ''
+            }
+
+            <!-- Add to Cart Section -->
+            <div class="add-to-cart-section">
+              <div class="quantity-selector">
+                <label>Quantity:</label>
+                <button class="qty-btn" onclick="Products.decreaseQuantity()">-</button>
+                <input type="number" id="product-quantity" value="1" min="1" max="${product.stockQuantity || 10}">
+                <button class="qty-btn" onclick="Products.increaseQuantity(${product.stockQuantity || 10})">+</button>
+              </div>
+              
+              <button class="btn btn-primary btn-large add-to-cart-detail" 
+                      onclick="Products.addToCartFromDetail('${product.id}')"
+                      ${product.stockQuantity === 0 ? 'disabled' : ''}>
+                ${product.stockQuantity === 0 ? 'Out of Stock' : 'Add to Cart'}
+              </button>
+            </div>
+
+            <!-- Product Tags -->
+            ${
+              product.tags && product.tags.length > 0
+                ? `
+              <div class="product-tags">
+                ${product.tags.map((tag) => `<span class="tag">#${tag}</span>`).join('')}
+              </div>
+            `
+                : ''
+            }
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+    document.body.style.overflow = 'hidden';
+
+    // Store selected options
+    this.selectedSize = product.sizes ? product.sizes[0] : null;
+    this.selectedColor = product.colors ? product.colors[0] : null;
+  },
+
+  // Close product detail modal
+  closeProductDetail() {
+    const modal = document.querySelector('.product-detail-modal');
+    if (modal) {
+      modal.remove();
+      document.body.style.overflow = '';
+    }
+  },
+
+  // Change main product image
+  changeMainImage(imageSrc, event) {
+    const mainImage = document.getElementById('main-product-image');
+    if (mainImage) {
+      mainImage.src = imageSrc;
+    }
+
+    // Update active thumbnail
+    document.querySelectorAll('.gallery-thumbnails .thumbnail').forEach((thumb) => {
+      thumb.classList.remove('active');
+    });
+    if (event && event.target) {
+      event.target.classList.add('active');
+    }
+  },
+
+  // Select product size
+  selectSize(size, event) {
+    this.selectedSize = size;
+    document.querySelectorAll('.size-option').forEach((btn) => {
+      btn.classList.remove('active');
+    });
+    if (event && event.target) {
+      event.target.classList.add('active');
+    }
+  },
+
+  // Select product color
+  selectColor(color, event) {
+    this.selectedColor = color;
+    document.querySelectorAll('.color-option').forEach((btn) => {
+      btn.classList.remove('active');
+    });
+    if (event && event.target) {
+      event.target.classList.add('active');
+    }
+  },
+
+  // Increase quantity
+  increaseQuantity(maxQty) {
+    const input = document.getElementById('product-quantity');
+    if (input) {
+      const currentValue = parseInt(input.value) || 1;
+      if (currentValue < maxQty) {
+        input.value = currentValue + 1;
+      }
+    }
+  },
+
+  // Decrease quantity
+  decreaseQuantity() {
+    const input = document.getElementById('product-quantity');
+    if (input) {
+      const currentValue = parseInt(input.value) || 1;
+      if (currentValue > 1) {
+        input.value = currentValue - 1;
+      }
+    }
+  },
+
+  // Add product to cart from detail page
+  addToCartFromDetail(productId) {
+    const product = this.getProductById(productId);
+    if (!product) return;
+
+    const quantityInput = document.getElementById('product-quantity');
+    const quantity = quantityInput ? parseInt(quantityInput.value) || 1 : 1;
+
+    // Check if measurements are required
+    if (product.requiresMeasurements) {
+      // Close modal and navigate to customizer
+      this.closeProductDetail();
+      alert(
+        '📏 Custom Measurements Required\n\nThis product requires your body measurements for a perfect fit. You will be redirected to the measurement form.'
+      );
+      window.location.hash = '#customizer';
+      return;
+    }
+
+    // Add to cart with selected options
+    const cartItem = {
+      ...product,
+      quantity: quantity,
+      selectedSize: this.selectedSize,
+      selectedColor: this.selectedColor,
+    };
+
+    // eslint-disable-next-line no-undef
+    if (typeof Cart !== 'undefined' && Cart.addItem) {
+      // eslint-disable-next-line no-undef
+      Cart.addItem(cartItem);
+      this.closeProductDetail();
+    } else {
+      console.error('Cart module not available');
+    }
+  },
+
+  // Calculate discount percentage
+  calculateDiscountPercent(product) {
+    if (!product.originalPrice) return 0;
+    return Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100);
+  },
+
+  // Calculate discount badge HTML
+  calculateDiscountBadge(product) {
+    const percent = this.calculateDiscountPercent(product);
+    return percent > 0 ? `<span class="badge badge-sale">-${percent}%</span>` : '';
+  },
 };
