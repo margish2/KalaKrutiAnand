@@ -8,6 +8,7 @@ import { Formatter } from '../utils/formatter.js';
 import { Notify } from '../utils/notify.js';
 import { Sanitizer } from '../utils/sanitizer.js';
 import { rateLimiter } from '../utils/rate-limiter.js';
+import { notificationService } from '../services/notification-service.js';
 
 export const Checkout = {
   orderData: {
@@ -289,6 +290,9 @@ export const Checkout = {
       // For now, simulate successful order
       await this.simulateOrderProcessing(orderDetails);
 
+      // Send order confirmation notifications
+      await this.sendOrderNotifications(orderDetails);
+
       // Clear cart
       Cart.clear();
 
@@ -320,6 +324,42 @@ export const Checkout = {
     const orders = JSON.parse(localStorage.getItem('orders') || '[]');
     orders.push(orderDetails);
     localStorage.setItem('orders', JSON.stringify(orders));
+  },
+
+  /**
+   * Send order confirmation notifications
+   * @param {Object} orderDetails - Order data
+   */
+  async sendOrderNotifications(orderDetails) {
+    try {
+      const notificationData = {
+        orderId: orderDetails.orderId,
+        customerName: orderDetails.contact.name,
+        customerEmail: orderDetails.contact.email,
+        customerPhone: orderDetails.contact.phone,
+        totalAmount: orderDetails.totals.total,
+        orderDate: orderDetails.createdAt,
+        items: orderDetails.items.map((item) => ({
+          name: item.name,
+          quantity: item.quantity,
+          price: item.price,
+        })),
+        shippingAddress: {
+          name: orderDetails.contact.name,
+          address: orderDetails.shipping.address,
+          city: orderDetails.shipping.city,
+          state: orderDetails.shipping.state,
+          zipCode: orderDetails.shipping.zipCode,
+          phone: orderDetails.contact.phone,
+        },
+      };
+
+      await notificationService.notifyOrderConfirmation(notificationData);
+      console.log('✅ Order notifications sent');
+    } catch (error) {
+      console.error('❌ Failed to send order notifications:', error);
+      // Don't throw - order was successful, notification failure is non-critical
+    }
   },
 
   /**

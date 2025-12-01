@@ -9,18 +9,22 @@ This document provides guidance on implementing essential HTTP security headers 
 **Purpose**: Prevent XSS attacks by controlling resource loading
 
 **Frontend Implementation** (Already Added):
+
 ```html
-<meta http-equiv="Content-Security-Policy" 
-      content="default-src 'self'; 
+<meta
+  http-equiv="Content-Security-Policy"
+  content="default-src 'self'; 
                script-src 'self' https://js.stripe.com https://checkout.razorpay.com; 
                style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; 
                font-src 'self' https://fonts.gstatic.com; 
                img-src 'self' data: https:; 
                connect-src 'self' https://api.stripe.com https://api.razorpay.com; 
-               frame-src https://js.stripe.com https://api.razorpay.com;" />
+               frame-src https://js.stripe.com https://api.razorpay.com;"
+/>
 ```
 
 **Backend Implementation** (Express.js example):
+
 ```javascript
 app.use((req, res, next) => {
   res.setHeader(
@@ -103,14 +107,14 @@ const securityHeaders = (req, res, next) => {
   res.setHeader(
     'Content-Security-Policy',
     "default-src 'self'; " +
-    "script-src 'self' https://js.stripe.com https://checkout.razorpay.com; " +
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
-    "font-src 'self' https://fonts.gstatic.com; " +
-    "img-src 'self' data: https:; " +
-    "connect-src 'self' https://api.stripe.com https://api.razorpay.com; " +
-    "frame-src https://js.stripe.com https://api.razorpay.com; " +
-    "object-src 'none'; " +
-    "upgrade-insecure-requests"
+      "script-src 'self' https://js.stripe.com https://checkout.razorpay.com; " +
+      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; " +
+      "font-src 'self' https://fonts.gstatic.com; " +
+      "img-src 'self' data: https:; " +
+      "connect-src 'self' https://api.stripe.com https://api.razorpay.com; " +
+      'frame-src https://js.stripe.com https://api.razorpay.com; ' +
+      "object-src 'none'; " +
+      'upgrade-insecure-requests'
   );
 
   // Clickjacking protection
@@ -130,10 +134,7 @@ const securityHeaders = (req, res, next) => {
 
   // HSTS (HTTPS only - production)
   if (process.env.NODE_ENV === 'production') {
-    res.setHeader(
-      'Strict-Transport-Security',
-      'max-age=31536000; includeSubDomains; preload'
-    );
+    res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
   }
 
   // Remove powered-by header
