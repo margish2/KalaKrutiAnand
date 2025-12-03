@@ -1,234 +1,236 @@
-# KalaKruti Anand - Complete Directory Tree
+# KalaKruti Anand - Repository Structure
+
+## 📂 Complete Directory Tree
 
 ```
 KalaKrutiAnand/
 │
-├── 📄 index.html                          Main HTML file (595 lines) - ROOT ENTRY POINT
-├── 📄 README.md                           Project overview ✨ UPDATED
-├── 📄 PROJECT_SUMMARY.md                  Complete skeleton summary ✨ NEW
-├── 📄 .env.example                        Environment variables template ✨ NEW
-├── 📄 .gitignore                          Git ignore rules (exists)
-│
-├── 📁 assets/                             Static Assets
-│   ├── 📄 README.md                       Asset guidelines ✨ NEW
-│   ├── 📁 images/
-│   │   ├── 📁 products/                   Product photography (empty - needs images)
-│   │   ├── 📁 patterns/                   Pattern samples (empty - needs images)
-│   │   └── 📁 icons/                      UI icons (empty)
-│   └── 📁 fonts/                          Custom fonts (if any)
-│
-├── 📁 css/                                Stylesheets
-│   └── 📄 style.css                       Main stylesheet (2160 lines) ✨ MOVED HERE
-│
-├── 📁 js/                                 JavaScript Code
+├── frontend/                    # 🎨 Frontend Application
+│   ├── index.html              # Main storefront page
+│   ├── admin-login.html        # Admin authentication
+│   ├── admin.html              # Admin dashboard
+│   ├── app.js                  # Main entry point
 │   │
-│   ├── 📁 modules/                        Feature Modules (10 files) ✨ NEW
-│   │   ├── 📄 navigation.js               Navigation & routing (skeleton)
-│   │   ├── 📄 cart.js                     Shopping cart (skeleton)
-│   │   ├── 📄 products.js                 Product catalog (skeleton)
-│   │   ├── 📄 customizer.js               Custom designer tool (skeleton)
-│   │   ├── 📄 appointments.js             Booking system (skeleton)
-│   │   ├── 📄 checkout.js                 Payment & orders (skeleton)
-│   │   ├── 📄 account.js                  User authentication (skeleton)
-│   │   ├── 📄 testimonials.js             Customer reviews (skeleton)
-│   │   ├── 📄 navratri.js                 Navratri colors (skeleton)
-│   │   └── 📄 contact.js                  Contact form (skeleton)
+│   ├── css/                    # Stylesheets
+│   │   ├── style.css           # Main styles (3217 lines)
+│   │   └── admin.css           # Admin panel styles (1136 lines)
 │   │
-│   ├── 📁 utils/                          Utility Functions (7 files) ✨ NEW
-│   │   ├── 📄 api.js                      API calls & data fetching
-│   │   ├── 📄 storage.js                  localStorage wrapper
-│   │   ├── 📄 validation.js               Form validation
-│   │   ├── 📄 formatter.js                Data formatting
-│   │   ├── 📄 notify.js                   Toast notifications
-│   │   ├── 📄 dom.js                      DOM helpers
-│   │   └── 📄 constants.js                App constants & enums
+│   ├── js/                     # JavaScript Modules
+│   │   ├── app.js              # Application entry
+│   │   │
+│   │   ├── modules/            # Feature modules
+│   │   │   ├── account.js
+│   │   │   ├── appointments.js
+│   │   │   ├── cart.js
+│   │   │   ├── checkout.js      # 590 lines
+│   │   │   ├── contact.js
+│   │   │   ├── customizer.js
+│   │   │   ├── navigation.js
+│   │   │   ├── navratri.js
+│   │   │   ├── products.js
+│   │   │   ├── shipping.js      # 484 lines (Issue #10)
+│   │   │   └── testimonials.js
+│   │   │
+│   │   ├── admin/              # Admin modules
+│   │   │   └── admin.js         # 1213 lines (Issues #8 & #10)
+│   │   │
+│   │   ├── services/           # External services
+│   │   │   ├── email-service.js
+│   │   │   ├── notification-service.js
+│   │   │   └── sms-service.js
+│   │   │
+│   │   └── utils/              # Utility functions
+│   │       ├── api.js
+│   │       ├── auth.js
+│   │       ├── constants.js
+│   │       ├── dom.js
+│   │       ├── formatter.js
+│   │       ├── mobile-menu.js
+│   │       ├── notify.js
+│   │       ├── rate-limiter.js
+│   │       ├── sanitizer.js
+│   │       ├── security-config.js
+│   │       ├── storage.js
+│   │       └── validation.js
 │   │
-│   └── 📄 app.js                          Main entry point (MISSING - needs to be created)
+│   ├── data/                   # JSON Data Files
+│   │   ├── products.json        # Product catalog
+│   │   ├── testimonials.json    # Customer reviews
+│   │   ├── navratri-colors.json # Navratri guide
+│   │   ├── appointments.json    # Booking data
+│   │   └── measurements.json    # Size templates
+│   │
+│   ├── config/                 # Configuration
+│   │   ├── site.json            # Site settings
+│   │   ├── payment.json         # Payment gateway config
+│   │   └── .env.example         # Environment template
+│   │
+│   └── assets/                 # Static Assets
+│       └── README.md            # Asset guidelines
 │
-├── 📁 data/                               Static Data Files (5 files) ✨ NEW
-│   ├── 📄 products.json                   Product catalog (6 products)
-│   ├── 📄 navratri-colors.json            Navratri color data (9 days)
-│   ├── 📄 testimonials.json               Customer testimonials (6 reviews)
-│   ├── 📄 appointments.json               Booking settings & slots
-│   └── 📄 measurements.json               Measurement definitions (8 fields)
+├── backend/                     # 🚀 Backend API (Future)
+│   ├── README.md               # Implementation plan (Issue #13)
+│   └── .gitkeep                # Keep directory in git
 │
-├── 📁 config/                             Configuration Files (2 files) ✨ NEW
-│   ├── 📄 site.json                       Site settings, shipping, currencies
-│   └── 📄 payment.json                    Payment gateway configuration
+├── docs/                        # 📚 Documentation
+│   ├── STRUCTURE.md            # Architecture guide
+│   ├── API.md                  # API documentation
+│   ├── DEVELOPMENT.md          # Development guide
+│   └── DEPLOYMENT.md           # Deployment guide
 │
-└── 📁 docs/                               Documentation (5 files) ✨ NEW
-    ├── 📄 README.md                       Documentation index
-    ├── 📄 STRUCTURE.md                    Project architecture guide
-    ├── 📄 API.md                          API documentation
-    ├── 📄 DEVELOPMENT.md                  Development setup guide
-    └── 📄 DEPLOYMENT.md                   Deployment instructions
-```
-
-## 📊 Statistics
-
-### Files by Category
-
-| Category               | Count   | Status               |
-| ---------------------- | ------- | -------------------- |
-| **Existing Files**     | 3       | ✅ Original          |
-| **JavaScript Modules** | 10      | ✨ NEW (Skeleton)    |
-| **Utility Functions**  | 7       | ✨ NEW (Complete)    |
-| **Data Files**         | 5       | ✨ NEW (Sample data) |
-| **Config Files**       | 2       | ✨ NEW (Templates)   |
-| **Documentation**      | 5       | ✨ NEW (Complete)    |
-| **Asset Placeholders** | 1       | ✨ NEW (Guide)       |
-| **Environment Files**  | 1       | ✨ NEW (Template)    |
-| **Summary Files**      | 1       | ✨ NEW (This doc)    |
-| **TOTAL NEW FILES**    | **32**  |                      |
-| **TOTAL FILES**        | **35+** |                      |
-
-### Code Statistics
-
-| Metric                  | Value        |
-| ----------------------- | ------------ |
-| **Total Lines of Code** | ~6,000+      |
-| **Skeleton Code**       | ~3,500 lines |
-| **Documentation**       | ~1,500 lines |
-| **Original Files**      | ~2,755 lines |
-| **Data (JSON)**         | ~500 lines   |
-
-### Directory Count
-
-- **Total Directories**: 12
-- **JavaScript Directories**: 2
-- **Asset Directories**: 4
-- **Documentation**: 1
-- **Data**: 1
-- **Config**: 1
-- **CSS**: 1
-- **Other**: 2
-
-## 🎯 File Status Legend
-
-| Symbol     | Meaning                                  |
-| ---------- | ---------------------------------------- |
-| ✅         | Existing file (original)                 |
-| ✨ NEW     | Newly created file                       |
-| 📄         | File                                     |
-| 📁         | Directory                                |
-| (skeleton) | Contains TODO markers for implementation |
-| (complete) | Fully functional                         |
-| (empty)    | Directory placeholder, needs content     |
-| (exists)   | File already existed                     |
-
-## 📝 Key Files
-
-### Critical Files (Must Implement Next)
-
-1. **`js/app.js`** - Main application entry point (MISSING)
-2. **Product images** - At least 6 product photos needed
-3. **Pattern images** - Pattern sample thumbnails needed
-
-### Configuration Files (Need Real Values)
-
-1. **`.env`** - Copy from `.env.example` and add real credentials
-2. **`config/payment.json`** - Add actual payment gateway keys
-3. **`config/site.json`** - Update with real business information
-
-### Existing Files (Don't Overwrite)
-
-1. **`index.html`** - Complete UI structure (595 lines)
-2. **`style.css`** - Complete styling (2160 lines)
-3. **`README.md`** - Updated with new information
-4. **`.gitignore`** - Already exists in repo
-
-## 🔄 Next Actions
-
-### Immediate Priority
-
-1. Create `js/app.js` to connect all modules
-2. Add product images to `assets/images/products/`
-3. Implement TODO functions in modules
-
-### Short Term
-
-4. Test each module independently
-5. Integrate payment gateways
-6. Set up backend API (optional)
-
-### Medium Term
-
-7. Deploy to hosting platform
-8. Configure domain and SSL
-9. Launch to production
-
-## 📦 Module Dependencies
+├── .github/                     # GitHub Configuration
+│   └── workflows/              # CI/CD workflows
+│
+├── node_modules/                # Node.js dependencies
+│
+├── .env.example                 # Environment template (root)
+├── .eslintignore                # ESLint ignore rules
+├── .eslintrc.json               # ESLint configuration
+├── .gitignore                   # Git ignore rules
+├── .prettierrc                  # Prettier config
+├── package.json                 # Node.js dependencies
+├── package-lock.json            # Locked versions
+│
+├── LICENSE                      # 📄 MIT License ✨ NEW
+├── README.md                    # Main documentation
+├── QUICKSTART.md                # Quick start guide
+├── SECURITY.md                  # Security policy
+├── PROJECT_SUMMARY.md           # Project overview
+├── FILE_ORGANIZATION.md         # File structure guide
+└── DIRECTORY_TREE.md            # This file
 
 ```
-app.js (main)
-├── Navigation
-├── Products ──┐
-├── Cart ──────┤
-├── Customizer │
-├── Checkout ──┘
-├── Appointments
-├── Account
-├── Testimonials
-├── Navratri
-└── Contact
 
-Utils (used by all)
-├── API
-├── Storage
-├── Validation
-├── Formatter
-├── Notify
-├── DOM
-└── Constants
+## 📂 Directory Purposes
+
+### `/frontend` - Frontend Application
+All client-side code including HTML, CSS, JavaScript, assets, and data files.
+
+**Run the frontend:**
+```bash
+cd frontend
+python -m http.server 8000
+# Visit http://localhost:8000
 ```
 
-## 💾 Data Flow
+**Key Features:**
+- Product catalog with filtering
+- Custom designer tool (5-step customization)
+- Shopping cart and checkout
+- Admin panel with reports and order management
+- Shipping and pickup module
+- User account management
+- Appointment booking system
 
+### `/backend` - Backend API (Planned)
+Reserved for future API development to replace localStorage with real database.
+
+**Planned Features (Issue #13):**
+- RESTful API endpoints
+- Database integration (MongoDB/PostgreSQL/MySQL)
+- Authentication (JWT tokens)
+- Payment processing (Stripe, Razorpay)
+- Order management system
+- Email/SMS notifications
+- Admin API services
+
+**Technology Options:**
+- Node.js + Express
+- Python + FastAPI
+- Python + Django
+- .NET Core
+
+### `/docs` - Documentation
+Project documentation including architecture, API specs, and guides.
+
+### `/.github` - GitHub Configuration
+CI/CD workflows, issue templates, and GitHub-specific config.
+
+## 🎯 Key Files
+
+| File | Purpose | Status |
+|------|---------|--------|
+| `frontend/index.html` | Main storefront | ✅ Complete |
+| `frontend/admin.html` | Admin dashboard | ✅ Complete (Issues #8, #10) |
+| `frontend/css/style.css` | Main styles | ✅ Complete |
+| `frontend/js/modules/shipping.js` | Shipping system | ✅ Complete (Issue #10) |
+| `frontend/js/modules/checkout.js` | Checkout process | ✅ Complete |
+| `frontend/js/admin/admin.js` | Admin logic | ✅ Complete (Issues #8, #10) |
+| `backend/README.md` | Backend plan | 📝 Planning |
+| `LICENSE` | MIT License | ✅ New |
+
+## 📊 Code Statistics
+
+### Frontend
+- **Total Lines**: ~12,000+
+- **HTML Files**: 3 (index.html, admin-login.html, admin.html)
+- **CSS Files**: 2 (style.css 3217 lines, admin.css 1136 lines)
+- **JS Modules**: 11 feature modules
+- **JS Utils**: 11 utility files
+- **JS Services**: 3 service files
+- **JSON Data**: 5 data files
+
+### Recent Additions
+- **Issue #8**: Admin reports (Sales, Inventory, Performance) - 415 lines
+- **Issue #10**: Shipping module - 484 lines
+- **Issue #10**: Orders management - 386 lines
+
+## 🔄 Recent Changes
+
+### Repository Reorganization (Latest Commit)
+- ✅ Created `frontend/` directory
+- ✅ Created `backend/` directory with planning docs
+- ✅ Moved all HTML, CSS, JS, assets to `frontend/`
+- ✅ Added MIT License
+- ✅ Updated README.md and .gitignore
+- ✅ Updated documentation
+
+### Benefits
+1. **Clean Structure**: Separation between frontend and backend
+2. **Scalability**: Easy to add backend without affecting frontend
+3. **Maintainability**: Clear organization
+4. **Industry Standard**: Follows monorepo best practices
+5. **Team Collaboration**: Different teams can work independently
+
+## 🚀 Quick Start
+
+### For Developers
+
+```bash
+# Clone repository
+git clone https://github.com/margish2/KalaKrutiAnand.git
+
+# Navigate to project
+cd KalaKrutiAnand
+
+# Run frontend
+cd frontend
+python -m http.server 8000
+
+# Visit http://localhost:8000
 ```
-JSON Files (data/)
-    ↓
-API Utility (utils/api.js)
-    ↓
-Modules (modules/*.js)
-    ↓
-DOM (index.html)
-    ↓
-Storage (localStorage)
+
+### For Contributors
+
+```bash
+# Install dependencies
+npm install
+
+# Run linting
+npm run lint
+
+# Format code
+npm run format
+
+# See QUICKSTART.md for detailed setup
 ```
 
-## 🎨 File Size Breakdown
+## 📄 License
 
-| Component                  | Estimated Size |
-| -------------------------- | -------------- |
-| HTML                       | ~30 KB         |
-| CSS                        | ~85 KB         |
-| JavaScript (when complete) | ~150 KB        |
-| JSON Data                  | ~15 KB         |
-| Documentation              | ~60 KB         |
-| Images (future)            | ~2-5 MB        |
-| **Total (without images)** | **~340 KB**    |
-
-## ✨ What's Been Created
-
-The skeleton structure provides:
-
-✅ **10 Feature Modules** - Complete architecture with TODOs  
-✅ **7 Utility Functions** - Ready to use helpers  
-✅ **5 Data Files** - Sample data structures  
-✅ **2 Config Files** - Site and payment settings  
-✅ **5 Documentation Files** - Complete guides  
-✅ **12 Directories** - Organized structure  
-✅ **Updated README** - Comprehensive project overview
-
-## 🎯 Implementation Roadmap
-
-1. **Week 1**: Implement core modules (Navigation, Products, Cart)
-2. **Week 2**: Implement Customizer and Checkout
-3. **Week 3**: Add Appointments, Account, and Contact
-4. **Week 4**: Testing, polish, and deployment
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
-**Structure Created**: November 11, 2025  
-**Status**: Complete Skeleton - Ready for Implementation  
-**Next Step**: Create `app.js` and implement module functions
+**Last Updated**: December 3, 2025  
+**Current Branch**: shippingPickupModule  
+**Status**: Frontend complete, backend planned
