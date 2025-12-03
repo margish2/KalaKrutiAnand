@@ -77,7 +77,7 @@ export const Auth = {
   validateLogin(email, password) {
     const errors = {};
 
-    if (!Validator.isEmail(email)) {
+    if (!Validator.isValidEmail(email)) {
       errors.email = 'Please enter a valid email address';
     }
 
@@ -105,7 +105,7 @@ export const Auth = {
     }
 
     // Email validation
-    if (!Validator.isEmail(data.email)) {
+    if (!Validator.isValidEmail(data.email)) {
       errors.email = 'Please enter a valid email address';
     }
 

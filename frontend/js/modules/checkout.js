@@ -95,6 +95,9 @@ export const Checkout = {
       // Store cart data for shipping calculations
       this.cartData = checkoutData;
 
+      // Now calculate shipping cost since cart data is loaded
+      this.updateShippingCost();
+
       console.log(`📦 Loaded ${checkoutData.items.length} items for checkout`);
     });
   },
@@ -243,6 +246,12 @@ export const Checkout = {
 
   // Update shipping cost
   updateShippingCost() {
+    // Guard: Don't calculate if cart data isn't loaded yet
+    if (!this.cartData) {
+      console.log('⏳ Waiting for cart data to load before calculating shipping...');
+      return;
+    }
+
     const pincodeInput = document.querySelector(
       '#checkout-form input[id*="zip"], input[id*="pincode"]'
     );
