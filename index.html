@@ -380,6 +380,29 @@
             </div>
 
             <div class="checkout-section">
+              <h3>Shipping Method</h3>
+              <div class="shipping-methods" id="shipping-methods">
+                <!-- Shipping options will be loaded here -->
+              </div>
+
+              <!-- Pickup Location Selector (hidden by default) -->
+              <div class="pickup-locations hidden" id="pickup-locations">
+                <h4>Select Pickup Location</h4>
+                <div id="pickup-locations-list">
+                  <!-- Pickup locations will be loaded here -->
+                </div>
+              </div>
+
+              <!-- Delivery Estimate -->
+              <div class="delivery-estimate" id="delivery-estimate">
+                <span class="estimate-icon">📅</span>
+                <span class="estimate-text"
+                  >Estimated delivery: <strong id="delivery-date">5-7 business days</strong></span
+                >
+              </div>
+            </div>
+
+            <div class="checkout-section">
               <h3>Payment Method</h3>
               <div class="payment-options">
                 <label class="payment-option">
@@ -439,19 +462,19 @@
             <div class="summary-totals">
               <div class="total-line">
                 <span>Subtotal:</span>
-                <span>$<span id="checkout-subtotal">0</span></span>
-              </div>
-              <div class="total-line">
-                <span>Tax:</span>
-                <span>$<span id="checkout-tax">0</span></span>
+                <span>₹<span id="checkout-subtotal">0</span></span>
               </div>
               <div class="total-line">
                 <span>Shipping:</span>
-                <span>Free</span>
+                <span id="checkout-shipping-display">₹<span id="checkout-shipping">0</span></span>
+              </div>
+              <div class="total-line">
+                <span>Tax:</span>
+                <span>₹<span id="checkout-tax">0</span></span>
               </div>
               <div class="total-line total">
                 <span>Total:</span>
-                <span>$<span id="checkout-total">0</span></span>
+                <span>₹<span id="checkout-total">0</span></span>
               </div>
             </div>
           </div>

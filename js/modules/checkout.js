@@ -9,6 +9,7 @@ import { Notify } from '../utils/notify.js';
 import { Sanitizer } from '../utils/sanitizer.js';
 import { rateLimiter } from '../utils/rate-limiter.js';
 import { notificationService } from '../services/notification-service.js';
+import { Shipping } from './shipping.js';
 
 export const Checkout = {
   orderData: {
@@ -17,6 +18,9 @@ export const Checkout = {
     payment: {},
   },
   paymentMethod: 'card',
+  shippingMethod: 'standard',
+  shippingCost: 0,
+  cartData: null,
 
   /**
    * Initialize checkout
@@ -24,8 +28,14 @@ export const Checkout = {
   init() {
     console.log('💳 Checkout module initializing...');
 
+    // Initialize shipping module
+    Shipping.init();
+
     // Load cart items for review
     this.loadCartItems();
+
+    // Load shipping options
+    this.loadShippingOptions();
 
     // Set up payment method listeners
     this.setupPaymentMethodListeners();
@@ -78,17 +88,196 @@ export const Checkout = {
       const taxEl = document.getElementById('checkout-tax');
       const totalEl = document.getElementById('checkout-total');
 
-      if (subtotalEl) subtotalEl.textContent = Formatter.currency(checkoutData.subtotal);
-      if (taxEl) taxEl.textContent = Formatter.currency(checkoutData.tax);
-      if (totalEl) totalEl.textContent = Formatter.currency(checkoutData.total);
+      if (subtotalEl) subtotalEl.textContent = checkoutData.subtotal;
+      if (taxEl) taxEl.textContent = checkoutData.tax;
+      if (totalEl) totalEl.textContent = checkoutData.total;
+
+      // Store cart data for shipping calculations
+      this.cartData = checkoutData;
 
       console.log(`📦 Loaded ${checkoutData.items.length} items for checkout`);
     });
   },
 
+  // Load shipping options
+  loadShippingOptions() {
+    const container = document.getElementById('shipping-methods');
+    if (!container) return;
+
+    // Get country from form if available (India by default)
+    const country = 'India'; // Can be updated based on country selector
+
+    // Get available methods
+    const methods = Shipping.getAvailableMethods(country);
+
+    // Render shipping methods
+    container.innerHTML = methods
+      .map(
+        (method) => `
+      <label class="shipping-method ${method.id === this.shippingMethod ? 'selected' : ''}">
+        <input 
+          type="radio" 
+          name="shipping-method" 
+          value="${method.id}" 
+          ${method.id === this.shippingMethod ? 'checked' : ''}
+        />
+        <div class="shipping-method-header">
+          <span class="shipping-method-icon">${method.icon}</span>
+          <span class="shipping-method-name">${method.name}</span>
+        </div>
+        <div class="shipping-method-description">${method.description}</div>
+        <div class="shipping-method-price ${method.baseCost === 0 ? 'free' : ''}">
+          ${method.baseCost === 0 ? 'FREE' : method.currency === 'USD' ? `$${method.baseCost}+` : `₹${method.baseCost}+`}
+        </div>
+        ${method.note ? `<div class="shipping-method-note">${method.note}</div>` : ''}
+      </label>
+    `
+      )
+      .join('');
+
+    // Add event listeners
+    const shippingRadios = container.querySelectorAll('input[name="shipping-method"]');
+    shippingRadios.forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        this.handleShippingChange(e.target.value);
+      });
+    });
+
+    // Calculate initial shipping cost
+    this.updateShippingCost();
+  },
+
   /**
-   * Setup payment method listeners
+   * Handle shipping method change
+   * @param {string} method - Selected shipping method
    */
+  handleShippingChange(method) {
+    this.shippingMethod = method;
+    Shipping.selectMethod(method);
+
+    // Update selected state
+    document.querySelectorAll('.shipping-method').forEach((el) => {
+      el.classList.remove('selected');
+    });
+    const selectedLabel = document
+      .querySelector(`input[value="${method}"]`)
+      ?.closest('.shipping-method');
+    if (selectedLabel) {
+      selectedLabel.classList.add('selected');
+    }
+
+    // Show/hide pickup locations
+    const pickupSection = document.getElementById('pickup-locations');
+    if (method === 'pickup') {
+      this.loadPickupLocations();
+      pickupSection?.classList.remove('hidden');
+    } else {
+      pickupSection?.classList.add('hidden');
+    }
+
+    // Update delivery estimate
+    this.updateDeliveryEstimate(method);
+
+    // Recalculate shipping cost
+    this.updateShippingCost();
+  },
+
+  // Load pickup locations
+  loadPickupLocations() {
+    const container = document.getElementById('pickup-locations-list');
+    if (!container) return;
+
+    const locations = Shipping.getPickupLocations();
+
+    container.innerHTML = locations
+      .map(
+        (loc) => `
+      <label class="pickup-location ${loc.id === Shipping.selectedLocation ? 'selected' : ''}">
+        <input 
+          type="radio" 
+          name="pickup-location" 
+          value="${loc.id}"
+          ${loc.id === Shipping.selectedLocation ? 'checked' : ''}
+        />
+        <div class="pickup-location-info">
+          <div class="pickup-location-name">${loc.name}</div>
+          <div class="pickup-location-address">
+            ${loc.address}, ${loc.city}, ${loc.state} - ${loc.pincode}
+          </div>
+          <div class="pickup-location-details">
+            <span class="pickup-location-detail">📞 ${loc.phone}</span>
+            <span class="pickup-location-detail">🕒 ${loc.hours}</span>
+          </div>
+        </div>
+      </label>
+    `
+      )
+      .join('');
+
+    // Add event listeners
+    const locationRadios = container.querySelectorAll('input[name="pickup-location"]');
+    locationRadios.forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        Shipping.selectPickupLocation(e.target.value);
+
+        // Update selected state
+        document.querySelectorAll('.pickup-location').forEach((el) => {
+          el.classList.remove('selected');
+        });
+        e.target.closest('.pickup-location')?.classList.add('selected');
+      });
+    });
+  },
+
+  /**
+   * Update delivery estimate
+   * @param {string} method - Shipping method
+   */
+  updateDeliveryEstimate(method) {
+    const estimateEl = document.getElementById('delivery-date');
+    if (!estimateEl) return;
+
+    const estimate = Shipping.estimateDelivery(method);
+    estimateEl.textContent = estimate.text;
+  },
+
+  // Update shipping cost
+  updateShippingCost() {
+    const pincodeInput = document.querySelector(
+      '#checkout-form input[id*="zip"], input[id*="pincode"]'
+    );
+    const pincode = pincodeInput?.value || '';
+
+    // Calculate shipping cost
+    this.shippingCost = Shipping.calculateShippingCost(this.shippingMethod, this.cartData, pincode);
+
+    // Update display
+    const shippingEl = document.getElementById('checkout-shipping');
+    const shippingDisplayEl = document.getElementById('checkout-shipping-display');
+
+    if (this.shippingCost === 0) {
+      if (shippingDisplayEl)
+        shippingDisplayEl.innerHTML = '<span class="free-shipping">FREE</span>';
+    } else {
+      if (shippingEl) shippingEl.textContent = this.shippingCost;
+      if (shippingDisplayEl)
+        shippingDisplayEl.innerHTML = `₹<span id="checkout-shipping">${this.shippingCost}</span>`;
+    }
+
+    // Update total
+    this.updateTotal();
+  },
+
+  // Update checkout total
+  updateTotal() {
+    if (!this.cartData) return;
+
+    const total = this.cartData.subtotal + this.cartData.tax + this.shippingCost;
+    const totalEl = document.getElementById('checkout-total');
+    if (totalEl) totalEl.textContent = total;
+  },
+
+  // Setup payment method listeners
   setupPaymentMethodListeners() {
     const paymentRadios = document.querySelectorAll('input[name="payment-method"]');
 
@@ -126,9 +315,7 @@ export const Checkout = {
     console.log(`💳 Payment method set to: ${method}`);
   },
 
-  /**
-   * Setup form submission
-   */
+  // Setup form submission
   setupFormSubmission() {
     const checkoutForm = document.getElementById('checkout-form');
 
