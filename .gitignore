@@ -4,6 +4,20 @@
 .env.production
 .env.*.local
 
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Backend
+backend/node_modules/
+backend/__pycache__/
+backend/*.py[codz]
+backend/venv/
+backend/.venv/
+backend/dist/
+backend/build/
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]
@@ -28,6 +42,8 @@ yarn.lock
 # User uploads
 uploads/
 assets/uploads/
+frontend/assets/uploads/
+backend/uploads/
 
 # Distribution / packaging
 .Python

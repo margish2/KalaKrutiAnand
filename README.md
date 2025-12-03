@@ -20,6 +20,9 @@
 ### Run the Application
 
 ```bash
+# Navigate to frontend directory
+cd frontend
+
 # Using Python 3
 python -m http.server 8000
 
@@ -38,17 +41,27 @@ Visit `http://localhost:8000`
 
 ```
 KalaKrutiAnand/
-├── index.html              # Main HTML file
-├── css/
-│   └── style.css          # Main stylesheet
-├── js/
-│   ├── app.js             # Main entry point ✨ NEW
-│   ├── modules/           # Feature modules (10 modules)
-│   └── utils/             # Utility functions (7 utilities)
-├── data/                  # JSON data files
-├── config/                # Configuration files
-├── assets/                # Images, icons, fonts
-└── docs/                  # Documentation
+├── frontend/              # Frontend application
+│   ├── index.html         # Main HTML file
+│   ├── admin-login.html   # Admin login page
+│   ├── admin.html         # Admin dashboard
+│   ├── css/
+│   │   ├── style.css      # Main stylesheet
+│   │   └── admin.css      # Admin panel styles
+│   ├── js/
+│   │   ├── app.js         # Main entry point
+│   │   ├── modules/       # Feature modules (10 modules)
+│   │   ├── utils/         # Utility functions (7 utilities)
+│   │   └── admin/         # Admin panel modules
+│   ├── data/              # JSON data files
+│   ├── config/            # Configuration files
+│   └── assets/            # Images, icons, fonts
+├── backend/               # Backend API (planned)
+│   └── README.md          # Backend development plan
+├── docs/                  # Documentation
+├── .github/               # GitHub workflows and templates
+├── LICENSE                # MIT License
+└── README.md              # This file
 ```
 
 ## 📚 Documentation
@@ -179,7 +192,7 @@ Supports shipping to:
 
 ## 📄 License
 
-This project is proprietary and confidential.
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
 ## 📞 Contact
 
