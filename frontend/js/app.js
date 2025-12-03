@@ -20,6 +20,7 @@ import { Notify } from './utils/notify.js';
 import { DOM } from './utils/dom.js';
 import { MobileMenu } from './utils/mobile-menu.js';
 import { enforceHTTPS } from './utils/security-config.js';
+import { Debug } from './utils/debug.js';
 
 /**
  * Main Application Class
@@ -48,6 +49,10 @@ class KalaKrutiApp {
   async init() {
     try {
       console.log('🚀 Initializing KalaKruti Anand...');
+      console.log('📦 Loaded modules:', Object.keys(this.modules));
+
+      // Initialize debug tools in development
+      Debug.init();
 
       // Enforce HTTPS in production
       enforceHTTPS();
@@ -56,15 +61,19 @@ class KalaKrutiApp {
       this.showLoading();
 
       // Initialize core modules first
+      console.log('⚙️ Starting core module initialization...');
       await this.initializeCore();
 
       // Initialize feature modules
+      console.log('⚙️ Starting feature module initialization...');
       await this.initializeModules();
 
       // Set up global event listeners
+      console.log('🎯 Setting up global event listeners...');
       this.setupGlobalListeners();
 
       // Handle initial route
+      console.log('🧭 Handling initial route...');
       this.handleInitialRoute();
 
       // Hide loading state
@@ -72,11 +81,17 @@ class KalaKrutiApp {
 
       this.initialized = true;
       console.log('✅ KalaKruti Anand initialized successfully!');
+      console.log('📊 Application state:', { initialized: this.initialized, currentSection: Navigation.currentSection });
 
       Notify.success('Welcome to KalaKruti Anand!');
     } catch (error) {
       console.error('❌ Error initializing application:', error);
+      console.error('📍 Error stack:', error.stack);
       Notify.error('Failed to initialize application. Please refresh the page.');
+      // Show error details in development
+      if (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') {
+        alert(`Initialization Error: ${error.message}\n\nCheck console for details.`);
+      }
     }
   }
 
@@ -129,17 +144,38 @@ class KalaKrutiApp {
    */
   setupGlobalListeners() {
     // Navigation button clicks
-    document.querySelectorAll('[data-section]').forEach((button) => {
+    const sectionButtons = document.querySelectorAll('[data-section]');
+    console.log(`🔘 Found ${sectionButtons.length} buttons with [data-section] attribute`);
+    
+    if (sectionButtons.length === 0) {
+      console.warn('⚠️ No [data-section] buttons found! Check HTML.');
+    }
+    
+    sectionButtons.forEach((button) => {
+      const sectionName = button.getAttribute('data-section');
+      console.log(`  ✓ Attaching click listener to button for section: ${sectionName}`);
+      
       button.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
         const section = e.currentTarget.getAttribute('data-section');
+        console.log(`🖱️ Button clicked for section: ${section}`);
+        console.log(`📍 Attempting to navigate to: ${section}`);
+        
+        // Verify section exists before navigating
+        const targetElement = document.getElementById(section);
+        if (!targetElement) {
+          console.error(`❌ Section element #${section} not found in DOM!`);
+          return;
+        }
+        
+        console.log(`✓ Section #${section} found, navigating...`);
         Navigation.navigateTo(section);
-      });
+      }, true); // Use capture phase
     });
 
-    // Handle browser back/forward
-    window.addEventListener('popstate', () => {
-      Navigation.handlePopState();
-    });
+    // Handle browser back/forward (handled by Navigation.init)
+    // Removed duplicate popstate listener - already in Navigation.init()
 
     // Handle form submissions globally
     document.addEventListener('submit', (e) => {
@@ -213,9 +249,10 @@ class KalaKrutiApp {
   hideLoading() {
     const loading = DOM.$('#loading-overlay');
     if (loading) {
-      DOM.hide(loading);
-      setTimeout(() => loading.remove(), 300);
+      loading.style.display = 'none';
+      setTimeout(() => loading.remove(), 100);
     }
+    console.log('🎨 Loading overlay hidden');
   }
 
   /**
@@ -258,18 +295,33 @@ class KalaKrutiApp {
 // Create and initialize the application
 const app = new KalaKrutiApp();
 
+// Global error handler
+window.addEventListener('error', (event) => {
+  console.error('🚨 Unhandled error:', event.error);
+  console.error('📍 Error location:', event.filename, 'Line:', event.lineno, 'Column:', event.colno);
+});
+
+// Unhandled promise rejection handler
+window.addEventListener('unhandledrejection', (event) => {
+  console.error('🚨 Unhandled promise rejection:', event.reason);
+});
+
 // Initialize when DOM is ready
 if (document.readyState === 'loading') {
+  console.log('⏳ Waiting for DOM to load...');
   document.addEventListener('DOMContentLoaded', () => {
+    console.log('✓ DOM loaded, initializing app...');
     app.init();
   });
 } else {
   // DOM already loaded
+  console.log('✓ DOM already loaded, initializing app...');
   app.init();
 }
 
 // Expose app globally for debugging (remove in production)
 window.KalaKrutiApp = app;
+console.log('🔍 Debug: window.KalaKrutiApp available for inspection');
 
 // Handle page unload
 window.addEventListener('beforeunload', () => {

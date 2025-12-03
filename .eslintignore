@@ -1,4 +1,7 @@
 node_modules/
 build/
+dist/
 assets/vendor/
 app.js
+vite.config.js
+frontend/app.js
