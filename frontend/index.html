@@ -438,15 +438,25 @@
               </div>
 
               <div class="payment-details hidden" id="zelle-details">
-                <p>Send payment to: <strong>payments@chaniyacolicouture.com</strong></p>
+                <div class="alert alert--info">
+                  <strong>📱 Zelle Payment Instructions:</strong>
+                  <p>1. Send payment to: <strong>payments@kalakrutianand.com</strong></p>
+                  <p>2. Or call/text: <strong>+1-555-123-4567</strong></p>
+                  <p>3. Enter your transaction ID below after payment</p>
+                </div>
                 <div class="form-group">
-                  <label class="form-label">Transaction ID *</label>
+                  <label class="form-label">Transaction ID / Reference Number *</label>
                   <input
                     type="text"
+                    id="zelle-transaction-id"
                     class="form-control"
                     placeholder="Enter Zelle transaction ID"
+                    minlength="5"
                     required
                   />
+                  <small class="form-text"
+                    >Your payment will be verified by our team within 24 hours</small
+                  >
                 </div>
               </div>
             </div>

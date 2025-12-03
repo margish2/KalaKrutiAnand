@@ -1890,6 +1890,58 @@ a:hover {
   margin-top: var(--element-spacing);
 }
 
+.payment-details .form-text {
+  display: block;
+  margin-top: 6px;
+  font-size: 0.875rem;
+  color: var(--color-text-secondary);
+  font-style: italic;
+}
+
+/* Alert Component */
+.alert {
+  padding: 16px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  border-left: 4px solid;
+  line-height: 1.6;
+}
+
+.alert strong {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+.alert p {
+  margin: 4px 0;
+  font-size: 0.9375rem;
+}
+
+.alert--info {
+  background: rgba(59, 130, 246, 0.08);
+  border-left-color: #3b82f6;
+  color: var(--color-text);
+}
+
+.alert--success {
+  background: rgba(34, 197, 94, 0.08);
+  border-left-color: #22c55e;
+  color: var(--color-text);
+}
+
+.alert--warning {
+  background: rgba(245, 158, 11, 0.08);
+  border-left-color: #f59e0b;
+  color: var(--color-text);
+}
+
+.alert--error {
+  background: rgba(239, 68, 68, 0.08);
+  border-left-color: #ef4444;
+  color: var(--color-text);
+}
+
 /* Shipping Options */
 .shipping-methods {
   display: grid;

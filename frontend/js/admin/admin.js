@@ -3,12 +3,15 @@
 
 import { Storage } from '../utils/storage.js';
 import { API } from '../utils/api.js';
+import { Payment } from '../modules/payment.js';
 
 const Admin = {
   currentProducts: [],
   editingProductId: null,
   currentOrders: [],
   currentOrderId: null,
+  currentPayments: [],
+  currentPaymentId: null,
 
   // Initialize admin panel
   async init() {
@@ -177,6 +180,19 @@ const Admin = {
     document.getElementById('notify-type')?.addEventListener('change', (e) => {
       this.updateNotificationMessage(e.target.value);
     });
+
+    // Payment section event listeners
+    document.getElementById('payment-status-filter')?.addEventListener('change', () => {
+      this.filterPayments();
+    });
+
+    document.getElementById('payment-method-filter')?.addEventListener('change', () => {
+      this.filterPayments();
+    });
+
+    document.getElementById('payment-search')?.addEventListener('input', () => {
+      this.filterPayments();
+    });
   },
 
   // Update notification message based on type
@@ -254,6 +270,7 @@ const Admin = {
       products: 'Products Management',
       reports: 'Reports & Analytics',
       orders: 'Orders Management',
+      payments: 'Payment Verification',
       settings: 'Settings',
     };
     document.getElementById('page-title').textContent = titles[section] || section;
@@ -270,6 +287,11 @@ const Admin = {
     // Load orders if switching to orders
     if (section === 'orders') {
       this.loadOrders();
+    }
+
+    // Load payments if switching to payments
+    if (section === 'payments') {
+      this.loadPayments();
     }
   },
 
@@ -1281,6 +1303,198 @@ const Admin = {
 
     // Close modal
     document.getElementById('notify-customer-modal').style.display = 'none';
+  },
+
+  // =====================
+  // Payment Management Functions
+  // =====================
+
+  // Load all payments
+  loadPayments() {
+    this.currentPayments = Payment.getPendingPayments();
+    console.log('📋 Loaded payments:', this.currentPayments.length);
+    this.renderPaymentsTable(this.currentPayments);
+    this.updatePaymentsStats();
+  },
+
+  /**
+   * Render payments table
+   * @param {Array} payments - Payments to display
+   */
+  renderPaymentsTable(payments) {
+    const tbody = document.getElementById('payments-table-body');
+    if (!tbody) return;
+
+    if (payments.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="empty-state">No payments to display</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = payments
+      .map(
+        (payment) => `
+      <tr>
+        <td><strong>${payment.id}</strong></td>
+        <td>${Payment.formatPaymentMethod(payment.method)}</td>
+        <td><code>${payment.transactionId}</code></td>
+        <td>${payment.email}</td>
+        <td><strong>₹${payment.amount.toFixed(2)}</strong></td>
+        <td>${new Date(payment.submittedAt).toLocaleDateString()}</td>
+        <td>
+          <span class="payment-status payment-status--${payment.status.replace('_', '-')}">
+            ${this.formatPaymentStatus(payment.status)}
+          </span>
+        </td>
+        <td>
+          ${
+            payment.status === 'pending_verification'
+              ? `<button class="btn-icon btn-verify" onclick="Admin.showVerifyPayment('${payment.id}')">✅ Verify</button>`
+              : payment.status === 'verified'
+                ? '<span class="text-success">✅ Approved</span>'
+                : '<span class="text-danger">❌ Rejected</span>'
+          }
+        </td>
+      </tr>
+    `
+      )
+      .join('');
+  },
+
+  /**
+   * Format payment status for display
+   * @param {string} status - Payment status
+   * @returns {string} Formatted status
+   */
+  formatPaymentStatus(status) {
+    const statuses = {
+      pending_verification: '⏳ Pending',
+      verified: '✅ Verified',
+      rejected: '❌ Rejected',
+    };
+    return statuses[status] || status;
+  },
+
+  // Update payments statistics
+  updatePaymentsStats() {
+    const pending = this.currentPayments.filter((p) => p.status === 'pending_verification').length;
+    const verified = this.currentPayments.filter((p) => p.status === 'verified').length;
+    const rejected = this.currentPayments.filter((p) => p.status === 'rejected').length;
+    const totalAmount = this.currentPayments.reduce((sum, p) => sum + p.amount, 0);
+
+    document.getElementById('pending-payments').textContent = pending;
+    document.getElementById('verified-payments').textContent = verified;
+    document.getElementById('rejected-payments').textContent = rejected;
+    document.getElementById('total-payment-amount').textContent = `₹${totalAmount.toFixed(2)}`;
+  },
+
+  /**
+   * Show payment verification modal
+   * @param {string} paymentId - Payment ID
+   */
+  showVerifyPayment(paymentId) {
+    const payment = this.currentPayments.find((p) => p.id === paymentId);
+    if (!payment) return;
+
+    this.currentPaymentId = paymentId;
+
+    const detailsHtml = `
+      <div class="payment-verify-info">
+        <div class="info-row">
+          <strong>Payment ID:</strong>
+          <span>${payment.id}</span>
+        </div>
+        <div class="info-row">
+          <strong>Method:</strong>
+          <span>${Payment.formatPaymentMethod(payment.method)}</span>
+        </div>
+        <div class="info-row">
+          <strong>Transaction ID:</strong>
+          <span><code>${payment.transactionId}</code></span>
+        </div>
+        <div class="info-row">
+          <strong>Customer Email:</strong>
+          <span>${payment.email}</span>
+        </div>
+        <div class="info-row">
+          <strong>Amount:</strong>
+          <span class="amount-highlight">₹${payment.amount.toFixed(2)}</span>
+        </div>
+        <div class="info-row">
+          <strong>Submitted:</strong>
+          <span>${new Date(payment.submittedAt).toLocaleString()}</span>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('payment-verify-details').innerHTML = detailsHtml;
+    document.getElementById('payment-verify-modal').style.display = 'flex';
+
+    // Setup modal event listeners
+    document.getElementById('approve-payment-btn').onclick = () => this.verifyPayment(true);
+    document.getElementById('reject-payment-btn').onclick = () => this.verifyPayment(false);
+    document.getElementById('cancel-verify-btn').onclick = () => this.closeVerifyModal();
+
+    const closeBtn = document.querySelector('#payment-verify-modal .modal-close');
+    if (closeBtn) {
+      closeBtn.onclick = () => this.closeVerifyModal();
+    }
+  },
+
+  /**
+   * Verify payment (approve or reject)
+   * @param {boolean} approved - Whether to approve or reject
+   */
+  verifyPayment(approved) {
+    const adminNote = document.getElementById('payment-admin-note').value;
+
+    try {
+      Payment.verifyZellePayment(this.currentPaymentId, approved, adminNote);
+
+      alert(
+        `Payment ${approved ? 'approved' : 'rejected'} successfully!${approved ? ' Customer will be notified.' : ''}`
+      );
+
+      this.closeVerifyModal();
+      this.loadPayments();
+    } catch (error) {
+      console.error('❌ Payment verification error:', error);
+      alert('Failed to verify payment: ' + error.message);
+    }
+  },
+
+  // Close verification modal
+  closeVerifyModal() {
+    document.getElementById('payment-verify-modal').style.display = 'none';
+    document.getElementById('payment-admin-note').value = '';
+    this.currentPaymentId = null;
+  },
+
+  // Filter payments
+  filterPayments() {
+    const statusFilter = document.getElementById('payment-status-filter')?.value;
+    const methodFilter = document.getElementById('payment-method-filter')?.value;
+    const searchQuery = document.getElementById('payment-search')?.value.toLowerCase();
+
+    let filtered = this.currentPayments;
+
+    if (statusFilter) {
+      filtered = filtered.filter((p) => p.status === statusFilter);
+    }
+
+    if (methodFilter) {
+      filtered = filtered.filter((p) => p.method === methodFilter);
+    }
+
+    if (searchQuery) {
+      filtered = filtered.filter(
+        (p) =>
+          p.id.toLowerCase().includes(searchQuery) ||
+          p.transactionId.toLowerCase().includes(searchQuery) ||
+          p.email.toLowerCase().includes(searchQuery)
+      );
+    }
+
+    this.renderPaymentsTable(filtered);
   },
 };
 

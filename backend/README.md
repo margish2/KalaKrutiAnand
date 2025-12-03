@@ -16,6 +16,7 @@ This directory is reserved for the backend API implementation. The backend will 
 ## 📋 Planned Features (Issue #13)
 
 ### API Endpoints
+
 - `/api/products` - Product CRUD operations
 - `/api/orders` - Order management
 - `/api/customers` - Customer profiles
@@ -24,14 +25,18 @@ This directory is reserved for the backend API implementation. The backend will 
 - `/api/auth` - Authentication services
 
 ### Technology Stack (To Be Decided)
+
 Options under consideration:
+
 - **Node.js + Express**: Fast, JavaScript-based, good ecosystem
 - **Python + FastAPI**: Modern, fast, great for data processing
 - **Python + Django**: Full-featured, batteries included
 - **.NET Core**: Enterprise-grade, high performance
 
 ### Database (To Be Decided)
+
 Options under consideration:
+
 - **MongoDB**: Flexible schema, good for product catalogs
 - **PostgreSQL**: Relational, ACID compliant, robust
 - **MySQL**: Popular, well-supported, reliable
