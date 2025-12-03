@@ -20,6 +20,7 @@
         <a href="#products" class="nav-item" data-section="products"> 🛍️ Products </a>
         <a href="#reports" class="nav-item" data-section="reports"> 📈 Reports </a>
         <a href="#orders" class="nav-item" data-section="orders"> 📦 Orders </a>
+        <a href="#payments" class="nav-item" data-section="payments"> 💳 Payments </a>
         <a href="#settings" class="nav-item" data-section="settings"> ⚙️ Settings </a>
       </nav>
 
@@ -660,6 +661,107 @@
             </div>
           </div>
         </section>
+
+        <!-- Payments Section -->
+        <section id="section-payments" class="admin-section">
+          <h2>💳 Payment Verification</h2>
+
+          <!-- Payment Filters -->
+          <div class="payments-filters">
+            <div class="filter-group">
+              <label>Status:</label>
+              <select id="payment-status-filter">
+                <option value="">All Payments</option>
+                <option value="pending_verification">Pending Verification</option>
+                <option value="verified">Verified</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>Method:</label>
+              <select id="payment-method-filter">
+                <option value="">All Methods</option>
+                <option value="zelle">Zelle</option>
+                <option value="card">Card</option>
+                <option value="paypal">PayPal</option>
+                <option value="razorpay">Razorpay</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <input type="text" id="payment-search" placeholder="Search by Payment ID..." />
+            </div>
+          </div>
+
+          <!-- Payment Stats -->
+          <div class="payments-stats">
+            <div class="stat-card">
+              <h4>⏳ Pending</h4>
+              <p class="stat-number" id="pending-payments">0</p>
+            </div>
+            <div class="stat-card">
+              <h4>✅ Verified</h4>
+              <p class="stat-number" id="verified-payments">0</p>
+            </div>
+            <div class="stat-card">
+              <h4>❌ Rejected</h4>
+              <p class="stat-number" id="rejected-payments">0</p>
+            </div>
+            <div class="stat-card">
+              <h4>💰 Total Amount</h4>
+              <p class="stat-number" id="total-payment-amount">₹0</p>
+            </div>
+          </div>
+
+          <!-- Payments Table -->
+          <div class="payments-table-container">
+            <table class="admin-table" id="payments-table">
+              <thead>
+                <tr>
+                  <th>Payment ID</th>
+                  <th>Method</th>
+                  <th>Transaction ID</th>
+                  <th>Email</th>
+                  <th>Amount</th>
+                  <th>Submitted</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="payments-table-body">
+                <tr>
+                  <td colspan="8" class="empty-state">No payments to display</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Payment Verification Modal -->
+        <div class="modal hidden" id="payment-verify-modal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h3>Verify Payment</h3>
+              <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+              <div id="payment-verify-details"></div>
+              <div class="form-group">
+                <label class="form-label">Admin Note (Optional)</label>
+                <textarea
+                  id="payment-admin-note"
+                  class="form-control"
+                  rows="3"
+                  placeholder="Add any notes about this payment verification..."
+                ></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button class="btn btn--danger" id="reject-payment-btn">❌ Reject</button>
+              <button class="btn btn--success" id="approve-payment-btn">✅ Approve</button>
+              <button class="btn btn--secondary" id="cancel-verify-btn">Cancel</button>
+            </div>
+          </div>
+        </div>
 
         <!-- Settings Section (Placeholder) -->
         <section id="section-settings" class="admin-section">

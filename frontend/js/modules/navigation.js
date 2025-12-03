@@ -43,21 +43,29 @@ export const Navigation = {
    * @param {boolean} updateHistory - Whether to update browser history
    */
   navigateTo(sectionId, updateHistory = true) {
+    console.log(`🧭 Navigation.navigateTo called with: ${sectionId}`);
+    
     // Validate section exists
     const targetSection = document.getElementById(sectionId);
     if (!targetSection) {
-      console.warn(`Section '${sectionId}' not found`);
+      console.error(`❌ Section '${sectionId}' not found in DOM`);
+      console.log('Available sections:', Array.from(document.querySelectorAll('.section')).map(s => s.id));
       return;
     }
+    
+    console.log(`✓ Found target section: #${sectionId}`);
 
     // Hide current section
     const currentSection = document.getElementById(this.currentSection);
     if (currentSection) {
+      console.log(`  Hiding current section: #${this.currentSection}`);
       currentSection.classList.remove('active');
     }
 
     // Show target section
+    console.log(`  Showing target section: #${sectionId}`);
     targetSection.classList.add('active');
+    console.log(`  Classes on target:`, targetSection.classList.toString());
 
     // Update current section
     this.currentSection = sectionId;
@@ -73,7 +81,7 @@ export const Navigation = {
     // Update active nav button
     this.updateActiveNav(sectionId);
 
-    console.log(`📍 Navigated to: ${sectionId}`);
+    console.log(`✅ Successfully navigated to: ${sectionId}`);
   },
 
   /**

@@ -10,6 +10,7 @@ import { Sanitizer } from '../utils/sanitizer.js';
 import { rateLimiter } from '../utils/rate-limiter.js';
 import { notificationService } from '../services/notification-service.js';
 import { Shipping } from './shipping.js';
+import { Payment } from './payment.js';
 
 export const Checkout = {
   orderData: {
@@ -18,6 +19,7 @@ export const Checkout = {
     payment: {},
   },
   paymentMethod: 'card',
+  paymentResult: null,
   shippingMethod: 'standard',
   shippingCost: 0,
   cartData: null,
@@ -46,9 +48,7 @@ export const Checkout = {
     console.log('✅ Checkout initialized');
   },
 
-  /**
-   * Load cart items into checkout summary
-   */
+  // Load cart items into checkout summary
   loadCartItems() {
     // Import Cart module dynamically
     import('./cart.js').then(({ Cart }) => {
@@ -296,10 +296,11 @@ export const Checkout = {
 
   /**
    * Change payment method
-   * @param {string} method - 'card', 'zelle', 'paypal', or 'razorpay'
+   * @param {string} method - Payment method: card, zelle, paypal, or razorpay
    */
   setPaymentMethod(method) {
     this.paymentMethod = method;
+    Payment.setMethod(method);
 
     // Hide all payment forms
     document.querySelectorAll('.payment-form').forEach((form) => {
@@ -459,6 +460,42 @@ export const Checkout = {
       const { Cart } = await import('./cart.js');
       const checkoutData = Cart.getCheckoutData();
 
+      // Process payment first
+      let paymentData = null;
+      if (this.paymentMethod === 'zelle') {
+        const transactionId = document.getElementById('zelle-transaction-id')?.value;
+        paymentData = {
+          transactionId: transactionId,
+          email: this.orderData.contact.email,
+          amount: checkoutData.total,
+        };
+
+        // Process Zelle payment
+        try {
+          this.paymentResult = await Payment.processPayment(paymentData);
+
+          if (!this.paymentResult.success) {
+            Notify.error(this.paymentResult.message || 'Payment processing failed');
+            return;
+          }
+
+          // Add payment info to order data
+          this.orderData.payment.paymentId = this.paymentResult.paymentId;
+          this.orderData.payment.status = this.paymentResult.status;
+          this.orderData.payment.transactionId = transactionId;
+
+          Notify.info(this.paymentResult.message);
+        } catch (error) {
+          console.error('❌ Payment error:', error);
+          Notify.error(error.message || 'Payment processing failed. Please try again.');
+          return;
+        }
+      } else {
+        // For other payment methods (card, paypal, razorpay)
+        Notify.warning('Only Zelle payment is currently supported. Other methods coming soon!');
+        return;
+      }
+
       const orderDetails = {
         orderId: this.generateOrderId(),
         items: checkoutData.items,
@@ -564,32 +601,110 @@ export const Checkout = {
    * @param {Object} orderDetails - Order confirmation data
    */
   showConfirmation(orderDetails) {
-    const modal = document.getElementById('confirmation-modal');
-    const orderIdEl = document.getElementById('confirmation-order-id');
-    const orderTotalEl = document.getElementById('confirmation-total');
+    const modal = document.getElementById('order-modal');
+    const detailsContainer = document.getElementById('order-confirmation-details');
 
-    if (orderIdEl) {
-      orderIdEl.textContent = orderDetails.orderId;
+    // Build confirmation HTML
+    let html = `
+      <div class="order-confirm-header">
+        <h3>Order #${orderDetails.orderId}</h3>
+        <p class="order-date">${new Date(orderDetails.createdAt).toLocaleDateString()}</p>
+      </div>
+    `;
+
+    // Show payment status if Zelle
+    if (
+      orderDetails.payment.method === 'zelle' &&
+      orderDetails.payment.status === 'pending_verification'
+    ) {
+      html += `
+        <div class="alert alert--warning">
+          <strong>⏳ Payment Verification Pending</strong>
+          <p>Your Zelle payment is being verified by our team. You will receive a confirmation email once verified (usually within 24 hours).</p>
+          <p><strong>Transaction ID:</strong> ${orderDetails.payment.transactionId}</p>
+          <p><strong>Payment ID:</strong> ${orderDetails.payment.paymentId}</p>
+        </div>
+      `;
     }
 
-    if (orderTotalEl) {
-      orderTotalEl.textContent = Formatter.currency(orderDetails.totals.total);
+    html += `
+      <div class="order-summary-details">
+        <h4>Order Summary</h4>
+        <div class="order-items">
+          ${orderDetails.items
+            .map(
+              (item) => `
+            <div class="order-item">
+              <span>${item.name} × ${item.quantity}</span>
+              <span>₹${Formatter.formatPrice(item.price * item.quantity)}</span>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+        <div class="order-totals">
+          <div class="total-row">
+            <span>Subtotal:</span>
+            <span>₹${Formatter.formatPrice(orderDetails.totals.subtotal)}</span>
+          </div>
+          <div class="total-row">
+            <span>Tax:</span>
+            <span>₹${Formatter.formatPrice(orderDetails.totals.tax)}</span>
+          </div>
+          <div class="total-row total-final">
+            <strong>Total:</strong>
+            <strong>₹${Formatter.formatPrice(orderDetails.totals.total)}</strong>
+          </div>
+        </div>
+      </div>
+      
+      <div class="shipping-details">
+        <h4>Shipping Address</h4>
+        <p>
+          ${orderDetails.contact.name}<br>
+          ${orderDetails.shipping.address}<br>
+          ${orderDetails.shipping.city}, ${orderDetails.shipping.state} ${orderDetails.shipping.zipCode}<br>
+          ${orderDetails.contact.phone}
+        </p>
+      </div>
+
+      <div class="payment-method-info">
+        <h4>Payment Method</h4>
+        <p>${Payment.getPaymentIcon(orderDetails.payment.method)} ${Payment.formatPaymentMethod(orderDetails.payment.method)}</p>
+      </div>
+    `;
+
+    if (detailsContainer) {
+      detailsContainer.innerHTML = html;
     }
 
     if (modal) {
+      modal.classList.remove('hidden');
       modal.style.display = 'flex';
     }
 
     Notify.success('Order placed successfully!');
 
-    // Navigate to home after delay
-    setTimeout(() => {
-      if (modal) modal.style.display = 'none';
+    // Set up modal close handlers
+    const continueBtn = document.getElementById('continue-shopping');
+    if (continueBtn) {
+      continueBtn.onclick = () => {
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.style.display = 'none';
+        }
+        window.location.hash = '#products';
+      };
+    }
 
-      // Navigate to home
-      import('./navigation.js').then(({ Navigation }) => {
-        Navigation.navigateTo('home');
-      });
-    }, 5000);
+    const closeBtn = modal?.querySelector('.modal-close');
+    if (closeBtn) {
+      closeBtn.onclick = () => {
+        if (modal) {
+          modal.classList.add('hidden');
+          modal.style.display = 'none';
+        }
+      };
+    }
   },
 };

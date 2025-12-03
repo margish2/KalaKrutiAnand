@@ -252,13 +252,19 @@ export const Cart = {
    * @param {Object} totals - Totals object from calculateTotals
    */
   updateTotalsDisplay(totals) {
+    // Safety check
+    if (!totals) {
+      console.warn('⚠️ updateTotalsDisplay called with null totals');
+      totals = { subtotal: 0, tax: 0, total: 0 };
+    }
+
     const subtotalEl = document.getElementById('cart-subtotal');
     const taxEl = document.getElementById('cart-tax');
     const totalEl = document.getElementById('cart-total');
 
-    if (subtotalEl) subtotalEl.textContent = Formatter.currency(totals.subtotal);
-    if (taxEl) taxEl.textContent = Formatter.currency(totals.tax);
-    if (totalEl) totalEl.textContent = Formatter.currency(totals.total);
+    if (subtotalEl) subtotalEl.textContent = Formatter.currency(totals.subtotal || 0);
+    if (taxEl) taxEl.textContent = Formatter.currency(totals.tax || 0);
+    if (totalEl) totalEl.textContent = Formatter.currency(totals.total || 0);
   },
 
   /**

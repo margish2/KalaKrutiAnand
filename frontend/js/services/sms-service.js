@@ -72,7 +72,7 @@ const SMSTemplates = {
 // SMS Service Class
 export class SMSService {
   constructor() {
-    this.apiEndpoint = process.env.SMS_API_ENDPOINT || '/api/sms/send';
+    this.apiEndpoint = import.meta.env?.VITE_SMS_API_ENDPOINT || '/api/sms/send';
     this.queue = [];
     this.maxLength = 160; // Standard SMS length
     this.retryAttempts = 3;
@@ -147,7 +147,7 @@ export class SMSService {
     const sanitizedSMS = {
       to: this.formatPhone(smsData.to),
       message: this.truncateMessage(Sanitizer.cleanInput(smsData.message)),
-      from: smsData.from || process.env.SMS_SENDER_ID || 'KALAANAND',
+      from: smsData.from || import.meta.env?.VITE_SMS_SENDER_ID || 'KALAANAND',
       priority: smsData.priority || 'normal', // normal, high
     };
 
@@ -174,7 +174,7 @@ export class SMSService {
     // NOTE: This requires backend implementation with Twilio, AWS SNS, or similar
     // For now, simulate the API call
 
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env?.MODE === 'development') {
       console.log('📱 [DEV MODE] SMS would be sent:', sms);
       return { messageId: `dev-sms-${Date.now()}`, status: 'queued' };
     }

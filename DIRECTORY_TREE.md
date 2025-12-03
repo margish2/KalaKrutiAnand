@@ -104,9 +104,11 @@ KalaKrutiAnand/
 ## 📂 Directory Purposes
 
 ### `/frontend` - Frontend Application
+
 All client-side code including HTML, CSS, JavaScript, assets, and data files.
 
 **Run the frontend:**
+
 ```bash
 cd frontend
 python -m http.server 8000
@@ -114,6 +116,7 @@ python -m http.server 8000
 ```
 
 **Key Features:**
+
 - Product catalog with filtering
 - Custom designer tool (5-step customization)
 - Shopping cart and checkout
@@ -123,9 +126,11 @@ python -m http.server 8000
 - Appointment booking system
 
 ### `/backend` - Backend API (Planned)
+
 Reserved for future API development to replace localStorage with real database.
 
 **Planned Features (Issue #13):**
+
 - RESTful API endpoints
 - Database integration (MongoDB/PostgreSQL/MySQL)
 - Authentication (JWT tokens)
@@ -135,33 +140,37 @@ Reserved for future API development to replace localStorage with real database.
 - Admin API services
 
 **Technology Options:**
+
 - Node.js + Express
 - Python + FastAPI
 - Python + Django
 - .NET Core
 
 ### `/docs` - Documentation
+
 Project documentation including architecture, API specs, and guides.
 
 ### `/.github` - GitHub Configuration
+
 CI/CD workflows, issue templates, and GitHub-specific config.
 
 ## 🎯 Key Files
 
-| File | Purpose | Status |
-|------|---------|--------|
-| `frontend/index.html` | Main storefront | ✅ Complete |
-| `frontend/admin.html` | Admin dashboard | ✅ Complete (Issues #8, #10) |
-| `frontend/css/style.css` | Main styles | ✅ Complete |
-| `frontend/js/modules/shipping.js` | Shipping system | ✅ Complete (Issue #10) |
-| `frontend/js/modules/checkout.js` | Checkout process | ✅ Complete |
-| `frontend/js/admin/admin.js` | Admin logic | ✅ Complete (Issues #8, #10) |
-| `backend/README.md` | Backend plan | 📝 Planning |
-| `LICENSE` | MIT License | ✅ New |
+| File                              | Purpose          | Status                       |
+| --------------------------------- | ---------------- | ---------------------------- |
+| `frontend/index.html`             | Main storefront  | ✅ Complete                  |
+| `frontend/admin.html`             | Admin dashboard  | ✅ Complete (Issues #8, #10) |
+| `frontend/css/style.css`          | Main styles      | ✅ Complete                  |
+| `frontend/js/modules/shipping.js` | Shipping system  | ✅ Complete (Issue #10)      |
+| `frontend/js/modules/checkout.js` | Checkout process | ✅ Complete                  |
+| `frontend/js/admin/admin.js`      | Admin logic      | ✅ Complete (Issues #8, #10) |
+| `backend/README.md`               | Backend plan     | 📝 Planning                  |
+| `LICENSE`                         | MIT License      | ✅ New                       |
 
 ## 📊 Code Statistics
 
 ### Frontend
+
 - **Total Lines**: ~12,000+
 - **HTML Files**: 3 (index.html, admin-login.html, admin.html)
 - **CSS Files**: 2 (style.css 3217 lines, admin.css 1136 lines)
@@ -171,6 +180,7 @@ CI/CD workflows, issue templates, and GitHub-specific config.
 - **JSON Data**: 5 data files
 
 ### Recent Additions
+
 - **Issue #8**: Admin reports (Sales, Inventory, Performance) - 415 lines
 - **Issue #10**: Shipping module - 484 lines
 - **Issue #10**: Orders management - 386 lines
@@ -178,6 +188,7 @@ CI/CD workflows, issue templates, and GitHub-specific config.
 ## 🔄 Recent Changes
 
 ### Repository Reorganization (Latest Commit)
+
 - ✅ Created `frontend/` directory
 - ✅ Created `backend/` directory with planning docs
 - ✅ Moved all HTML, CSS, JS, assets to `frontend/`
@@ -186,6 +197,7 @@ CI/CD workflows, issue templates, and GitHub-specific config.
 - ✅ Updated documentation
 
 ### Benefits
+
 1. **Clean Structure**: Separation between frontend and backend
 2. **Scalability**: Easy to add backend without affecting frontend
 3. **Maintainability**: Clear organization

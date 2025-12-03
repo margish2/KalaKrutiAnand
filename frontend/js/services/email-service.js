@@ -141,7 +141,7 @@ const EmailTemplates = {
       
       <p><a href="mailto:${contact.email}?subject=Re: ${encodeURIComponent(contact.subject || 'Your inquiry')}">Reply to ${contact.name}</a></p>
     `,
-    to: process.env.ADMIN_EMAIL || 'admin@kalakrutianand.com',
+    to: import.meta.env?.VITE_ADMIN_EMAIL || 'admin@kalakrutianand.com',
   }),
 
   // Order cancellation notification
@@ -249,7 +249,7 @@ const EmailTemplates = {
 // Email Service Class
 export class EmailService {
   constructor() {
-    this.apiEndpoint = process.env.EMAIL_API_ENDPOINT || '/api/email/send';
+    this.apiEndpoint = import.meta.env?.VITE_EMAIL_API_ENDPOINT || '/api/email/send';
     this.queue = [];
     this.retryAttempts = 3;
   }
@@ -278,7 +278,7 @@ export class EmailService {
       to: Sanitizer.cleanInput(emailData.to),
       subject: Sanitizer.cleanInput(emailData.subject),
       body: emailData.body, // HTML body - will be sanitized on backend
-      from: emailData.from || process.env.DEFAULT_FROM_EMAIL || 'noreply@kalakrutianand.com',
+      from: emailData.from || import.meta.env?.VITE_DEFAULT_FROM_EMAIL || 'noreply@kalakrutianand.com',
       replyTo: emailData.replyTo || emailData.from,
       cc: emailData.cc || [],
       bcc: emailData.bcc || [],
@@ -308,7 +308,7 @@ export class EmailService {
     // NOTE: This requires backend implementation
     // For now, simulate the API call
 
-    if (process.env.NODE_ENV === 'development') {
+    if (import.meta.env?.MODE === 'development') {
       console.log('📧 [DEV MODE] Email would be sent:', email);
       return { messageId: `dev-${Date.now()}`, status: 'queued' };
     }
