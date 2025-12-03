@@ -1890,6 +1890,178 @@ a:hover {
   margin-top: var(--element-spacing);
 }
 
+/* Shipping Options */
+.shipping-methods {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.shipping-method {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: var(--color-surface);
+}
+
+.shipping-method:hover {
+  border-color: var(--color-gold);
+  background: var(--color-secondary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.shipping-method.selected {
+  border-color: var(--color-gold);
+  background: linear-gradient(135deg, #fff5e6 0%, #ffffff 100%);
+  box-shadow: 0 4px 12px rgba(212, 175, 55, 0.2);
+}
+
+.shipping-method input[type='radio'] {
+  position: absolute;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.shipping-method-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.shipping-method-icon {
+  font-size: 24px;
+}
+
+.shipping-method-name {
+  font-weight: 600;
+  color: var(--color-text);
+  font-size: 16px;
+}
+
+.shipping-method-description {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.shipping-method-price {
+  font-weight: 700;
+  color: var(--color-gold);
+  font-size: 16px;
+}
+
+.shipping-method-price.free {
+  color: #28a745;
+}
+
+/* Pickup Locations */
+.pickup-locations {
+  margin-top: 20px;
+  padding: 20px;
+  background: var(--color-secondary);
+  border-radius: 8px;
+  border: 2px solid var(--color-border);
+}
+
+.pickup-locations h4 {
+  margin: 0 0 16px 0;
+  color: var(--color-text);
+  font-size: 18px;
+}
+
+.pickup-location {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  margin-bottom: 12px;
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: white;
+}
+
+.pickup-location:hover {
+  border-color: var(--color-gold);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.pickup-location.selected {
+  border-color: var(--color-gold);
+  background: linear-gradient(135deg, #fff5e6 0%, #ffffff 100%);
+}
+
+.pickup-location input[type='radio'] {
+  margin-top: 4px;
+  cursor: pointer;
+}
+
+.pickup-location-info {
+  flex: 1;
+}
+
+.pickup-location-name {
+  font-weight: 600;
+  color: var(--color-text);
+  margin-bottom: 4px;
+  font-size: 16px;
+}
+
+.pickup-location-address {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.pickup-location-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.pickup-location-detail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Delivery Estimate */
+.delivery-estimate {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  background: linear-gradient(135deg, #e3f2fd 0%, #f5f5f5 100%);
+  border-radius: 8px;
+  border: 2px solid #2196f3;
+  margin-top: 16px;
+}
+
+.estimate-icon {
+  font-size: 24px;
+}
+
+.estimate-text {
+  color: var(--color-text);
+  font-size: 15px;
+}
+
+.estimate-text strong {
+  color: #1976d2;
+  font-weight: 600;
+}
+
 .checkout-summary {
   background: var(--color-surface);
   padding: var(--container-padding);

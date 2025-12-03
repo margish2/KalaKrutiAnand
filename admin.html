@@ -521,9 +521,143 @@
 
         <!-- Orders Section (Placeholder) -->
         <section id="section-orders" class="admin-section">
-          <div class="placeholder">
-            <h2>📦 Orders Management</h2>
-            <p>Order management feature coming soon...</p>
+          <!-- Orders Filter -->
+          <div class="orders-filters">
+            <div class="filter-group">
+              <label>Filter by Status:</label>
+              <select id="order-status-filter" class="filter-select">
+                <option value="">All Orders</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="processing">Processing</option>
+                <option value="shipped">Shipped</option>
+                <option value="out-for-delivery">Out for Delivery</option>
+                <option value="ready-for-pickup">Ready for Pickup</option>
+                <option value="delivered">Delivered</option>
+                <option value="picked-up">Picked Up</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>Filter by Type:</label>
+              <select id="order-type-filter" class="filter-select">
+                <option value="">All Types</option>
+                <option value="delivery">Delivery Orders</option>
+                <option value="pickup">Pickup Orders</option>
+                <option value="us-delivery">US Delivery</option>
+              </select>
+            </div>
+            <input
+              type="search"
+              id="order-search"
+              placeholder="🔍 Search by order ID or customer name..."
+              class="search-input"
+            />
+          </div>
+
+          <!-- Orders Stats -->
+          <div class="orders-stats">
+            <div class="stat-card">
+              <h4>📋 Total Orders</h4>
+              <p class="stat-number" id="total-orders">0</p>
+            </div>
+            <div class="stat-card">
+              <h4>⏳ Pending</h4>
+              <p class="stat-number" id="pending-orders">0</p>
+            </div>
+            <div class="stat-card">
+              <h4>🏪 Ready for Pickup</h4>
+              <p class="stat-number" id="ready-pickup-orders">0</p>
+            </div>
+            <div class="stat-card">
+              <h4>✅ Completed</h4>
+              <p class="stat-number" id="completed-orders">0</p>
+            </div>
+          </div>
+
+          <!-- Orders Table -->
+          <div class="orders-table-container">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Type</th>
+                  <th>Items</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body">
+                <tr>
+                  <td colspan="8" class="no-data">No orders found</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Order Detail Modal -->
+          <div id="order-detail-modal" class="modal" style="display: none">
+            <div class="modal-content order-detail-content">
+              <div class="modal-header">
+                <h2>Order Details</h2>
+                <button class="modal-close" id="close-order-modal">&times;</button>
+              </div>
+              <div class="modal-body" id="order-detail-body">
+                <!-- Order details will be loaded here -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Notification Modal -->
+          <div id="notify-customer-modal" class="modal" style="display: none">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h2>📧 Notify Customer</h2>
+                <button class="modal-close" id="close-notify-modal">&times;</button>
+              </div>
+              <div class="modal-body">
+                <form id="notify-customer-form">
+                  <input type="hidden" id="notify-order-id" />
+                  <div class="form-group">
+                    <label class="form-label">Notification Type</label>
+                    <select id="notify-type" class="form-control" required>
+                      <option value="">Select Type</option>
+                      <option value="ready-for-pickup">Order Ready for Pickup</option>
+                      <option value="shipped">Order Shipped</option>
+                      <option value="out-for-delivery">Out for Delivery</option>
+                      <option value="delivered">Order Delivered</option>
+                      <option value="delay">Shipping Delay</option>
+                      <option value="custom">Custom Message</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Customer Email</label>
+                    <input type="email" id="notify-email" class="form-control" required readonly />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Message</label>
+                    <textarea
+                      id="notify-message"
+                      class="form-control"
+                      rows="5"
+                      placeholder="Notification message will auto-fill based on type..."
+                      required
+                    ></textarea>
+                  </div>
+                  <div class="form-group">
+                    <label class="checkbox-label">
+                      <input type="checkbox" id="notify-sms" />
+                      Also send SMS notification
+                    </label>
+                  </div>
+                  <div class="form-actions">
+                    <button type="submit" class="btn-primary">📧 Send Notification</button>
+                    <button type="button" class="btn-secondary" id="cancel-notify">Cancel</button>
+                  </div>
+                </form>
+              </div>
+            </div>
           </div>
         </section>
 

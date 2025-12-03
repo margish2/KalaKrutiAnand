@@ -7,6 +7,8 @@ import { API } from '../utils/api.js';
 const Admin = {
   currentProducts: [],
   editingProductId: null,
+  currentOrders: [],
+  currentOrderId: null,
 
   // Initialize admin panel
   async init() {
@@ -133,6 +135,103 @@ const Admin = {
     document.getElementById('filter-category').addEventListener('change', (e) => {
       this.filterByCategory(e.target.value);
     });
+
+    // Orders section event listeners
+    document.getElementById('order-search')?.addEventListener('input', (e) => {
+      this.searchOrders(e.target.value);
+    });
+
+    document.getElementById('order-status-filter')?.addEventListener('change', (e) => {
+      this.filterOrders();
+    });
+
+    document.getElementById('order-type-filter')?.addEventListener('change', (e) => {
+      this.filterOrders();
+    });
+
+    // Order detail modal close
+    document.getElementById('close-order-modal')?.addEventListener('click', () => {
+      document.getElementById('order-detail-modal').style.display = 'none';
+    });
+
+    // Notify modal close
+    document.getElementById('close-notify-modal')?.addEventListener('click', () => {
+      document.getElementById('notify-customer-modal').style.display = 'none';
+    });
+
+    document.getElementById('cancel-notify')?.addEventListener('click', () => {
+      document.getElementById('notify-customer-modal').style.display = 'none';
+    });
+
+    // Notify customer form
+    document.getElementById('notify-customer-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const orderId = document.getElementById('notify-order-id').value;
+      const type = document.getElementById('notify-type').value;
+      const message = document.getElementById('notify-message').value;
+      const sendSMS = document.getElementById('notify-sms').checked;
+      this.sendCustomerNotification(orderId, type, message, sendSMS);
+    });
+
+    // Notification type change - auto-fill message
+    document.getElementById('notify-type')?.addEventListener('change', (e) => {
+      this.updateNotificationMessage(e.target.value);
+    });
+  },
+
+  // Update notification message based on type
+  updateNotificationMessage(type) {
+    const messages = {
+      'ready-for-pickup':
+        'Great news! Your order is ready for pickup at our Anand store. Please visit us during store hours: Mon-Fri 10 AM - 10 PM, Sat-Sun 10 AM - 8 PM.',
+      shipped:
+        'Your order has been shipped! You will receive it within the estimated delivery time. Track your order using the tracking number provided.',
+      'out-for-delivery':
+        'Your order is out for delivery and will reach you shortly. Please ensure someone is available to receive the package.',
+      delivered:
+        'Your order has been successfully delivered. Thank you for shopping with KalaKruti Anand! We hope you love your purchase.',
+      delay:
+        'We apologize for the delay in shipping your order. We are working to get it to you as soon as possible. Thank you for your patience.',
+      custom: '',
+    };
+
+    const messageField = document.getElementById('notify-message');
+    if (messageField) {
+      messageField.value = messages[type] || '';
+    }
+  },
+
+  // Search orders
+  searchOrders(query) {
+    const filtered = this.currentOrders.filter(
+      (order) =>
+        order.id.toLowerCase().includes(query.toLowerCase()) ||
+        order.customer.name.toLowerCase().includes(query.toLowerCase())
+    );
+    this.renderOrdersTable(filtered);
+  },
+
+  // Filter orders by status and type
+  filterOrders() {
+    const statusFilter = document.getElementById('order-status-filter').value;
+    const typeFilter = document.getElementById('order-type-filter').value;
+
+    let filtered = this.currentOrders;
+
+    if (statusFilter) {
+      filtered = filtered.filter((order) => order.status === statusFilter);
+    }
+
+    if (typeFilter) {
+      const typeMap = {
+        delivery: 'delivery',
+        pickup: 'pickup',
+        'us-delivery': 'us-delivery',
+      };
+      filtered = filtered.filter((order) => order.type === typeMap[typeFilter]);
+    }
+
+    this.renderOrdersTable(filtered);
   },
 
   // Switch between sections
@@ -166,6 +265,11 @@ const Admin = {
     // Load report data if switching to reports
     if (section === 'reports') {
       this.updateReports();
+    }
+
+    // Load orders if switching to orders
+    if (section === 'orders') {
+      this.loadOrders();
     }
   },
 
@@ -809,6 +913,374 @@ const Admin = {
     link.href = URL.createObjectURL(blob);
     link.download = filename;
     link.click();
+  },
+
+  // ================================
+  // Orders Management
+  // ================================
+
+  // Load orders from storage
+  loadOrders() {
+    // Load orders from localStorage (in production, this would be from API)
+    const orders = Storage.get('adminOrders') || [];
+    this.currentOrders = orders;
+
+    // If no orders, generate sample data
+    if (orders.length === 0) {
+      this.currentOrders = this.generateSampleOrders();
+      Storage.set('adminOrders', this.currentOrders);
+    }
+
+    this.renderOrdersTable();
+    this.updateOrdersStats();
+  },
+
+  // Generate sample orders for demonstration
+  generateSampleOrders() {
+    const orders = [];
+    const statuses = ['confirmed', 'processing', 'shipped', 'ready-for-pickup', 'delivered'];
+    const types = ['delivery', 'pickup', 'us-delivery'];
+    const customers = [
+      { name: 'Priya Patel', email: 'priya@example.com', phone: '+91 98765 43210' },
+      { name: 'Anita Shah', email: 'anita@example.com', phone: '+91 98765 43211' },
+      { name: 'Divya Mehta', email: 'divya@example.com', phone: '+91 98765 43212' },
+      { name: 'Sarah Johnson', email: 'sarah@example.com', phone: '+1 555 123 4567' },
+    ];
+
+    for (let i = 0; i < 10; i++) {
+      const type = types[Math.floor(Math.random() * types.length)];
+      const customer = customers[Math.floor(Math.random() * customers.length)];
+      const orderDate = new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000);
+
+      orders.push({
+        id: `KKA${Date.now()}${i}`,
+        customer: customer,
+        type: type,
+        items: this.getRandomProducts(Math.floor(Math.random() * 3) + 1),
+        amount: Math.floor(Math.random() * 5000) + 1000,
+        status: statuses[Math.floor(Math.random() * statuses.length)],
+        orderDate: orderDate.toISOString(),
+        trackingNumber: `TRK${Date.now()}${i}`,
+        shippingAddress: {
+          address: '123 Main Street',
+          city: type === 'us-delivery' ? 'New York' : 'Anand',
+          state: type === 'us-delivery' ? 'NY' : 'Gujarat',
+          pincode: type === 'us-delivery' ? '10001' : '388001',
+          country: type === 'us-delivery' ? 'USA' : 'India',
+        },
+        statusHistory: [
+          {
+            status: 'confirmed',
+            timestamp: orderDate.toISOString(),
+            note: 'Order confirmed',
+          },
+        ],
+      });
+    }
+
+    return orders;
+  },
+
+  // Get random products for order
+  getRandomProducts(count) {
+    const products = [];
+    for (let i = 0; i < count; i++) {
+      if (this.currentProducts.length > 0) {
+        const randomProduct =
+          this.currentProducts[Math.floor(Math.random() * this.currentProducts.length)];
+        products.push({
+          id: randomProduct.id,
+          name: randomProduct.name,
+          price: randomProduct.price,
+          quantity: Math.floor(Math.random() * 2) + 1,
+        });
+      }
+    }
+    return products;
+  },
+
+  // Render orders table
+  renderOrdersTable(filteredOrders = null) {
+    const tbody = document.getElementById('orders-table-body');
+    if (!tbody) return;
+
+    const orders = filteredOrders || this.currentOrders;
+
+    if (orders.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="8" class="no-data">No orders found</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = orders
+      .map(
+        (order) => `
+      <tr>
+        <td><strong>${order.id}</strong></td>
+        <td>${order.customer.name}</td>
+        <td><span class="order-type-badge ${order.type}">${this.formatOrderType(order.type)}</span></td>
+        <td>${order.items.length}</td>
+        <td>₹${order.amount.toLocaleString()}</td>
+        <td><span class="badge badge-${this.getStatusBadgeClass(order.status)}">${this.formatStatus(order.status)}</span></td>
+        <td>${new Date(order.orderDate).toLocaleDateString()}</td>
+        <td>
+          <div class="order-actions">
+            <button class="btn-icon btn-view" onclick="Admin.viewOrderDetails('${order.id}')">👁️</button>
+            <button class="btn-icon btn-notify" onclick="Admin.showNotifyModal('${order.id}')">📧</button>
+            <button class="btn-icon btn-update" onclick="Admin.updateOrderStatus('${order.id}')">📝</button>
+          </div>
+        </td>
+      </tr>
+    `
+      )
+      .join('');
+  },
+
+  // Format order type
+  formatOrderType(type) {
+    const types = {
+      delivery: 'Delivery',
+      pickup: 'Pickup',
+      'us-delivery': 'US Delivery',
+    };
+    return types[type] || type;
+  },
+
+  // Format status
+  formatStatus(status) {
+    return status
+      .split('-')
+      .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
+  },
+
+  // Get status badge class
+  getStatusBadgeClass(status) {
+    const classes = {
+      confirmed: 'in-stock',
+      processing: 'low-stock',
+      shipped: 'low-stock',
+      'out-for-delivery': 'low-stock',
+      'ready-for-pickup': 'in-stock',
+      delivered: 'in-stock',
+      'picked-up': 'in-stock',
+    };
+    return classes[status] || 'out-of-stock';
+  },
+
+  // Update orders stats
+  updateOrdersStats() {
+    const total = this.currentOrders.length;
+    const pending = this.currentOrders.filter(
+      (o) => o.status === 'confirmed' || o.status === 'processing'
+    ).length;
+    const readyPickup = this.currentOrders.filter((o) => o.status === 'ready-for-pickup').length;
+    const completed = this.currentOrders.filter(
+      (o) => o.status === 'delivered' || o.status === 'picked-up'
+    ).length;
+
+    document.getElementById('total-orders').textContent = total;
+    document.getElementById('pending-orders').textContent = pending;
+    document.getElementById('ready-pickup-orders').textContent = readyPickup;
+    document.getElementById('completed-orders').textContent = completed;
+  },
+
+  // View order details
+  viewOrderDetails(orderId) {
+    const order = this.currentOrders.find((o) => o.id === orderId);
+    if (!order) return;
+
+    this.currentOrderId = orderId;
+
+    const modal = document.getElementById('order-detail-modal');
+    const body = document.getElementById('order-detail-body');
+
+    body.innerHTML = `
+      <div class="order-detail-section">
+        <h3>Customer Information</h3>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Name:</span>
+          <span class="order-detail-value">${order.customer.name}</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Email:</span>
+          <span class="order-detail-value">${order.customer.email}</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Phone:</span>
+          <span class="order-detail-value">${order.customer.phone}</span>
+        </div>
+      </div>
+
+      <div class="order-detail-section">
+        <h3>Order Information</h3>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Order ID:</span>
+          <span class="order-detail-value"><strong>${order.id}</strong></span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Order Type:</span>
+          <span class="order-detail-value"><span class="order-type-badge ${order.type}">${this.formatOrderType(order.type)}</span></span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Order Date:</span>
+          <span class="order-detail-value">${new Date(order.orderDate).toLocaleString()}</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Tracking Number:</span>
+          <span class="order-detail-value"><code>${order.trackingNumber}</code></span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Status:</span>
+          <span class="order-detail-value"><span class="badge badge-${this.getStatusBadgeClass(order.status)}">${this.formatStatus(order.status)}</span></span>
+        </div>
+      </div>
+
+      ${
+        order.type !== 'pickup'
+          ? `
+      <div class="order-detail-section">
+        <h3>Shipping Address</h3>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Address:</span>
+          <span class="order-detail-value">${order.shippingAddress.address}</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">City:</span>
+          <span class="order-detail-value">${order.shippingAddress.city}</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">State:</span>
+          <span class="order-detail-value">${order.shippingAddress.state}</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Pincode:</span>
+          <span class="order-detail-value">${order.shippingAddress.pincode}</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Country:</span>
+          <span class="order-detail-value">${order.shippingAddress.country}</span>
+        </div>
+      </div>
+      `
+          : `
+      <div class="order-detail-section">
+        <h3>Pickup Location</h3>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Store:</span>
+          <span class="order-detail-value">KalaKruti Anand - Anand</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Address:</span>
+          <span class="order-detail-value">123 Fashion Street, Anand, Gujarat - 388001</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Hours:</span>
+          <span class="order-detail-value">Mon-Fri: 10 AM - 10 PM, Sat-Sun: 10 AM - 8 PM</span>
+        </div>
+      </div>
+      `
+      }
+
+      <div class="order-detail-section">
+        <h3>Order Items</h3>
+        <ul class="order-items-list">
+          ${order.items
+            .map(
+              (item) => `
+            <li>
+              <span>${item.name} × ${item.quantity}</span>
+              <span>₹${(item.price * item.quantity).toLocaleString()}</span>
+            </li>
+          `
+            )
+            .join('')}
+        </ul>
+        <div class="order-detail-row" style="margin-top: 16px; font-size: 18px;">
+          <span class="order-detail-label"><strong>Total Amount:</strong></span>
+          <span class="order-detail-value"><strong>₹${order.amount.toLocaleString()}</strong></span>
+        </div>
+      </div>
+
+      <div class="order-detail-section">
+        <h3>Order Timeline</h3>
+        <div class="order-status-timeline">
+          ${order.statusHistory
+            .map(
+              (history) => `
+            <div class="timeline-item completed">
+              <div class="timeline-icon">✓</div>
+              <div class="timeline-content">
+                <div class="timeline-title">${this.formatStatus(history.status)}</div>
+                <div class="timeline-description">${history.note}</div>
+                <div class="timeline-time">${new Date(history.timestamp).toLocaleString()}</div>
+              </div>
+            </div>
+          `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    modal.style.display = 'flex';
+  },
+
+  // Show notify customer modal
+  showNotifyModal(orderId) {
+    const order = this.currentOrders.find((o) => o.id === orderId);
+    if (!order) return;
+
+    document.getElementById('notify-order-id').value = orderId;
+    document.getElementById('notify-email').value = order.customer.email;
+    document.getElementById('notify-message').value = '';
+
+    const modal = document.getElementById('notify-customer-modal');
+    modal.style.display = 'flex';
+  },
+
+  // Update order status
+  updateOrderStatus(orderId) {
+    const order = this.currentOrders.find((o) => o.id === orderId);
+    if (!order) return;
+
+    const newStatus = prompt(
+      'Enter new status:\n\nOptions:\n- confirmed\n- processing\n- shipped\n- out-for-delivery\n- ready-for-pickup\n- delivered\n- picked-up',
+      order.status
+    );
+
+    if (newStatus && newStatus !== order.status) {
+      order.status = newStatus;
+      order.statusHistory.push({
+        status: newStatus,
+        timestamp: new Date().toISOString(),
+        note: `Status updated to ${this.formatStatus(newStatus)}`,
+      });
+
+      Storage.set('adminOrders', this.currentOrders);
+      this.renderOrdersTable();
+      this.updateOrdersStats();
+      alert(`Order ${orderId} status updated to: ${this.formatStatus(newStatus)}`);
+    }
+  },
+
+  // Send customer notification
+  sendCustomerNotification(orderId, type, message, sendSMS) {
+    const order = this.currentOrders.find((o) => o.id === orderId);
+    if (!order) return;
+
+    // In production, this would call email/SMS service
+    console.log('Sending notification:', {
+      orderId,
+      customer: order.customer.email,
+      type,
+      message,
+      sendSMS,
+    });
+
+    alert(`Notification sent to ${order.customer.name} at ${order.customer.email}!`);
+
+    // Close modal
+    document.getElementById('notify-customer-modal').style.display = 'none';
   },
 };
 
