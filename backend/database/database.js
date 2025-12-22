@@ -643,6 +643,101 @@ class Database {
       }
     });
 
+    // Sample test order for tracking
+    // Use relative dates to keep test data fresh
+    const now = Date.now();
+    const twoDaysAgo = new Date(now - 2 * 24 * 60 * 60 * 1000);
+    const oneDayAgo = new Date(now - 1 * 24 * 60 * 60 * 1000);
+    const ESTIMATED_DELIVERY_DAYS = 5;
+    
+    const testOrder = {
+      id: 'ord_test_1234567890',
+      orderNumber: 'KA-251222-5146',
+      customerId: null,
+      customerEmail: 'test@email.com',
+      customerName: 'Test Customer',
+      customerPhone: '+91 98765 43210',
+      items: [
+        {
+          productId: 'prod_1',
+          sku: 'CC-001',
+          name: 'Red & Gold Chaniya Choli',
+          price: 9914,
+          quantity: 1,
+          subtotal: 9914,
+          image: '/images/products/chaniya-choli-1.jpg'
+        }
+      ],
+      subtotal: 9914,
+      tax: 1785, // 18% GST on subtotal
+      shippingCost: 200,
+      discount: 0,
+      total: 11899,
+      currency: 'INR',
+      shippingAddress: {
+        name: 'Test Customer',
+        address: '123 Sample Street',
+        city: 'Ahmedabad',
+        state: 'Gujarat',
+        postalCode: '380001',
+        country: 'India',
+        phone: '+91 98765 43210'
+      },
+      billingAddress: null,
+      shippingMethod: 'standard',
+      trackingNumber: 'TRACK123456789',
+      carrier: 'BlueDart',
+      estimatedDelivery: new Date(now + ESTIMATED_DELIVERY_DAYS * 24 * 60 * 60 * 1000).toISOString(),
+      actualDelivery: null,
+      paymentMethod: 'upi',
+      paymentStatus: 'paid',
+      paymentId: 'pay_test_123456',
+      paidAt: new Date(twoDaysAgo.getTime() + 30 * 60 * 1000).toISOString(), // 30 mins after order
+      status: 'shipped',
+      timeline: [
+        {
+          status: 'pending',
+          timestamp: twoDaysAgo.toISOString(),
+          message: 'Order placed',
+          updatedBy: 'customer'
+        },
+        {
+          status: 'confirmed',
+          timestamp: new Date(twoDaysAgo.getTime() + 30 * 60 * 1000).toISOString(), // 30 mins later
+          message: 'Payment confirmed',
+          updatedBy: 'system'
+        },
+        {
+          status: 'processing',
+          timestamp: new Date(twoDaysAgo.getTime() + 4 * 60 * 60 * 1000).toISOString(), // 4 hours later
+          message: 'Order is being processed',
+          updatedBy: 'admin'
+        },
+        {
+          status: 'shipped',
+          timestamp: oneDayAgo.toISOString(),
+          message: 'Order shipped via BlueDart',
+          updatedBy: 'admin'
+        }
+      ],
+      notes: 'Please deliver before 6 PM',
+      adminNotes: 'Test order for tracking system',
+      source: 'website',
+      createdAt: twoDaysAgo.toISOString(),
+      updatedAt: oneDayAgo.toISOString(),
+      cancelledAt: null,
+      metadata: {
+        testOrder: true
+      }
+    };
+
+    try {
+      this.createOrder(testOrder);
+      console.log('✅ Test order created: KA-251222-5146');
+    } catch (error) {
+      console.error('Error creating test order:', error.message);
+    }
+
     console.log('✅ Sample data initialized');
   }
 
