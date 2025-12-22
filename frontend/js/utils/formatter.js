@@ -118,4 +118,49 @@ export const Formatter = {
   orderId(id) {
     return `#${id.toUpperCase()}`;
   },
+
+  /**
+   * Format date for display
+   * @param {string} dateString - ISO date string
+   * @returns {string} Formatted date
+   */
+  formatDate(dateString) {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleDateString('en-IN', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric'
+    });
+  },
+
+  /**
+   * Format date and time
+   * @param {string} dateString - ISO date string
+   * @returns {string} Formatted date and time
+   */
+  formatDateTime(dateString) {
+    if (!dateString) return 'N/A';
+    const date = new Date(dateString);
+    return date.toLocaleString('en-IN', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  },
+
+  /**
+   * Format price
+   * @param {number} price - Price value
+   * @returns {string} Formatted price
+   */
+  formatPrice(price) {
+    return price.toLocaleString('en-IN', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    });
+  },
 };
+

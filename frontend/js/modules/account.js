@@ -7,6 +7,7 @@ import { Auth } from '../utils/auth.js';
 import { Storage } from '../utils/storage.js';
 import { Notify } from '../utils/notify.js';
 import { Validator } from '../utils/validation.js';
+import { Orders } from './orders.js';
 
 export const Account = {
   currentUser: null,
@@ -367,34 +368,14 @@ export const Account = {
 
   // Load user order history
   loadOrders() {
-    const container = document.getElementById('orders-list');
-    if (!container) return;
-
-    // Get orders from localStorage
-    const orders = Storage.get('userOrders') || [];
-
-    if (orders.length === 0) {
-      container.innerHTML = '<p>No orders found.</p>';
-      return;
+    // Use Orders module to load and render orders
+    if (this.currentUser) {
+      // Load orders for the current user
+      // For now, we'll use a placeholder customer ID
+      // In production, this would be the actual user ID
+      const customerId = this.currentUser.id || 'guest';
+      Orders.loadUserOrders(customerId);
     }
-
-    container.innerHTML = orders
-      .map(
-        (order) => `
-        <div class="order-item">
-          <div class="order-header">
-            <h4>Order #${order.id}</h4>
-            <span class="order-date">${new Date(order.date).toLocaleDateString()}</span>
-          </div>
-          <div class="order-details">
-            <p><strong>Items:</strong> ${order.items.length}</p>
-            <p><strong>Total:</strong> ₹${order.total}</p>
-            <p><strong>Status:</strong> <span class="order-status">${order.status}</span></p>
-          </div>
-        </div>
-      `
-      )
-      .join('');
   },
 
   // Load saved measurements

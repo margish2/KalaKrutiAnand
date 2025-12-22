@@ -6,12 +6,15 @@
 const Product = require('../models/Product');
 const Category = require('../models/Category');
 const Inventory = require('../models/Inventory');
+const Order = require('../models/Order');
+const { notifyOrderStatusChange } = require('../services/notifications');
 
 class Database {
   constructor() {
     this.products = new Map();
     this.categories = new Map();
     this.inventory = new Map();
+    this.orders = new Map();
     this.initializeSampleData();
   }
 
@@ -329,6 +332,278 @@ class Database {
       .map(p => p.toJSON());
   }
 
+  // ==================== ORDERS ====================
+
+  /**
+   * Create a new order
+   * @param {Object} orderData - Order data
+   * @returns {Object} Created order
+   */
+  createOrder(orderData) {
+    const order = new Order(orderData);
+    const validation = order.validate();
+
+    if (!validation.valid) {
+      throw new Error(`Validation failed: ${validation.errors.join(', ')}`);
+    }
+
+    // Calculate totals
+    order.calculateTotals();
+
+    this.orders.set(order.id, order);
+    console.log(`✅ Order created: ${order.orderNumber}`);
+
+    return order.toJSON();
+  }
+
+  /**
+   * Get order by ID
+   * @param {string} id - Order ID
+   * @returns {Object|null} Order data
+   */
+  getOrder(id) {
+    const order = this.orders.get(id);
+    return order ? order.toJSON() : null;
+  }
+
+  /**
+   * Get order by order number
+   * @param {string} orderNumber - Order number
+   * @returns {Object|null} Order data
+   */
+  getOrderByNumber(orderNumber) {
+    const order = Array.from(this.orders.values())
+      .find(o => o.orderNumber === orderNumber);
+    return order ? order.toJSON() : null;
+  }
+
+  /**
+   * Get orders with filters and pagination
+   * @param {Object} filters - Filter options
+   * @returns {Object} Orders with pagination
+   */
+  getOrders(filters = {}) {
+    let orders = Array.from(this.orders.values());
+
+    // Filter by customer
+    if (filters.customerId) {
+      orders = orders.filter(o => o.customerId === filters.customerId);
+    }
+
+    if (filters.customerEmail) {
+      orders = orders.filter(o => o.customerEmail === filters.customerEmail);
+    }
+
+    // Filter by status
+    if (filters.status) {
+      orders = orders.filter(o => o.status === filters.status);
+    }
+
+    // Filter by payment status
+    if (filters.paymentStatus) {
+      orders = orders.filter(o => o.paymentStatus === filters.paymentStatus);
+    }
+
+    // Filter by date range
+    if (filters.startDate) {
+      const startDate = new Date(filters.startDate);
+      orders = orders.filter(o => new Date(o.createdAt) >= startDate);
+    }
+
+    if (filters.endDate) {
+      const endDate = new Date(filters.endDate);
+      orders = orders.filter(o => new Date(o.createdAt) <= endDate);
+    }
+
+    // Search by order number or customer name
+    if (filters.search) {
+      const query = filters.search.toLowerCase();
+      orders = orders.filter(o =>
+        o.orderNumber.toLowerCase().includes(query) ||
+        o.customerName.toLowerCase().includes(query) ||
+        o.customerEmail.toLowerCase().includes(query)
+      );
+    }
+
+    // Sorting
+    const sortBy = filters.sortBy || 'newest';
+    orders.sort((a, b) => {
+      switch (sortBy) {
+        case 'newest':
+          return new Date(b.createdAt) - new Date(a.createdAt);
+        case 'oldest':
+          return new Date(a.createdAt) - new Date(b.createdAt);
+        case 'total-asc':
+          return a.total - b.total;
+        case 'total-desc':
+          return b.total - a.total;
+        default:
+          return new Date(b.createdAt) - new Date(a.createdAt);
+      }
+    });
+
+    // Pagination
+    const page = parseInt(filters.page) || 1;
+    const limit = parseInt(filters.limit) || 20;
+    const startIndex = (page - 1) * limit;
+    const endIndex = startIndex + limit;
+
+    const paginatedOrders = orders.slice(startIndex, endIndex);
+
+    return {
+      orders: paginatedOrders.map(o => o.toJSON()),
+      pagination: {
+        page,
+        limit,
+        total: orders.length,
+        totalPages: Math.ceil(orders.length / limit),
+        hasMore: endIndex < orders.length
+      }
+    };
+  }
+
+  /**
+   * Update order
+   * @param {string} id - Order ID
+   * @param {Object} updates - Fields to update
+   * @returns {Object} Updated order
+   */
+  updateOrder(id, updates) {
+    const order = this.orders.get(id);
+
+    if (!order) {
+      throw new Error('Order not found');
+    }
+
+    // Update allowed fields
+    const allowedFields = [
+      'customerName', 'customerPhone', 'customerEmail',
+      'shippingAddress', 'billingAddress',
+      'shippingMethod', 'trackingNumber', 'carrier',
+      'estimatedDelivery', 'paymentStatus', 'paymentId',
+      'notes', 'adminNotes', 'metadata'
+    ];
+
+    allowedFields.forEach(field => {
+      if (updates[field] !== undefined) {
+        order[field] = updates[field];
+      }
+    });
+
+    order.updatedAt = new Date().toISOString();
+
+    console.log(`✅ Order updated: ${order.orderNumber}`);
+    return order.toJSON();
+  }
+
+  /**
+   * Update order status
+   * @param {string} id - Order ID
+   * @param {string} newStatus - New status
+   * @param {string} message - Optional message
+   * @param {string} updatedBy - Who updated
+   * @returns {Object} Updated order
+   */
+  updateOrderStatus(id, newStatus, message = '', updatedBy = 'system') {
+    const order = this.orders.get(id);
+
+    if (!order) {
+      throw new Error('Order not found');
+    }
+
+    const oldStatus = order.status;
+    order.updateStatus(newStatus, message, updatedBy);
+
+    console.log(`✅ Order status updated: ${order.orderNumber} -> ${newStatus}`);
+    
+    // Send notification asynchronously (don't wait for it)
+    notifyOrderStatusChange(order.toJSON(), oldStatus, newStatus).catch(err => {
+      console.error('Failed to send notification:', err);
+    });
+    
+    return order.toJSON();
+  }
+
+  /**
+   * Add tracking to order
+   * @param {string} id - Order ID
+   * @param {string} trackingNumber - Tracking number
+   * @param {string} carrier - Carrier name
+   * @returns {Object} Updated order
+   */
+  addOrderTracking(id, trackingNumber, carrier) {
+    const order = this.orders.get(id);
+
+    if (!order) {
+      throw new Error('Order not found');
+    }
+
+    order.addTracking(trackingNumber, carrier);
+
+    console.log(`✅ Tracking added to order: ${order.orderNumber}`);
+    return order.toJSON();
+  }
+
+  /**
+   * Cancel order
+   * @param {string} id - Order ID
+   * @param {string} reason - Cancellation reason
+   * @param {string} cancelledBy - Who cancelled
+   * @returns {Object} Cancelled order
+   */
+  cancelOrder(id, reason = '', cancelledBy = 'customer') {
+    const order = this.orders.get(id);
+
+    if (!order) {
+      throw new Error('Order not found');
+    }
+
+    if (!order.canCancel()) {
+      throw new Error(`Order cannot be cancelled (status: ${order.status})`);
+    }
+
+    order.updateStatus('cancelled', reason || 'Order cancelled by customer', cancelledBy);
+
+    console.log(`✅ Order cancelled: ${order.orderNumber}`);
+    return order.toJSON();
+  }
+
+  /**
+   * Get customer order history
+   * @param {string} customerId - Customer ID or email
+   * @returns {Array} Customer orders
+   */
+  getCustomerOrders(customerId) {
+    return Array.from(this.orders.values())
+      .filter(o => o.customerId === customerId || o.customerEmail === customerId)
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      .map(o => o.toJSON());
+  }
+
+  /**
+   * Get order statistics
+   * @returns {Object} Order stats
+   */
+  getOrderStats() {
+    const orders = Array.from(this.orders.values());
+
+    return {
+      totalOrders: orders.length,
+      pendingOrders: orders.filter(o => o.status === 'pending').length,
+      confirmedOrders: orders.filter(o => o.status === 'confirmed').length,
+      processingOrders: orders.filter(o => o.status === 'processing').length,
+      shippedOrders: orders.filter(o => o.status === 'shipped').length,
+      deliveredOrders: orders.filter(o => o.status === 'delivered').length,
+      cancelledOrders: orders.filter(o => o.status === 'cancelled').length,
+      totalRevenue: orders
+        .filter(o => o.paymentStatus === 'paid')
+        .reduce((sum, o) => sum + o.total, 0),
+      averageOrderValue: orders.length > 0
+        ? Math.round(orders.reduce((sum, o) => sum + o.total, 0) / orders.length)
+        : 0
+    };
+  }
+
   // ==================== UTILITIES ====================
 
   // Search products
@@ -376,6 +651,7 @@ class Database {
     this.products.clear();
     this.categories.clear();
     this.inventory.clear();
+    this.orders.clear();
     console.log('🗑️ All data cleared');
   }
 
