@@ -14,6 +14,7 @@ import { Account } from './modules/account.js';
 import { Testimonials } from './modules/testimonials.js';
 import { Navratri } from './modules/navratri.js';
 import { Contact } from './modules/contact.js';
+import { Orders } from './modules/orders.js';
 
 // Import utilities
 import { Notify } from './utils/notify.js';
@@ -39,6 +40,7 @@ class KalaKrutiApp {
       testimonials: Testimonials,
       navratri: Navratri,
       contact: Contact,
+      orders: Orders,
     };
     this.mobileMenu = new MobileMenu();
   }
@@ -131,6 +133,7 @@ class KalaKrutiApp {
       Checkout.init();
       Account.init();
       Contact.init();
+      Orders.init();
 
       console.log('✓ All feature modules initialized');
     } catch (error) {

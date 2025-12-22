@@ -23,6 +23,7 @@ console.log('📦 Loading routes...');
 const productRoutes = require('./routes/products');
 const categoryRoutes = require('./routes/categories');
 const inventoryRoutes = require('./routes/inventory');
+const orderRoutes = require('./routes/orders');
 const seedRoutes = require('./routes/seed');
 console.log('✅ Routes loaded successfully');
 
@@ -63,8 +64,7 @@ app.get('/health', (req, res) => {
 // API routes
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
-app.use('/api/inventory', inventoryRoutes);
-app.use('/api/seed', seedRoutes);
+app.use('/api/inventory', inventoryRoutes);app.use('/api/orders', orderRoutes);app.use('/api/seed', seedRoutes);
 
 // 404 handler
 app.use((req, res) => {
@@ -103,6 +103,9 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   console.log('  - DELETE /api/products/:id');
   console.log('  - GET    /api/categories');
   console.log('  - GET    /api/inventory');
+  console.log('  - GET    /api/orders');
+  console.log('  - POST   /api/orders');
+  console.log('  - GET    /api/orders/:id');
   console.log('====================================');
   console.log('');
 });

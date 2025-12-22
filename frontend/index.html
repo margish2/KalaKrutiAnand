@@ -16,6 +16,7 @@
     />
 
     <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/orders.css" />
   </head>
   <body>
     <!-- Skip to main content link for accessibility -->
@@ -51,6 +52,9 @@
           </button>
           <button class="nav-link" data-section="contact" aria-label="Contact us">Contact</button>
           <div class="nav-actions">
+            <button class="nav-link" id="track-order-btn" aria-label="Track your order">
+              Track Order
+            </button>
             <button class="nav-link" data-section="account" aria-label="Your account">
               Account
             </button>
@@ -592,7 +596,7 @@
             <!-- Orders Tab -->
             <div class="account-tab" id="orders-tab">
               <h2>Order History</h2>
-              <div class="orders-list" id="orders-list"></div>
+              <div id="order-history-container"></div>
             </div>
 
             <!-- Measurements Tab -->
@@ -670,6 +674,46 @@
         </div>
       </div>
     </div>
+
+    <!-- Track Order Modal -->
+    <div class="modal hidden" id="track-order-modal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2>Track Your Order</h2>
+          <button class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <form id="track-order-form">
+            <div class="form-group">
+              <label class="form-label">Order Number</label>
+              <input 
+                type="text" 
+                id="track-order-number" 
+                class="form-control" 
+                placeholder="e.g., KA-251222-4692"
+                required 
+              />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input 
+                type="email" 
+                id="track-order-email" 
+                class="form-control" 
+                placeholder="your.email@example.com"
+                required 
+              />
+            </div>
+            <button type="submit" class="btn btn--primary btn--full-width">
+              Track Order
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Order Tracking Display -->
+    <div id="order-tracking-display" class="hidden"></div>
 
     <script type="module" src="js/app.js"></script>
   </body>

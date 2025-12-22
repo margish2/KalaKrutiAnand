@@ -390,4 +390,138 @@ export const API = {
       }, 1000);
     });
   },
+
+  // ==================== ORDERS ====================
+
+  /**
+   * Create new order
+   * @param {Object} orderData - Order data
+   * @returns {Promise<Object>} Created order
+   */
+  async createOrder(orderData) {
+    if (this.useBackend) {
+      const response = await this.post('orders', orderData);
+      return response.data;
+    } else {
+      throw new Error('Backend required for creating orders');
+    }
+  },
+
+  /**
+   * Get order by ID
+   * @param {string} orderId - Order ID
+   * @returns {Promise<Object>} Order data
+   */
+  async getOrder(orderId) {
+    if (this.useBackend) {
+      const response = await this.get(`orders/${orderId}`);
+      return response.data;
+    } else {
+      throw new Error('Backend required for orders');
+    }
+  },
+
+  /**
+   * Get order by order number
+   * @param {string} orderNumber - Order number
+   * @param {string} email - Customer email (for guest tracking)
+   * @returns {Promise<Object>} Order data
+   */
+  async getOrderByNumber(orderNumber, email) {
+    if (this.useBackend) {
+      const response = await this.get(`orders/number/${orderNumber}`, { email });
+      return response.data;
+    } else {
+      throw new Error('Backend required for orders');
+    }
+  },
+
+  /**
+   * Get customer orders
+   * @param {string} customerId - Customer ID or email
+   * @returns {Promise<Array>} Customer orders
+   */
+  async getCustomerOrders(customerId) {
+    if (this.useBackend) {
+      const response = await this.get(`orders/customer/${customerId}`);
+      return response.data;
+    } else {
+      throw new Error('Backend required for orders');
+    }
+  },
+
+  /**
+   * Get all orders with filters
+   * @param {Object} filters - Filter options
+   * @returns {Promise<Object>} Orders with pagination
+   */
+  async getOrders(filters = {}) {
+    if (this.useBackend) {
+      const response = await this.get('orders', filters);
+      return {
+        orders: response.data,
+        pagination: response.pagination
+      };
+    } else {
+      throw new Error('Backend required for orders');
+    }
+  },
+
+  /**
+   * Update order status
+   * @param {string} orderId - Order ID
+   * @param {string} status - New status
+   * @param {string} message - Optional message
+   * @returns {Promise<Object>} Updated order
+   */
+  async updateOrderStatus(orderId, status, message = '') {
+    if (this.useBackend) {
+      const response = await this.fetch(`${this.backendURL}/orders/${orderId}/status`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, message })
+      });
+      const data = await response.json();
+      return data.data;
+    } else {
+      throw new Error('Backend required for updating orders');
+    }
+  },
+
+  /**
+   * Cancel order
+   * @param {string} orderId - Order ID
+   * @param {string} reason - Cancellation reason
+   * @returns {Promise<Object>} Cancelled order
+   */
+  async cancelOrder(orderId, reason = '') {
+    if (this.useBackend) {
+      const response = await this.post(`orders/${orderId}/cancel`, { reason });
+      return response.data;
+    } else {
+      throw new Error('Backend required for cancelling orders');
+    }
+  },
+
+  /**
+   * Add tracking to order
+   * @param {string} orderId - Order ID
+   * @param {string} trackingNumber - Tracking number
+   * @param {string} carrier - Carrier name
+   * @returns {Promise<Object>} Updated order
+   */
+  async addOrderTracking(orderId, trackingNumber, carrier) {
+    if (this.useBackend) {
+      const response = await this.fetch(`${this.backendURL}/orders/${orderId}/tracking`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ trackingNumber, carrier })
+      });
+      const data = await response.json();
+      return data.data;
+    } else {
+      throw new Error('Backend required for updating orders');
+    }
+  },
 };
+
