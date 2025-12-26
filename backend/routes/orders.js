@@ -6,12 +6,11 @@
 const express = require('express');
 const router = express.Router();
 const db = require('../database/database');
-const { 
-  authenticate, 
-  requireAdmin, 
-  optionalAuth, 
+const {
+  authenticate,
+  requireAdmin,
   verifyOrderOwnership,
-  verifyGuestOrder 
+  verifyGuestOrder,
 } = require('../middleware/auth');
 
 // ==================== ORDERS ====================
@@ -34,7 +33,7 @@ router.get('/', authenticate, requireAdmin, (req, res) => {
       search: req.query.search,
       sortBy: req.query.sortBy,
       page: req.query.page,
-      limit: req.query.limit
+      limit: req.query.limit,
     };
 
     const result = db.getOrders(filters);
@@ -42,12 +41,12 @@ router.get('/', authenticate, requireAdmin, (req, res) => {
     res.json({
       success: true,
       data: result.orders,
-      pagination: result.pagination
+      pagination: result.pagination,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -63,12 +62,12 @@ router.get('/stats', authenticate, requireAdmin, (req, res) => {
 
     res.json({
       success: true,
-      data: stats
+      data: stats,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -84,21 +83,21 @@ router.get('/customer/:customerId', authenticate, (req, res) => {
     if (req.user.role !== 'admin' && req.params.customerId !== req.user.id) {
       return res.status(403).json({
         success: false,
-        error: 'You can only access your own orders'
+        error: 'You can only access your own orders',
       });
     }
-    
+
     const orders = db.getCustomerOrders(req.params.customerId);
 
     res.json({
       success: true,
       data: orders,
-      count: orders.length
+      count: orders.length,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -115,18 +114,18 @@ router.get('/:id', authenticate, verifyOrderOwnership(db), (req, res) => {
     if (!order) {
       return res.status(404).json({
         success: false,
-        error: 'Order not found'
+        error: 'Order not found',
       });
     }
 
     res.json({
       success: true,
-      data: order
+      data: order,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -141,12 +140,12 @@ router.get('/number/:orderNumber', verifyGuestOrder(db), (req, res) => {
     // Order already verified and attached by middleware
     res.json({
       success: true,
-      data: req.order
+      data: req.order,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -162,12 +161,12 @@ router.post('/', (req, res) => {
     res.status(201).json({
       success: true,
       message: 'Order created successfully',
-      data: order
+      data: order,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -184,13 +183,13 @@ router.put('/:id', authenticate, requireAdmin, (req, res) => {
     res.json({
       success: true,
       message: 'Order updated successfully',
-      data: order
+      data: order,
     });
   } catch (error) {
     const status = error.message === 'Order not found' ? 404 : 400;
     res.status(status).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -208,27 +207,22 @@ router.patch('/:id/status', authenticate, requireAdmin, (req, res) => {
     if (!status) {
       return res.status(400).json({
         success: false,
-        error: 'Status is required'
+        error: 'Status is required',
       });
     }
 
-    const order = db.updateOrderStatus(
-      req.params.id,
-      status,
-      message || '',
-      updatedBy || 'system'
-    );
+    const order = db.updateOrderStatus(req.params.id, status, message || '', updatedBy || 'system');
 
     res.json({
       success: true,
       message: 'Order status updated successfully',
-      data: order
+      data: order,
     });
   } catch (error) {
     const status = error.message === 'Order not found' ? 404 : 400;
     res.status(status).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -246,7 +240,7 @@ router.patch('/:id/tracking', authenticate, requireAdmin, (req, res) => {
     if (!trackingNumber || !carrier) {
       return res.status(400).json({
         success: false,
-        error: 'Tracking number and carrier are required'
+        error: 'Tracking number and carrier are required',
       });
     }
 
@@ -255,13 +249,13 @@ router.patch('/:id/tracking', authenticate, requireAdmin, (req, res) => {
     res.json({
       success: true,
       message: 'Tracking information added successfully',
-      data: order
+      data: order,
     });
   } catch (error) {
     const status = error.message === 'Order not found' ? 404 : 400;
     res.status(status).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -276,22 +270,18 @@ router.post('/:id/cancel', authenticate, verifyOrderOwnership(db), (req, res) =>
   try {
     const { reason, cancelledBy } = req.body;
 
-    const order = db.cancelOrder(
-      req.params.id,
-      reason || '',
-      cancelledBy || 'customer'
-    );
+    const order = db.cancelOrder(req.params.id, reason || '', cancelledBy || 'customer');
 
     res.json({
       success: true,
       message: 'Order cancelled successfully',
-      data: order
+      data: order,
     });
   } catch (error) {
     const status = error.message === 'Order not found' ? 404 : 400;
     res.status(status).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });

@@ -17,7 +17,75 @@
 
 ## 🚀 Quick Start
 
-### Run the Application
+### Prerequisites
+
+- **Node.js** 18.x or higher
+- **npm** 9.x or higher
+- **Python** 3.x (for simple HTTP server)
+- **Git** 2.x or higher
+- **Docker** (optional, for containerized development)
+
+### Option 1: Traditional Setup
+
+#### 1. Clone and Install
+
+```bash
+# Clone the repository
+git clone https://github.com/margish2/KalaKrutiAnand.git
+cd KalaKrutiAnand
+
+# Install frontend dependencies
+npm install
+
+# Install backend dependencies
+cd backend
+npm install
+cd ..
+```
+
+#### 2. Start Development Servers
+
+**Terminal 1 - Frontend:**
+
+```bash
+npm run dev
+# Frontend runs on http://localhost:3000
+```
+
+**Terminal 2 - Backend:**
+
+```bash
+cd backend
+npm run dev
+# Backend API runs on http://localhost:3001
+```
+
+#### 3. Verify Setup
+
+- Visit http://localhost:3000 in your browser
+- Check API health: http://localhost:3001/health
+
+### Option 2: Docker Setup (Recommended)
+
+```bash
+# Clone the repository
+git clone https://github.com/margish2/KalaKrutiAnand.git
+cd KalaKrutiAnand
+
+# Start all services with Docker Compose
+docker-compose up
+
+# Frontend: http://localhost:3000
+# Backend: http://localhost:3001
+```
+
+Stop services:
+
+```bash
+docker-compose down
+```
+
+### Option 3: Simple Frontend-Only
 
 ```bash
 # Navigate to frontend directory
@@ -182,13 +250,169 @@ Supports shipping to:
 - Edge (latest)
 - Mobile browsers (iOS Safari, Chrome Mobile)
 
-## 🤝 Contributing
+## � Testing & Development
+
+### Running Tests
+
+```bash
+# Run frontend tests (Vitest)
+npm test
+
+# Run frontend tests with UI
+npm run test:ui
+
+# Run frontend tests with coverage
+npm run test:coverage
+
+# Run backend tests (Jest)
+npm run test:backend
+
+# Run all tests (frontend + backend)
+npm run test:all
+```
+
+### Code Quality
+
+```bash
+# Lint JavaScript files
+npm run lint
+
+# Fix linting issues automatically
+npm run lint:fix
+
+# Format code with Prettier
+npm run format
+
+# Check formatting
+npm run check:format
+
+# Run all checks (lint + format)
+npm run check
+
+# Full validation (checks + build + tests)
+npm run validate
+```
+
+### Git Hooks (Automated)
+
+The project uses **Husky** and **lint-staged** for automated code quality:
+
+- **Pre-commit**: Automatically runs ESLint and Prettier on staged files
+- **Commit-msg**: Validates commit messages follow [Conventional Commits](https://www.conventionalcommits.org/)
+
+**Commit Message Format:**
+
+```bash
+<type>(<scope>): <subject>
+
+# Examples:
+git commit -m "feat(cart): add quantity increment buttons"
+git commit -m "fix(orders): correct email validation"
+git commit -m "docs(api): update endpoint documentation"
+```
+
+**Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`
+
+### Coverage Reports
+
+After running tests with coverage:
+
+```bash
+# Frontend coverage
+open coverage/index.html
+
+# Backend coverage
+open backend/coverage/index.html
+```
+
+**Coverage Thresholds:** 70% for lines, functions, branches, and statements
+
+### Development Workflow
+
+1. **Create a Branch**
+
+   ```bash
+   git checkout -b feat/your-feature-name
+   ```
+
+2. **Make Changes**
+   - Write code following the style guide
+   - Add tests for new functionality
+   - Update documentation
+
+3. **Test Locally**
+
+   ```bash
+   npm run validate  # Runs all checks + tests
+   ```
+
+4. **Commit**
+
+   ```bash
+   git add .
+   git commit -m "feat: your feature description"
+   # Pre-commit hooks run automatically
+   ```
+
+5. **Push and Create PR**
+   ```bash
+   git push origin feat/your-feature-name
+   ```
+
+### Continuous Integration
+
+GitHub Actions runs on every push and PR:
+
+- ✅ **Linting** (ESLint)
+- ✅ **Formatting** (Prettier)
+- ✅ **Frontend Tests** (Vitest)
+- ✅ **Backend Tests** (Jest)
+- ✅ **Code Coverage** (Codecov)
+- ✅ **Build Check** (Vite)
+
+All checks must pass before merging.
+
+### Docker Development
+
+```bash
+# Build and start containers
+docker-compose up --build
+
+# Run in detached mode
+docker-compose up -d
+
+# View logs
+docker-compose logs -f
+
+# Stop containers
+docker-compose down
+
+# Clean up (remove volumes)
+docker-compose down -v
+```
+
+## �🤝 Contributing
+
+We welcome contributions! Please see our [CONTRIBUTING.md](CONTRIBUTING.md) guide for details on:
+
+- Code of conduct
+- Development setup
+- Coding standards
+- Testing requirements
+- Commit guidelines
+- Pull request process
+
+**Quick Contribution Steps:**
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+2. Create a feature branch (`git checkout -b feat/AmazingFeature`)
+3. Make your changes with tests
+4. Run `npm run validate` to ensure quality
+5. Commit with conventional commits (`git commit -m 'feat: add amazing feature'`)
+6. Push to your fork (`git push origin feat/AmazingFeature`)
+7. Open a Pull Request
+
+**First-time contributors:** Look for issues labeled `good first issue`
 
 ## 📄 License
 
