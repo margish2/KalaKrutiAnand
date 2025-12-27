@@ -617,6 +617,12 @@ class Database {
     };
   }
 
+  // Clear all orders (for testing)
+  clearOrders() {
+    this.orders.clear();
+    console.log('🗑️ Orders cleared');
+  }
+
   // ==================== UTILITIES ====================
 
   // Search products
