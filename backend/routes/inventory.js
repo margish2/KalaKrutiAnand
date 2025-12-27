@@ -18,12 +18,12 @@ router.get('/', (req, res) => {
     res.json({
       success: true,
       data: inventory,
-      count: inventory.length
+      count: inventory.length,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -38,12 +38,12 @@ router.get('/:productId', (req, res) => {
 
     res.json({
       success: true,
-      data: inventory
+      data: inventory,
     });
   } catch (error) {
     res.status(404).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -59,7 +59,7 @@ router.post('/:productId/add', (req, res) => {
     if (!quantity || quantity <= 0) {
       return res.status(400).json({
         success: false,
-        error: 'Valid quantity is required'
+        error: 'Valid quantity is required',
       });
     }
 
@@ -74,12 +74,12 @@ router.post('/:productId/add', (req, res) => {
     res.json({
       success: true,
       message: `Added ${quantity} units to inventory`,
-      data: result
+      data: result,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -95,7 +95,7 @@ router.post('/:productId/remove', (req, res) => {
     if (!quantity || quantity <= 0) {
       return res.status(400).json({
         success: false,
-        error: 'Valid quantity is required'
+        error: 'Valid quantity is required',
       });
     }
 
@@ -110,12 +110,12 @@ router.post('/:productId/remove', (req, res) => {
     res.json({
       success: true,
       message: `Removed ${quantity} units from inventory`,
-      data: result
+      data: result,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -131,7 +131,7 @@ router.post('/:productId/reserve', (req, res) => {
     if (!quantity || quantity <= 0) {
       return res.status(400).json({
         success: false,
-        error: 'Valid quantity is required'
+        error: 'Valid quantity is required',
       });
     }
 
@@ -146,12 +146,12 @@ router.post('/:productId/reserve', (req, res) => {
     res.json({
       success: true,
       message: `Reserved ${quantity} units`,
-      data: result
+      data: result,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -167,7 +167,7 @@ router.post('/:productId/release', (req, res) => {
     if (!quantity || quantity <= 0) {
       return res.status(400).json({
         success: false,
-        error: 'Valid quantity is required'
+        error: 'Valid quantity is required',
       });
     }
 
@@ -182,12 +182,12 @@ router.post('/:productId/release', (req, res) => {
     res.json({
       success: true,
       message: `Released ${quantity} reserved units`,
-      data: result
+      data: result,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });

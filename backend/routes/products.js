@@ -25,7 +25,7 @@ router.get('/', (req, res) => {
       search: req.query.search,
       sortBy: req.query.sortBy,
       page: req.query.page,
-      limit: req.query.limit
+      limit: req.query.limit,
     };
 
     const result = db.getProducts(filters);
@@ -33,12 +33,12 @@ router.get('/', (req, res) => {
     res.json({
       success: true,
       data: result.products,
-      pagination: result.pagination
+      pagination: result.pagination,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -53,12 +53,12 @@ router.get('/stats', (req, res) => {
 
     res.json({
       success: true,
-      data: stats
+      data: stats,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -74,12 +74,12 @@ router.get('/low-stock', (req, res) => {
     res.json({
       success: true,
       data: products,
-      count: products.length
+      count: products.length,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -95,12 +95,12 @@ router.get('/out-of-stock', (req, res) => {
     res.json({
       success: true,
       data: products,
-      count: products.length
+      count: products.length,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -115,7 +115,7 @@ router.get('/search', (req, res) => {
     if (!query) {
       return res.status(400).json({
         success: false,
-        error: 'Search query is required'
+        error: 'Search query is required',
       });
     }
 
@@ -123,7 +123,7 @@ router.get('/search', (req, res) => {
       category: req.query.category,
       sortBy: req.query.sortBy,
       page: req.query.page,
-      limit: req.query.limit
+      limit: req.query.limit,
     };
 
     const result = db.searchProducts(query, filters);
@@ -132,12 +132,12 @@ router.get('/search', (req, res) => {
       success: true,
       query,
       data: result.products,
-      pagination: result.pagination
+      pagination: result.pagination,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -152,12 +152,12 @@ router.get('/:id', (req, res) => {
 
     res.json({
       success: true,
-      data: product
+      data: product,
     });
   } catch (error) {
     res.status(404).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -172,12 +172,12 @@ router.get('/sku/:sku', (req, res) => {
 
     res.json({
       success: true,
-      data: product
+      data: product,
     });
   } catch (error) {
     res.status(404).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -193,12 +193,12 @@ router.post('/', (req, res) => {
     res.status(201).json({
       success: true,
       message: 'Product created successfully',
-      data: product
+      data: product,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -214,12 +214,12 @@ router.put('/:id', (req, res) => {
     res.json({
       success: true,
       message: 'Product updated successfully',
-      data: product
+      data: product,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -234,12 +234,12 @@ router.delete('/:id', (req, res) => {
 
     res.json({
       success: true,
-      message: result.message
+      message: result.message,
     });
   } catch (error) {
     res.status(404).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });

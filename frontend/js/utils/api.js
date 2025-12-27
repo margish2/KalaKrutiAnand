@@ -18,7 +18,9 @@ export const API = {
    */
   async fetchJSON(endpoint) {
     try {
-      const url = this.useBackend ? `${this.backendURL}/${endpoint}` : `${this.staticDataURL}/${endpoint}`;
+      const url = this.useBackend
+        ? `${this.backendURL}/${endpoint}`
+        : `${this.staticDataURL}/${endpoint}`;
       const response = await fetch(url);
 
       if (!response.ok) {
@@ -41,7 +43,7 @@ export const API = {
   async get(endpoint, params = {}) {
     try {
       const url = new URL(`${this.backendURL}/${endpoint}`);
-      Object.keys(params).forEach(key => {
+      Object.keys(params).forEach((key) => {
         if (params[key] !== undefined && params[key] !== null && params[key] !== '') {
           url.searchParams.append(key, params[key]);
         }
@@ -172,7 +174,7 @@ export const API = {
       return response.data;
     } else {
       const data = await this.fetchJSON('products.json');
-      return data.products.find(p => p.id === id);
+      return data.products.find((p) => p.id === id);
     }
   },
 
@@ -191,9 +193,10 @@ export const API = {
       };
     } else {
       const data = await this.fetchJSON('products.json');
-      const searchResults = data.products.filter(p =>
-        p.name.toLowerCase().includes(query.toLowerCase()) ||
-        p.description?.toLowerCase().includes(query.toLowerCase())
+      const searchResults = data.products.filter(
+        (p) =>
+          p.name.toLowerCase().includes(query.toLowerCase()) ||
+          p.description?.toLowerCase().includes(query.toLowerCase())
       );
       return { products: searchResults };
     }
@@ -460,7 +463,7 @@ export const API = {
       const response = await this.get('orders', filters);
       return {
         orders: response.data,
-        pagination: response.pagination
+        pagination: response.pagination,
       };
     } else {
       throw new Error('Backend required for orders');
@@ -479,7 +482,7 @@ export const API = {
       const response = await this.fetch(`${this.backendURL}/orders/${orderId}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status, message })
+        body: JSON.stringify({ status, message }),
       });
       const data = await response.json();
       return data.data;
@@ -515,7 +518,7 @@ export const API = {
       const response = await this.fetch(`${this.backendURL}/orders/${orderId}/tracking`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ trackingNumber, carrier })
+        body: JSON.stringify({ trackingNumber, carrier }),
       });
       const data = await response.json();
       return data.data;
@@ -524,4 +527,3 @@ export const API = {
     }
   },
 };
-

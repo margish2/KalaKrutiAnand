@@ -3,6 +3,7 @@
 ## 🚀 Quick Start
 
 ### Option 1: Modern Development (Recommended)
+
 ```bash
 # Install dependencies
 npm install
@@ -12,12 +13,14 @@ npm run dev
 ```
 
 Vite will start on http://localhost:3000 with:
+
 - ⚡ Instant hot module replacement (HMR)
 - 🔍 Better error overlay
 - 📊 Built-in debugging tools
 - 🚀 Lightning-fast refresh
 
 ### Option 2: Simple Python Server
+
 ```bash
 npm run serve
 ```
@@ -29,36 +32,42 @@ Opens on http://localhost:8000 (requires manual refresh)
 ## 🔧 Powerful Development Tools
 
 ### 1. **Vite Development Server** (Already Added)
+
 ```bash
 npm run dev
 ```
 
 **Benefits:**
+
 - Hot Module Replacement (HMR) - changes reflect instantly
 - Better error messages with source maps
 - Fast build times with ES modules
 - Built-in error overlay
 
 ### 2. **Built-in Debug Panel** (Already Added)
+
 When running on localhost, a debug panel automatically appears:
+
 - Real-time module loading status
 - Performance metrics
 - Error tracking
 - Click the 🔧 icon to toggle
 
 **Console Commands:**
+
 ```javascript
 // Health check
-Debug.healthCheck()
+Debug.healthCheck();
 
 // Export debug info
-Debug.exportDebugInfo()
+Debug.exportDebugInfo();
 
 // Manual logging
-Debug.log('Test message', 'info') // or 'warn', 'error', 'success'
+Debug.log('Test message', 'info'); // or 'warn', 'error', 'success'
 ```
 
 ### 3. **ESLint + Prettier** (Already Configured)
+
 ```bash
 # Check for code issues
 npm run lint
@@ -76,6 +85,7 @@ npm run check
 ### 4. **Browser DevTools Shortcuts**
 
 **Chrome/Edge:**
+
 - `F12` or `Ctrl+Shift+I` - Open DevTools
 - `Ctrl+Shift+C` - Inspect element
 - `Ctrl+Shift+J` - Console
@@ -83,21 +93,22 @@ npm run check
 - `Ctrl+Shift+P` - Command palette
 
 **Useful Console Commands:**
+
 ```javascript
 // Access app instance
-window.KalaKrutiApp
+window.KalaKrutiApp;
 
 // Check navigation state
-Navigation.currentSection
+Navigation.currentSection;
 
 // View cart contents
-Cart.items
+Cart.items;
 
 // Test navigation
-Navigation.navigateTo('catalog')
+Navigation.navigateTo('catalog');
 
 // View all products
-Products.products
+Products.products;
 ```
 
 ---
@@ -105,40 +116,47 @@ Products.products
 ## 🐛 Common Issues & Solutions
 
 ### Issue 1: "Buttons not responding"
+
 **Symptoms:** Click events don't work
 **Causes:**
+
 1. JavaScript errors preventing initialization
 2. Event listeners not attached
 3. Wrong attribute names
 
 **Debug Steps:**
+
 ```javascript
 // 1. Check if app initialized
-window.KalaKrutiApp.initialized
+window.KalaKrutiApp.initialized;
 
 // 2. Check button count
-document.querySelectorAll('[data-section]').length
+document.querySelectorAll('[data-section]').length;
 
 // 3. Test manual navigation
-Navigation.navigateTo('catalog')
+Navigation.navigateTo('catalog');
 
 // 4. Check console for errors
-Debug.healthCheck()
+Debug.healthCheck();
 ```
 
-**Solution:** 
+**Solution:**
+
 - Open DevTools Console (F12)
 - Look for red errors
 - Check the debug panel for module status
 
 ### Issue 2: "Module not loading"
+
 **Symptoms:** Features not working, console errors
 **Causes:**
+
 1. Import path incorrect
 2. Syntax error in module
 3. Missing export
 
 **Debug Steps:**
+
 ```bash
 # Run linter
 npm run lint
@@ -148,19 +166,22 @@ npm run build
 ```
 
 ### Issue 3: "Styles not applying"
+
 **Symptoms:** Page looks unstyled
 **Causes:**
+
 1. CSS file not linked
 2. Wrong class names
 3. CSS syntax error
 
 **Debug Steps:**
+
 ```javascript
 // Check loaded stylesheets
-Array.from(document.styleSheets).map(s => s.href)
+Array.from(document.styleSheets).map((s) => s.href);
 
 // Check element styles
-getComputedStyle(document.querySelector('.your-element'))
+getComputedStyle(document.querySelector('.your-element'));
 ```
 
 ---
@@ -168,20 +189,22 @@ getComputedStyle(document.querySelector('.your-element'))
 ## 📊 Performance Monitoring
 
 ### Lighthouse (Built into Chrome)
+
 1. Open DevTools (F12)
 2. Click "Lighthouse" tab
 3. Click "Analyze page load"
 
 ### Performance API
+
 ```javascript
 // Page load time
-performance.timing.loadEventEnd - performance.timing.navigationStart
+performance.timing.loadEventEnd - performance.timing.navigationStart;
 
 // DOM ready time
-performance.timing.domContentLoadedEventEnd - performance.timing.navigationStart
+performance.timing.domContentLoadedEventEnd - performance.timing.navigationStart;
 
 // Get all performance entries
-performance.getEntries()
+performance.getEntries();
 ```
 
 ---
@@ -189,12 +212,15 @@ performance.getEntries()
 ## 🔍 Advanced Debugging
 
 ### Source Maps
+
 Already enabled in `vite.config.js`:
+
 - See original source in DevTools
 - Set breakpoints in original code
 - Step through unminified code
 
 ### Breakpoints
+
 ```javascript
 // Add programmatic breakpoint
 debugger;
@@ -205,6 +231,7 @@ debugger;
 ```
 
 ### Network Monitoring
+
 1. Open DevTools (F12)
 2. Go to "Network" tab
 3. Reload page
@@ -214,12 +241,13 @@ debugger;
    - 404 errors
 
 ### Error Tracking
+
 ```javascript
 // All errors are logged to window.errorLog
-window.errorLog
+window.errorLog;
 
 // Get last error
-window.errorLog[window.errorLog.length - 1]
+window.errorLog[window.errorLog.length - 1];
 ```
 
 ---
@@ -227,6 +255,7 @@ window.errorLog[window.errorLog.length - 1]
 ## 🚀 Recommended VS Code Extensions
 
 ### Essential:
+
 1. **ESLint** - Real-time error detection
 2. **Prettier** - Auto-formatting
 3. **Error Lens** - Inline error display
@@ -234,6 +263,7 @@ window.errorLog[window.errorLog.length - 1]
 5. **Console Ninja** - Enhanced console in editor
 
 ### Helpful:
+
 6. **JavaScript (ES6) code snippets**
 7. **Path Intellisense**
 8. **Auto Rename Tag**
@@ -245,16 +275,19 @@ window.errorLog[window.errorLog.length - 1]
 ## 📝 Best Practices
 
 ### 1. Always Check Console First
+
 - Open DevTools Console (F12)
 - Look for red errors
 - Read the full error message
 
 ### 2. Use Debug Panel
+
 - Check module loading status
 - Monitor performance
 - View real-time logs
 
 ### 3. Test Incrementally
+
 ```bash
 # After making changes:
 npm run lint          # Check for errors
@@ -263,6 +296,7 @@ npm run dev           # Test in browser
 ```
 
 ### 4. Use Version Control
+
 ```bash
 # Before making changes
 git checkout -b feature-name
@@ -277,19 +311,20 @@ git checkout -- file  # Revert specific file
 ```
 
 ### 5. Module Pattern
+
 ```javascript
 // Always use this pattern for new modules
 export const ModuleName = {
   // State
   property: value,
-  
+
   // Initialize
   init() {
     console.log('ModuleName initializing...');
     // Setup code
     console.log('✅ ModuleName initialized');
   },
-  
+
   // Methods
   method() {
     // Implementation
@@ -328,6 +363,7 @@ window.errorLog
 ## 🆘 Getting Help
 
 ### If you're stuck:
+
 1. Check browser console for errors
 2. Run `Debug.healthCheck()`
 3. Check `window.errorLog`
@@ -335,6 +371,7 @@ window.errorLog
 5. Review this guide
 
 ### Error not clear?
+
 ```javascript
 // Export debug info
 const debugInfo = Debug.exportDebugInfo();
@@ -346,13 +383,13 @@ console.log(debugInfo);
 
 ## 🎉 Benefits Summary
 
-| Tool | Before | After |
-|------|--------|-------|
-| **Development** | Manual refresh, slow | Instant HMR, fast |
-| **Errors** | Hard to find | Clear overlay + debug panel |
-| **Debugging** | console.log everywhere | Structured logging + panel |
-| **Code Quality** | Manual checking | Auto-lint + format |
-| **Performance** | Guess work | Real metrics |
+| Tool             | Before                 | After                       |
+| ---------------- | ---------------------- | --------------------------- |
+| **Development**  | Manual refresh, slow   | Instant HMR, fast           |
+| **Errors**       | Hard to find           | Clear overlay + debug panel |
+| **Debugging**    | console.log everywhere | Structured logging + panel  |
+| **Code Quality** | Manual checking        | Auto-lint + format          |
+| **Performance**  | Guess work             | Real metrics                |
 
 ---
 

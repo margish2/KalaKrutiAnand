@@ -12,21 +12,21 @@ const authenticate = (req, res, next) => {
   // In production, verify JWT token or session
   const userId = req.headers['x-user-id'] || req.headers['authorization'];
   const userEmail = req.headers['x-user-email'];
-  
+
   if (!userId) {
     return res.status(401).json({
       success: false,
-      error: 'Authentication required'
+      error: 'Authentication required',
     });
   }
-  
+
   // Attach user info to request
   req.user = {
     id: userId,
     email: userEmail || null,
-    role: req.headers['x-user-role'] || 'customer' // customer or admin
+    role: req.headers['x-user-role'] || 'customer', // customer or admin
   };
-  
+
   next();
 };
 
@@ -35,7 +35,7 @@ const requireAdmin = (req, res, next) => {
   if (!req.user || req.user.role !== 'admin') {
     return res.status(403).json({
       success: false,
-      error: 'Admin access required'
+      error: 'Admin access required',
     });
   }
   next();
@@ -45,15 +45,15 @@ const requireAdmin = (req, res, next) => {
 const optionalAuth = (req, res, next) => {
   const userId = req.headers['x-user-id'] || req.headers['authorization'];
   const userEmail = req.headers['x-user-email'];
-  
+
   if (userId) {
     req.user = {
       id: userId,
       email: userEmail || null,
-      role: req.headers['x-user-role'] || 'customer'
+      role: req.headers['x-user-role'] || 'customer',
     };
   }
-  
+
   next();
 };
 
@@ -65,32 +65,31 @@ const verifyOrderOwnership = (database) => {
   return (req, res, next) => {
     const orderId = req.params.id || req.params.orderId;
     const order = database.getOrder(orderId);
-    
+
     if (!order) {
       return res.status(404).json({
         success: false,
-        error: 'Order not found'
+        error: 'Order not found',
       });
     }
-    
+
     // Admin can access all orders
     if (req.user.role === 'admin') {
       req.order = order;
       return next();
     }
-    
+
     // Check if user owns the order (by customerId or email)
-    const userOwnsOrder = 
-      order.customerId === req.user.id || 
-      order.customerEmail === req.user.email;
-    
+    const userOwnsOrder =
+      order.customerId === req.user.id || order.customerEmail === req.user.email;
+
     if (!userOwnsOrder) {
       return res.status(403).json({
         success: false,
-        error: 'You do not have permission to access this order'
+        error: 'You do not have permission to access this order',
       });
     }
-    
+
     req.order = order;
     next();
   };
@@ -104,31 +103,31 @@ const verifyGuestOrder = (database) => {
   return (req, res, next) => {
     const { orderNumber } = req.params;
     const email = req.query.email || req.body.email;
-    
+
     if (!email) {
       return res.status(400).json({
         success: false,
-        error: 'Email is required for guest order tracking'
+        error: 'Email is required for guest order tracking',
       });
     }
-    
+
     const order = database.getOrderByNumber(orderNumber);
-    
+
     if (!order) {
       return res.status(404).json({
         success: false,
-        error: 'Order not found'
+        error: 'Order not found',
       });
     }
-    
+
     // Verify email matches
     if (order.customerEmail.toLowerCase() !== email.toLowerCase()) {
       return res.status(404).json({
         success: false,
-        error: 'Order not found'
+        error: 'Order not found',
       });
     }
-    
+
     req.order = order;
     next();
   };
@@ -139,5 +138,5 @@ module.exports = {
   requireAdmin,
   optionalAuth,
   verifyOrderOwnership,
-  verifyGuestOrder
+  verifyGuestOrder,
 };

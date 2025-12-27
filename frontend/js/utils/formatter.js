@@ -130,7 +130,7 @@ export const Formatter = {
     return date.toLocaleDateString('en-IN', {
       year: 'numeric',
       month: 'short',
-      day: 'numeric'
+      day: 'numeric',
     });
   },
 
@@ -147,7 +147,7 @@ export const Formatter = {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
+      minute: '2-digit',
     });
   },
 
@@ -159,8 +159,7 @@ export const Formatter = {
   formatPrice(price) {
     return price.toLocaleString('en-IN', {
       minimumFractionDigits: 0,
-      maximumFractionDigits: 0
+      maximumFractionDigits: 0,
     });
   },
 };
-

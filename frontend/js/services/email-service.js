@@ -278,7 +278,8 @@ export class EmailService {
       to: Sanitizer.cleanInput(emailData.to),
       subject: Sanitizer.cleanInput(emailData.subject),
       body: emailData.body, // HTML body - will be sanitized on backend
-      from: emailData.from || import.meta.env?.VITE_DEFAULT_FROM_EMAIL || 'noreply@kalakrutianand.com',
+      from:
+        emailData.from || import.meta.env?.VITE_DEFAULT_FROM_EMAIL || 'noreply@kalakrutianand.com',
       replyTo: emailData.replyTo || emailData.from,
       cc: emailData.cc || [],
       bcc: emailData.bcc || [],

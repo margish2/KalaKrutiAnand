@@ -11,7 +11,8 @@ const db = require('../database/database');
 const sampleProducts = [
   {
     name: 'Royal Mirror Work Chaniya Choli',
-    description: 'Traditional Gujarati mirror work with intricate embroidery. Perfect for Navratri celebrations.',
+    description:
+      'Traditional Gujarati mirror work with intricate embroidery. Perfect for Navratri celebrations.',
     shortDescription: 'Traditional mirror work chaniya choli',
     category: 'Chaniya Choli',
     price: 4999,
@@ -26,11 +27,12 @@ const sampleProducts = [
     fabrics: ['Cotton'],
     tags: ['mirror work', 'navratri', 'traditional', 'gujarati'],
     featured: true,
-    bestseller: true
+    bestseller: true,
   },
   {
     name: 'Bandhani Silk Lehenga Set',
-    description: 'Authentic Rajasthani bandhani work on pure silk. Elegant and comfortable for all-day wear.',
+    description:
+      'Authentic Rajasthani bandhani work on pure silk. Elegant and comfortable for all-day wear.',
     shortDescription: 'Pure silk bandhani lehenga',
     category: 'Lehenga',
     price: 7999,
@@ -45,11 +47,12 @@ const sampleProducts = [
     fabrics: ['Silk'],
     tags: ['bandhani', 'silk', 'wedding', 'festive'],
     featured: true,
-    newArrival: true
+    newArrival: true,
   },
   {
     name: 'Kutch Embroidery Chaniya Choli',
-    description: 'Authentic Kutch embroidery with mirror detailing. Handcrafted by artisans from Gujarat.',
+    description:
+      'Authentic Kutch embroidery with mirror detailing. Handcrafted by artisans from Gujarat.',
     shortDescription: 'Handcrafted Kutch embroidery',
     category: 'Chaniya Choli',
     price: 5499,
@@ -65,11 +68,12 @@ const sampleProducts = [
     fabrics: ['Cotton', 'Silk blend'],
     tags: ['kutch', 'embroidery', 'handcrafted', 'artisan'],
     featured: true,
-    bestseller: true
+    bestseller: true,
   },
   {
     name: 'Designer Banarasi Saree',
-    description: 'Exquisite Banarasi silk saree with gold zari work. Perfect for weddings and special occasions.',
+    description:
+      'Exquisite Banarasi silk saree with gold zari work. Perfect for weddings and special occasions.',
     shortDescription: 'Banarasi silk with gold zari',
     category: 'Sarees',
     price: 12999,
@@ -85,11 +89,12 @@ const sampleProducts = [
     tags: ['banarasi', 'silk', 'wedding', 'zari work'],
     featured: true,
     bestseller: true,
-    newArrival: true
+    newArrival: true,
   },
   {
     name: 'Navratri Special Chaniya Choli',
-    description: 'Vibrant colors perfect for Navratri celebrations. Lightweight and comfortable for dancing.',
+    description:
+      'Vibrant colors perfect for Navratri celebrations. Lightweight and comfortable for dancing.',
     shortDescription: 'Lightweight Navratri special',
     category: 'Chaniya Choli',
     price: 3999,
@@ -104,11 +109,12 @@ const sampleProducts = [
     sizes: ['XS', 'S', 'M', 'L', 'XL', 'XXL'],
     fabrics: ['Cotton', 'Georgette'],
     tags: ['navratri', 'dandiya', 'lightweight', 'comfortable'],
-    bestseller: true
+    bestseller: true,
   },
   {
     name: 'Handwoven Patola Saree',
-    description: 'Authentic double ikat Patola saree from Patan. A masterpiece of traditional weaving.',
+    description:
+      'Authentic double ikat Patola saree from Patan. A masterpiece of traditional weaving.',
     shortDescription: 'Authentic Patola double ikat',
     category: 'Sarees',
     price: 18999,
@@ -123,11 +129,12 @@ const sampleProducts = [
     fabrics: ['Pure Silk'],
     tags: ['patola', 'handwoven', 'double ikat', 'patan', 'luxury'],
     featured: true,
-    newArrival: true
+    newArrival: true,
   },
   {
     name: 'Contemporary Designer Lehenga',
-    description: 'Modern design with traditional touch. Perfect for contemporary brides and festive occasions.',
+    description:
+      'Modern design with traditional touch. Perfect for contemporary brides and festive occasions.',
     shortDescription: 'Contemporary bridal lehenga',
     category: 'Lehenga',
     price: 14999,
@@ -143,11 +150,12 @@ const sampleProducts = [
     tags: ['contemporary', 'bridal', 'designer', 'modern'],
     featured: true,
     bestseller: true,
-    newArrival: true
+    newArrival: true,
   },
   {
     name: 'Traditional Oxidized Jewelry Set',
-    description: 'Complete oxidized silver jewelry set. Includes necklace, earrings, and maang tikka.',
+    description:
+      'Complete oxidized silver jewelry set. Includes necklace, earrings, and maang tikka.',
     shortDescription: 'Oxidized jewelry set',
     category: 'Accessories',
     price: 1999,
@@ -161,8 +169,8 @@ const sampleProducts = [
     colors: ['Silver'],
     sizes: ['One Size'],
     tags: ['jewelry', 'oxidized', 'accessories', 'navratri'],
-    bestseller: true
-  }
+    bestseller: true,
+  },
 ];
 
 /**
@@ -175,14 +183,14 @@ router.post('/', (req, res) => {
     if (process.env.NODE_ENV === 'production') {
       return res.status(403).json({
         success: false,
-        error: 'Seeding is not allowed in production'
+        error: 'Seeding is not allowed in production',
       });
     }
 
     const results = {
       created: 0,
       failed: 0,
-      products: []
+      products: [],
     };
 
     // Create each product
@@ -193,7 +201,7 @@ router.post('/', (req, res) => {
         results.products.push({
           id: product.id,
           sku: product.sku,
-          name: product.name
+          name: product.name,
         });
       } catch (error) {
         results.failed++;
@@ -208,12 +216,12 @@ router.post('/', (req, res) => {
       success: true,
       message: `Database seeded: ${results.created} products created, ${results.failed} failed`,
       results,
-      stats
+      stats,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -228,7 +236,7 @@ router.delete('/', (req, res) => {
     if (process.env.NODE_ENV === 'production') {
       return res.status(403).json({
         success: false,
-        error: 'Clearing database is not allowed in production'
+        error: 'Clearing database is not allowed in production',
       });
     }
 
@@ -236,12 +244,12 @@ router.delete('/', (req, res) => {
 
     res.json({
       success: true,
-      message: 'Database cleared successfully'
+      message: 'Database cleared successfully',
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });

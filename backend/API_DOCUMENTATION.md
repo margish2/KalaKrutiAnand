@@ -25,6 +25,7 @@ GET /api/products
 ```
 
 **Query Parameters:**
+
 - `category` (string) - Filter by category name
 - `status` (string) - Filter by status: `active`, `draft`, `archived`
 - `featured` (boolean) - Filter featured products
@@ -37,6 +38,7 @@ GET /api/products
 - `limit` (number) - Items per page (default: 20)
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -58,6 +60,7 @@ GET /api/products/:id
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -90,6 +93,7 @@ POST /api/products
 ```
 
 **Request Body:**
+
 ```json
 {
   "name": "Traditional Chaniya Choli",
@@ -108,6 +112,7 @@ POST /api/products
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -123,6 +128,7 @@ PUT /api/products/:id
 ```
 
 **Request Body:** (partial update supported)
+
 ```json
 {
   "price": 4799,
@@ -132,6 +138,7 @@ PUT /api/products/:id
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -147,6 +154,7 @@ DELETE /api/products/:id
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -161,6 +169,7 @@ GET /api/products/stats
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -183,6 +192,7 @@ GET /api/products/low-stock
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -198,10 +208,12 @@ GET /api/products/search?q=chaniya
 ```
 
 **Query Parameters:**
+
 - `q` (string, required) - Search query
 - `category`, `sortBy`, `page`, `limit` - Same as Get All Products
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -222,6 +234,7 @@ GET /api/categories
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -248,6 +261,7 @@ POST /api/categories
 ```
 
 **Request Body:**
+
 ```json
 {
   "name": "Chaniya Choli",
@@ -280,6 +294,7 @@ GET /api/inventory
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -312,6 +327,7 @@ POST /api/inventory/:productId/add
 ```
 
 **Request Body:**
+
 ```json
 {
   "quantity": 10,
@@ -321,6 +337,7 @@ POST /api/inventory/:productId/add
 ```
 
 **Response:**
+
 ```json
 {
   "success": true,
@@ -345,6 +362,7 @@ POST /api/inventory/:productId/remove
 ```
 
 **Request Body:**
+
 ```json
 {
   "quantity": 2,
@@ -360,6 +378,7 @@ POST /api/inventory/:productId/reserve
 ```
 
 **Request Body:**
+
 ```json
 {
   "quantity": 1,
@@ -374,6 +393,7 @@ POST /api/inventory/:productId/release
 ```
 
 **Request Body:**
+
 ```json
 {
   "quantity": 1,
@@ -395,6 +415,7 @@ All endpoints return consistent error format:
 ```
 
 **Common HTTP Status Codes:**
+
 - `200 OK` - Success
 - `201 Created` - Resource created
 - `400 Bad Request` - Invalid input
@@ -416,44 +437,44 @@ All endpoints return consistent error format:
   shortDescription: string,
   category: string,        // Category name
   subcategory: string,
-  
+
   // Pricing
   price: number,           // Base price
   compareAtPrice: number,  // Original price (for discounts)
   currency: string,        // Default: "INR"
   discount: number,        // Percentage (0-100)
-  
+
   // Images
   images: string[],        // Array of image URLs
   thumbnail: string,       // Main image URL
-  
+
   // Inventory
   stockQuantity: number,
   lowStockThreshold: number,
   trackInventory: boolean,
   allowBackorder: boolean,
-  
+
   // Attributes
   colors: string[],
   sizes: string[],
   fabrics: string[],
   customizable: boolean,
-  
+
   // SEO
   tags: string[],
   metaTitle: string,
   metaDescription: string,
-  
+
   // Status
   status: string,          // active, draft, archived
   featured: boolean,
   bestseller: boolean,
   newArrival: boolean,
-  
+
   // Timestamps
   createdAt: string,       // ISO 8601 format
   updatedAt: string,
-  
+
   // Additional
   weight: number,          // in kg
   dimensions: object,      // {length, width, height} in cm
@@ -494,17 +515,21 @@ All endpoints return consistent error format:
 ### Database Options
 
 **MongoDB (Recommended for flexibility):**
+
 ```bash
 npm install mongodb mongoose
 ```
+
 - Flexible schema for product attributes
 - Easy to scale horizontally
 - Good for varied product types
 
 **PostgreSQL (Recommended for reliability):**
+
 ```bash
 npm install pg pg-hstore sequelize
 ```
+
 - ACID compliance
 - Strong data integrity
 - Better for complex queries
@@ -512,11 +537,13 @@ npm install pg pg-hstore sequelize
 ### Cloud Storage
 
 **AWS S3:**
+
 ```bash
 npm install aws-sdk multer-s3
 ```
 
 **Cloudinary:**
+
 ```bash
 npm install cloudinary
 ```
@@ -534,23 +561,27 @@ npm install cloudinary
 ## Development Setup
 
 1. Install dependencies:
+
 ```bash
 cd backend
 npm install
 ```
 
 2. Create .env file:
+
 ```bash
 cp .env.example .env
 ```
 
 3. Start server:
+
 ```bash
 npm run dev  # Development with nodemon
 npm start    # Production
 ```
 
 4. Test health endpoint:
+
 ```bash
 curl http://localhost:3001/health
 ```
@@ -562,11 +593,13 @@ curl http://localhost:3001/health
 Example cURL commands:
 
 **Get all products:**
+
 ```bash
 curl http://localhost:3001/api/products
 ```
 
 **Create product:**
+
 ```bash
 curl -X POST http://localhost:3001/api/products \
   -H "Content-Type: application/json" \
@@ -574,6 +607,7 @@ curl -X POST http://localhost:3001/api/products \
 ```
 
 **Search products:**
+
 ```bash
 curl "http://localhost:3001/api/products/search?q=chaniya&sortBy=price-asc"
 ```

@@ -8,7 +8,7 @@ const __dirname = path.dirname(__filename);
 export default defineConfig({
   root: 'frontend',
   base: '/',
-  
+
   server: {
     port: 3000,
     open: true,
@@ -45,7 +45,7 @@ export default defineConfig({
 
   // Enable detailed error overlay
   clearScreen: false,
-  
+
   // Log level for better debugging
   logLevel: 'info',
 });

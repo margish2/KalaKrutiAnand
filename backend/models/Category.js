@@ -41,7 +41,7 @@ class Category {
 
     return {
       valid: errors.length === 0,
-      errors
+      errors,
     };
   }
 
@@ -58,7 +58,7 @@ class Category {
       status: this.status,
       productCount: this.productCount,
       createdAt: this.createdAt,
-      updatedAt: this.updatedAt
+      updatedAt: this.updatedAt,
     };
   }
 }

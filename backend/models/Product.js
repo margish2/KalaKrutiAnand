@@ -12,43 +12,43 @@ class Product {
     this.shortDescription = data.shortDescription || '';
     this.category = data.category; // Reference to Category
     this.subcategory = data.subcategory || '';
-    
+
     // Pricing
     this.price = parseFloat(data.price);
     this.compareAtPrice = data.compareAtPrice ? parseFloat(data.compareAtPrice) : null;
     this.currency = data.currency || 'INR';
     this.discount = data.discount || 0; // Percentage
-    
+
     // Images
     this.images = data.images || []; // Array of image URLs
     this.thumbnail = data.thumbnail || (data.images && data.images[0]) || '';
-    
+
     // Inventory
     this.stockQuantity = parseInt(data.stockQuantity) || 0;
     this.lowStockThreshold = parseInt(data.lowStockThreshold) || 5;
     this.trackInventory = data.trackInventory !== undefined ? data.trackInventory : true;
     this.allowBackorder = data.allowBackorder || false;
-    
+
     // Product attributes
     this.colors = data.colors || [];
     this.sizes = data.sizes || [];
     this.fabrics = data.fabrics || [];
     this.customizable = data.customizable || false;
-    
+
     // SEO & Metadata
     this.tags = data.tags || [];
     this.metaTitle = data.metaTitle || data.name;
     this.metaDescription = data.metaDescription || data.shortDescription;
-    
+
     // Status & Timestamps
     this.status = data.status || 'active'; // active, draft, archived
     this.featured = data.featured || false;
     this.bestseller = data.bestseller || false;
     this.newArrival = data.newArrival || false;
-    
+
     this.createdAt = data.createdAt || new Date().toISOString();
     this.updatedAt = data.updatedAt || new Date().toISOString();
-    
+
     // Additional fields
     this.weight = data.weight || 0; // in kg
     this.dimensions = data.dimensions || { length: 0, width: 0, height: 0 }; // in cm
@@ -114,7 +114,7 @@ class Product {
 
     return {
       valid: errors.length === 0,
-      errors
+      errors,
     };
   }
 
@@ -156,7 +156,7 @@ class Product {
       updatedAt: this.updatedAt,
       weight: this.weight,
       dimensions: this.dimensions,
-      vendor: this.vendor
+      vendor: this.vendor,
     };
   }
 }

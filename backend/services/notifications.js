@@ -24,9 +24,9 @@ const templates = {
       
       <p>Thank you for shopping with KalaKruti Anand!</p>
     `,
-    sms: 'Your order {orderNumber} has been placed successfully. Total: ₹{total}. Track at: {trackingLink}'
+    sms: 'Your order {orderNumber} has been placed successfully. Total: ₹{total}. Track at: {trackingLink}',
   },
-  
+
   orderConfirmed: {
     subject: 'Order Confirmed - {orderNumber}',
     email: `
@@ -39,9 +39,9 @@ const templates = {
       
       <p>Track your order: <a href="{trackingLink}">{trackingLink}</a></p>
     `,
-    sms: 'Your order {orderNumber} has been confirmed! We are preparing your items for shipment.'
+    sms: 'Your order {orderNumber} has been confirmed! We are preparing your items for shipment.',
   },
-  
+
   orderProcessing: {
     subject: 'Order Processing - {orderNumber}',
     email: `
@@ -54,9 +54,9 @@ const templates = {
       
       <p>Track your order: <a href="{trackingLink}">{trackingLink}</a></p>
     `,
-    sms: 'Your order {orderNumber} is being processed and will ship soon.'
+    sms: 'Your order {orderNumber} is being processed and will ship soon.',
   },
-  
+
   orderShipped: {
     subject: 'Order Shipped - {orderNumber}',
     email: `
@@ -71,9 +71,9 @@ const templates = {
       
       <p>Track your shipment: <a href="{trackingLink}">{trackingLink}</a></p>
     `,
-    sms: 'Your order {orderNumber} has shipped! Tracking: {trackingNumber}. Estimated delivery: {estimatedDelivery}'
+    sms: 'Your order {orderNumber} has shipped! Tracking: {trackingNumber}. Estimated delivery: {estimatedDelivery}',
   },
-  
+
   orderDelivered: {
     subject: 'Order Delivered - {orderNumber}',
     email: `
@@ -86,9 +86,9 @@ const templates = {
       
       <p>Thank you for shopping with KalaKruti Anand!</p>
     `,
-    sms: 'Your order {orderNumber} has been delivered! Enjoy your purchase. Thank you!'
+    sms: 'Your order {orderNumber} has been delivered! Enjoy your purchase. Thank you!',
   },
-  
+
   orderCancelled: {
     subject: 'Order Cancelled - {orderNumber}',
     email: `
@@ -101,8 +101,8 @@ const templates = {
       
       <p>If you have any questions, please contact us.</p>
     `,
-    sms: 'Your order {orderNumber} has been cancelled. Contact us if you have any questions.'
-  }
+    sms: 'Your order {orderNumber} has been cancelled. Contact us if you have any questions.',
+  },
 };
 
 /**
@@ -123,12 +123,15 @@ function replacePlaceholders(template, data) {
  * @returns {string} HTML formatted items
  */
 function formatItems(items) {
-  return items.map(item => 
-    `<div style="padding: 10px; border-bottom: 1px solid #eee;">
+  return items
+    .map(
+      (item) =>
+        `<div style="padding: 10px; border-bottom: 1px solid #eee;">
       <strong>${item.name}</strong><br>
       SKU: ${item.sku} | Qty: ${item.quantity} | ₹${item.price}
     </div>`
-  ).join('');
+    )
+    .join('');
 }
 
 /**
@@ -144,12 +147,12 @@ async function sendEmail(to, subject, body) {
   console.log('Subject:', subject);
   console.log('Body:', body);
   console.log('---');
-  
+
   // TODO: Integrate with actual email service
   // Example with nodemailer:
   // const transporter = nodemailer.createTransport({ ... });
   // await transporter.sendMail({ from, to, subject, html: body });
-  
+
   return { success: true, message: 'Email queued for sending' };
 }
 
@@ -164,12 +167,12 @@ async function sendSMS(phone, message) {
   console.log('To:', phone);
   console.log('Message:', message);
   console.log('---');
-  
+
   // TODO: Integrate with actual SMS service
   // Example with Twilio:
   // const client = twilio(accountSid, authToken);
   // await client.messages.create({ to: phone, from: twilioPhone, body: message });
-  
+
   return { success: true, message: 'SMS queued for sending' };
 }
 
@@ -180,12 +183,12 @@ async function sendSMS(phone, message) {
  */
 async function sendOrderNotification(order, eventType) {
   const template = templates[eventType];
-  
+
   if (!template) {
     console.error(`Unknown event type: ${eventType}`);
     return;
   }
-  
+
   // Prepare data for templates
   const trackingLink = `http://localhost:3000/?track=${order.orderNumber}`;
   const data = {
@@ -196,17 +199,19 @@ async function sendOrderNotification(order, eventType) {
     status: order.status,
     trackingNumber: order.trackingNumber || 'N/A',
     carrier: order.carrier || 'N/A',
-    estimatedDelivery: order.estimatedDelivery ? new Date(order.estimatedDelivery).toLocaleDateString() : 'TBD',
+    estimatedDelivery: order.estimatedDelivery
+      ? new Date(order.estimatedDelivery).toLocaleDateString()
+      : 'TBD',
     items: formatItems(order.items),
     trackingLink,
-    reason: order.cancelReason || 'N/A'
+    reason: order.cancelReason || 'N/A',
   };
-  
+
   // Send email
   const subject = replacePlaceholders(template.subject, data);
   const emailBody = replacePlaceholders(template.email, data);
   await sendEmail(order.customerEmail, subject, emailBody);
-  
+
   // Send SMS if phone number is available
   if (order.customerPhone) {
     const smsBody = replacePlaceholders(template.sms, data);
@@ -222,16 +227,16 @@ async function sendOrderNotification(order, eventType) {
  */
 async function notifyOrderStatusChange(order, oldStatus, newStatus) {
   const eventMap = {
-    'pending': 'orderPlaced',
-    'confirmed': 'orderConfirmed',
-    'processing': 'orderProcessing',
-    'shipped': 'orderShipped',
-    'delivered': 'orderDelivered',
-    'cancelled': 'orderCancelled'
+    pending: 'orderPlaced',
+    confirmed: 'orderConfirmed',
+    processing: 'orderProcessing',
+    shipped: 'orderShipped',
+    delivered: 'orderDelivered',
+    cancelled: 'orderCancelled',
   };
-  
+
   const eventType = eventMap[newStatus];
-  
+
   if (eventType) {
     await sendOrderNotification(order, eventType);
   }
@@ -241,5 +246,5 @@ module.exports = {
   sendOrderNotification,
   notifyOrderStatusChange,
   sendEmail,
-  sendSMS
+  sendSMS,
 };

@@ -33,7 +33,7 @@ class Inventory {
       reference,
       timestamp: new Date().toISOString(),
       previousQuantity: this.quantity,
-      newQuantity: this.quantity + parseInt(quantity)
+      newQuantity: this.quantity + parseInt(quantity),
     };
 
     this.quantity += parseInt(quantity);
@@ -59,7 +59,7 @@ class Inventory {
       reference,
       timestamp: new Date().toISOString(),
       previousQuantity: this.quantity,
-      newQuantity: this.quantity - parseInt(quantity)
+      newQuantity: this.quantity - parseInt(quantity),
     };
 
     this.quantity -= parseInt(quantity);
@@ -86,7 +86,7 @@ class Inventory {
       quantity: parseInt(quantity),
       reason: 'cart-reservation',
       reference,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
 
     this.movements.push(movement);
@@ -105,7 +105,7 @@ class Inventory {
       quantity: parseInt(quantity),
       reason: 'reservation-released',
       reference,
-      timestamp: new Date().toISOString()
+      timestamp: new Date().toISOString(),
     };
 
     this.movements.push(movement);
@@ -114,9 +114,7 @@ class Inventory {
 
   // Get stock movement history
   getMovementHistory(limit = 50) {
-    return this.movements
-      .slice(-limit)
-      .reverse();
+    return this.movements.slice(-limit).reverse();
   }
 
   // Validate inventory data
@@ -145,7 +143,7 @@ class Inventory {
 
     return {
       valid: errors.length === 0,
-      errors
+      errors,
     };
   }
 
@@ -162,7 +160,7 @@ class Inventory {
       lastRestocked: this.lastRestocked,
       movementCount: this.movements.length,
       createdAt: this.createdAt,
-      updatedAt: this.updatedAt
+      updatedAt: this.updatedAt,
     };
   }
 }

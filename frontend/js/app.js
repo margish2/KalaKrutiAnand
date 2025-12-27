@@ -83,7 +83,10 @@ class KalaKrutiApp {
 
       this.initialized = true;
       console.log('✅ KalaKruti Anand initialized successfully!');
-      console.log('📊 Application state:', { initialized: this.initialized, currentSection: Navigation.currentSection });
+      console.log('📊 Application state:', {
+        initialized: this.initialized,
+        currentSection: Navigation.currentSection,
+      });
 
       Notify.success('Welcome to KalaKruti Anand!');
     } catch (error) {
@@ -149,32 +152,36 @@ class KalaKrutiApp {
     // Navigation button clicks
     const sectionButtons = document.querySelectorAll('[data-section]');
     console.log(`🔘 Found ${sectionButtons.length} buttons with [data-section] attribute`);
-    
+
     if (sectionButtons.length === 0) {
       console.warn('⚠️ No [data-section] buttons found! Check HTML.');
     }
-    
+
     sectionButtons.forEach((button) => {
       const sectionName = button.getAttribute('data-section');
       console.log(`  ✓ Attaching click listener to button for section: ${sectionName}`);
-      
-      button.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const section = e.currentTarget.getAttribute('data-section');
-        console.log(`🖱️ Button clicked for section: ${section}`);
-        console.log(`📍 Attempting to navigate to: ${section}`);
-        
-        // Verify section exists before navigating
-        const targetElement = document.getElementById(section);
-        if (!targetElement) {
-          console.error(`❌ Section element #${section} not found in DOM!`);
-          return;
-        }
-        
-        console.log(`✓ Section #${section} found, navigating...`);
-        Navigation.navigateTo(section);
-      }, true); // Use capture phase
+
+      button.addEventListener(
+        'click',
+        (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const section = e.currentTarget.getAttribute('data-section');
+          console.log(`🖱️ Button clicked for section: ${section}`);
+          console.log(`📍 Attempting to navigate to: ${section}`);
+
+          // Verify section exists before navigating
+          const targetElement = document.getElementById(section);
+          if (!targetElement) {
+            console.error(`❌ Section element #${section} not found in DOM!`);
+            return;
+          }
+
+          console.log(`✓ Section #${section} found, navigating...`);
+          Navigation.navigateTo(section);
+        },
+        true
+      ); // Use capture phase
     });
 
     // Handle browser back/forward (handled by Navigation.init)
@@ -301,7 +308,14 @@ const app = new KalaKrutiApp();
 // Global error handler
 window.addEventListener('error', (event) => {
   console.error('🚨 Unhandled error:', event.error);
-  console.error('📍 Error location:', event.filename, 'Line:', event.lineno, 'Column:', event.colno);
+  console.error(
+    '📍 Error location:',
+    event.filename,
+    'Line:',
+    event.lineno,
+    'Column:',
+    event.colno
+  );
 });
 
 // Unhandled promise rejection handler

@@ -18,12 +18,12 @@ router.get('/', (req, res) => {
     res.json({
       success: true,
       data: categories,
-      count: categories.length
+      count: categories.length,
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -38,12 +38,12 @@ router.get('/:id', (req, res) => {
 
     res.json({
       success: true,
-      data: category
+      data: category,
     });
   } catch (error) {
     res.status(404).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -59,12 +59,12 @@ router.post('/', (req, res) => {
     res.status(201).json({
       success: true,
       message: 'Category created successfully',
-      data: category
+      data: category,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -80,12 +80,12 @@ router.put('/:id', (req, res) => {
     res.json({
       success: true,
       message: 'Category updated successfully',
-      data: category
+      data: category,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });
@@ -100,12 +100,12 @@ router.delete('/:id', (req, res) => {
 
     res.json({
       success: true,
-      message: result.message
+      message: result.message,
     });
   } catch (error) {
     res.status(400).json({
       success: false,
-      error: error.message
+      error: error.message,
     });
   }
 });

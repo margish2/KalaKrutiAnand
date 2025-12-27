@@ -35,7 +35,7 @@ class Database {
     const inventory = new Inventory({
       productId: product.id,
       sku: product.sku,
-      quantity: product.stockQuantity
+      quantity: product.stockQuantity,
     });
     this.inventory.set(product.id, inventory);
 
@@ -53,7 +53,7 @@ class Database {
 
   // Get product by SKU
   getProductBySKU(sku) {
-    const product = Array.from(this.products.values()).find(p => p.sku === sku);
+    const product = Array.from(this.products.values()).find((p) => p.sku === sku);
     if (!product) {
       throw new Error('Product not found');
     }
@@ -66,37 +66,38 @@ class Database {
 
     // Filter by category
     if (filters.category) {
-      products = products.filter(p => p.category === filters.category);
+      products = products.filter((p) => p.category === filters.category);
     }
 
     // Filter by status
     if (filters.status) {
-      products = products.filter(p => p.status === filters.status);
+      products = products.filter((p) => p.status === filters.status);
     }
 
     // Filter by featured/bestseller/newArrival
     if (filters.featured === true) {
-      products = products.filter(p => p.featured === true);
+      products = products.filter((p) => p.featured === true);
     }
     if (filters.bestseller === true) {
-      products = products.filter(p => p.bestseller === true);
+      products = products.filter((p) => p.bestseller === true);
     }
     if (filters.newArrival === true) {
-      products = products.filter(p => p.newArrival === true);
+      products = products.filter((p) => p.newArrival === true);
     }
 
     // Filter by in stock
     if (filters.inStock === true) {
-      products = products.filter(p => p.isInStock());
+      products = products.filter((p) => p.isInStock());
     }
 
     // Search by name/description
     if (filters.search) {
       const searchTerm = filters.search.toLowerCase();
-      products = products.filter(p => 
-        p.name.toLowerCase().includes(searchTerm) ||
-        p.description.toLowerCase().includes(searchTerm) ||
-        p.tags.some(tag => tag.toLowerCase().includes(searchTerm))
+      products = products.filter(
+        (p) =>
+          p.name.toLowerCase().includes(searchTerm) ||
+          p.description.toLowerCase().includes(searchTerm) ||
+          p.tags.some((tag) => tag.toLowerCase().includes(searchTerm))
       );
     }
 
@@ -131,14 +132,14 @@ class Database {
     const paginatedProducts = products.slice(startIndex, endIndex);
 
     return {
-      products: paginatedProducts.map(p => p.toJSON()),
+      products: paginatedProducts.map((p) => p.toJSON()),
       pagination: {
         page,
         limit,
         total: products.length,
         totalPages: Math.ceil(products.length / limit),
-        hasMore: endIndex < products.length
-      }
+        hasMore: endIndex < products.length,
+      },
     };
   }
 
@@ -150,7 +151,7 @@ class Database {
     }
 
     // Update fields
-    Object.keys(updates).forEach(key => {
+    Object.keys(updates).forEach((key) => {
       if (key !== 'id' && key !== 'sku' && updates[key] !== undefined) {
         product[key] = updates[key];
       }
@@ -221,7 +222,7 @@ class Database {
   getCategories() {
     return Array.from(this.categories.values())
       .sort((a, b) => a.order - b.order)
-      .map(c => c.toJSON());
+      .map((c) => c.toJSON());
   }
 
   // Update category
@@ -231,7 +232,7 @@ class Database {
       throw new Error('Category not found');
     }
 
-    Object.keys(updates).forEach(key => {
+    Object.keys(updates).forEach((key) => {
       if (key !== 'id' && updates[key] !== undefined) {
         category[key] = updates[key];
       }
@@ -255,7 +256,9 @@ class Database {
     }
 
     // Check if category has products
-    const hasProducts = Array.from(this.products.values()).some(p => p.category === category.name);
+    const hasProducts = Array.from(this.products.values()).some(
+      (p) => p.category === category.name
+    );
     if (hasProducts) {
       throw new Error('Cannot delete category with existing products');
     }
@@ -277,7 +280,7 @@ class Database {
 
   // Get all inventory
   getAllInventory() {
-    return Array.from(this.inventory.values()).map(inv => inv.toJSON());
+    return Array.from(this.inventory.values()).map((inv) => inv.toJSON());
   }
 
   // Update inventory
@@ -314,22 +317,22 @@ class Database {
 
     return {
       inventory: inventory.toJSON(),
-      movement
+      movement,
     };
   }
 
   // Get low stock products
   getLowStockProducts() {
     return Array.from(this.products.values())
-      .filter(p => p.isLowStock())
-      .map(p => p.toJSON());
+      .filter((p) => p.isLowStock())
+      .map((p) => p.toJSON());
   }
 
   // Get out of stock products
   getOutOfStockProducts() {
     return Array.from(this.products.values())
-      .filter(p => !p.isInStock() && !p.allowBackorder)
-      .map(p => p.toJSON());
+      .filter((p) => !p.isInStock() && !p.allowBackorder)
+      .map((p) => p.toJSON());
   }
 
   // ==================== ORDERS ====================
@@ -372,8 +375,7 @@ class Database {
    * @returns {Object|null} Order data
    */
   getOrderByNumber(orderNumber) {
-    const order = Array.from(this.orders.values())
-      .find(o => o.orderNumber === orderNumber);
+    const order = Array.from(this.orders.values()).find((o) => o.orderNumber === orderNumber);
     return order ? order.toJSON() : null;
   }
 
@@ -387,41 +389,42 @@ class Database {
 
     // Filter by customer
     if (filters.customerId) {
-      orders = orders.filter(o => o.customerId === filters.customerId);
+      orders = orders.filter((o) => o.customerId === filters.customerId);
     }
 
     if (filters.customerEmail) {
-      orders = orders.filter(o => o.customerEmail === filters.customerEmail);
+      orders = orders.filter((o) => o.customerEmail === filters.customerEmail);
     }
 
     // Filter by status
     if (filters.status) {
-      orders = orders.filter(o => o.status === filters.status);
+      orders = orders.filter((o) => o.status === filters.status);
     }
 
     // Filter by payment status
     if (filters.paymentStatus) {
-      orders = orders.filter(o => o.paymentStatus === filters.paymentStatus);
+      orders = orders.filter((o) => o.paymentStatus === filters.paymentStatus);
     }
 
     // Filter by date range
     if (filters.startDate) {
       const startDate = new Date(filters.startDate);
-      orders = orders.filter(o => new Date(o.createdAt) >= startDate);
+      orders = orders.filter((o) => new Date(o.createdAt) >= startDate);
     }
 
     if (filters.endDate) {
       const endDate = new Date(filters.endDate);
-      orders = orders.filter(o => new Date(o.createdAt) <= endDate);
+      orders = orders.filter((o) => new Date(o.createdAt) <= endDate);
     }
 
     // Search by order number or customer name
     if (filters.search) {
       const query = filters.search.toLowerCase();
-      orders = orders.filter(o =>
-        o.orderNumber.toLowerCase().includes(query) ||
-        o.customerName.toLowerCase().includes(query) ||
-        o.customerEmail.toLowerCase().includes(query)
+      orders = orders.filter(
+        (o) =>
+          o.orderNumber.toLowerCase().includes(query) ||
+          o.customerName.toLowerCase().includes(query) ||
+          o.customerEmail.toLowerCase().includes(query)
       );
     }
 
@@ -451,14 +454,14 @@ class Database {
     const paginatedOrders = orders.slice(startIndex, endIndex);
 
     return {
-      orders: paginatedOrders.map(o => o.toJSON()),
+      orders: paginatedOrders.map((o) => o.toJSON()),
       pagination: {
         page,
         limit,
         total: orders.length,
         totalPages: Math.ceil(orders.length / limit),
-        hasMore: endIndex < orders.length
-      }
+        hasMore: endIndex < orders.length,
+      },
     };
   }
 
@@ -477,14 +480,23 @@ class Database {
 
     // Update allowed fields
     const allowedFields = [
-      'customerName', 'customerPhone', 'customerEmail',
-      'shippingAddress', 'billingAddress',
-      'shippingMethod', 'trackingNumber', 'carrier',
-      'estimatedDelivery', 'paymentStatus', 'paymentId',
-      'notes', 'adminNotes', 'metadata'
+      'customerName',
+      'customerPhone',
+      'customerEmail',
+      'shippingAddress',
+      'billingAddress',
+      'shippingMethod',
+      'trackingNumber',
+      'carrier',
+      'estimatedDelivery',
+      'paymentStatus',
+      'paymentId',
+      'notes',
+      'adminNotes',
+      'metadata',
     ];
 
-    allowedFields.forEach(field => {
+    allowedFields.forEach((field) => {
       if (updates[field] !== undefined) {
         order[field] = updates[field];
       }
@@ -515,12 +527,12 @@ class Database {
     order.updateStatus(newStatus, message, updatedBy);
 
     console.log(`✅ Order status updated: ${order.orderNumber} -> ${newStatus}`);
-    
+
     // Send notification asynchronously (don't wait for it)
-    notifyOrderStatusChange(order.toJSON(), oldStatus, newStatus).catch(err => {
+    notifyOrderStatusChange(order.toJSON(), oldStatus, newStatus).catch((err) => {
       console.error('Failed to send notification:', err);
     });
-    
+
     return order.toJSON();
   }
 
@@ -575,9 +587,9 @@ class Database {
    */
   getCustomerOrders(customerId) {
     return Array.from(this.orders.values())
-      .filter(o => o.customerId === customerId || o.customerEmail === customerId)
+      .filter((o) => o.customerId === customerId || o.customerEmail === customerId)
       .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .map(o => o.toJSON());
+      .map((o) => o.toJSON());
   }
 
   /**
@@ -589,18 +601,19 @@ class Database {
 
     return {
       totalOrders: orders.length,
-      pendingOrders: orders.filter(o => o.status === 'pending').length,
-      confirmedOrders: orders.filter(o => o.status === 'confirmed').length,
-      processingOrders: orders.filter(o => o.status === 'processing').length,
-      shippedOrders: orders.filter(o => o.status === 'shipped').length,
-      deliveredOrders: orders.filter(o => o.status === 'delivered').length,
-      cancelledOrders: orders.filter(o => o.status === 'cancelled').length,
+      pendingOrders: orders.filter((o) => o.status === 'pending').length,
+      confirmedOrders: orders.filter((o) => o.status === 'confirmed').length,
+      processingOrders: orders.filter((o) => o.status === 'processing').length,
+      shippedOrders: orders.filter((o) => o.status === 'shipped').length,
+      deliveredOrders: orders.filter((o) => o.status === 'delivered').length,
+      cancelledOrders: orders.filter((o) => o.status === 'cancelled').length,
       totalRevenue: orders
-        .filter(o => o.paymentStatus === 'paid')
+        .filter((o) => o.paymentStatus === 'paid')
         .reduce((sum, o) => sum + o.total, 0),
-      averageOrderValue: orders.length > 0
-        ? Math.round(orders.reduce((sum, o) => sum + o.total, 0) / orders.length)
-        : 0
+      averageOrderValue:
+        orders.length > 0
+          ? Math.round(orders.reduce((sum, o) => sum + o.total, 0) / orders.length)
+          : 0,
     };
   }
 
@@ -616,12 +629,12 @@ class Database {
     const products = Array.from(this.products.values());
     return {
       totalProducts: products.length,
-      activeProducts: products.filter(p => p.status === 'active').length,
-      inStockProducts: products.filter(p => p.isInStock()).length,
-      lowStockProducts: products.filter(p => p.isLowStock()).length,
-      outOfStockProducts: products.filter(p => !p.isInStock()).length,
+      activeProducts: products.filter((p) => p.status === 'active').length,
+      inStockProducts: products.filter((p) => p.isInStock()).length,
+      lowStockProducts: products.filter((p) => p.isLowStock()).length,
+      outOfStockProducts: products.filter((p) => !p.isInStock()).length,
       totalCategories: this.categories.size,
-      totalValue: products.reduce((sum, p) => sum + (p.price * p.stockQuantity), 0)
+      totalValue: products.reduce((sum, p) => sum + p.price * p.stockQuantity, 0),
     };
   }
 
@@ -632,10 +645,10 @@ class Database {
       { name: 'Chaniya Choli', description: 'Traditional Gujarati attire' },
       { name: 'Lehenga', description: 'Elegant festive wear' },
       { name: 'Sarees', description: 'Classic Indian wear' },
-      { name: 'Accessories', description: 'Jewelry and accessories' }
+      { name: 'Accessories', description: 'Jewelry and accessories' },
     ];
 
-    categories.forEach(cat => {
+    categories.forEach((cat) => {
       try {
         this.createCategory(cat);
       } catch (error) {
@@ -658,31 +671,31 @@ class Database {
   // Export data (for backup/migration)
   exportData() {
     return {
-      products: Array.from(this.products.values()).map(p => p.toJSON()),
-      categories: Array.from(this.categories.values()).map(c => c.toJSON()),
-      inventory: Array.from(this.inventory.values()).map(i => i.toJSON()),
-      exportedAt: new Date().toISOString()
+      products: Array.from(this.products.values()).map((p) => p.toJSON()),
+      categories: Array.from(this.categories.values()).map((c) => c.toJSON()),
+      inventory: Array.from(this.inventory.values()).map((i) => i.toJSON()),
+      exportedAt: new Date().toISOString(),
     };
   }
 
   // Import data (for backup/migration)
   importData(data) {
     if (data.categories) {
-      data.categories.forEach(cat => {
+      data.categories.forEach((cat) => {
         const category = new Category(cat);
         this.categories.set(category.id, category);
       });
     }
 
     if (data.products) {
-      data.products.forEach(prod => {
+      data.products.forEach((prod) => {
         const product = new Product(prod);
         this.products.set(product.id, product);
       });
     }
 
     if (data.inventory) {
-      data.inventory.forEach(inv => {
+      data.inventory.forEach((inv) => {
         const inventory = new Inventory(inv);
         this.inventory.set(inventory.productId, inventory);
       });

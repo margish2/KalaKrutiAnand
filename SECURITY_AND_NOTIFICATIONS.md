@@ -7,28 +7,30 @@
 The system now includes comprehensive security features:
 
 #### **Authentication**
+
 - `authenticate()` - Requires valid user authentication
 - `optionalAuth()` - Allows both authenticated and guest access
 - `requireAdmin()` - Restricts access to admin users only
 
 #### **Authorization**
+
 - `verifyOrderOwnership()` - Ensures users can only access their own orders
 - `verifyGuestOrder()` - Allows order tracking with email verification (no login required)
 
 ### Protected Endpoints
 
-| Endpoint | Access Level | Description |
-|----------|-------------|-------------|
-| `GET /api/orders` | Admin Only | List all orders |
-| `GET /api/orders/stats` | Admin Only | Order statistics |
-| `GET /api/orders/customer/:id` | User + Admin | Customer's orders (users can only see their own) |
-| `GET /api/orders/:id` | User + Admin | Single order (ownership verified) |
-| `GET /api/orders/number/:orderNumber` | **Guest** | Track order with email verification |
-| `POST /api/orders` | Public | Create new order |
-| `PUT /api/orders/:id` | Admin Only | Update order |
-| `PATCH /api/orders/:id/status` | Admin Only | Update order status |
-| `PATCH /api/orders/:id/tracking` | Admin Only | Add tracking info |
-| `POST /api/orders/:id/cancel` | User + Admin | Cancel order (ownership verified) |
+| Endpoint                              | Access Level | Description                                      |
+| ------------------------------------- | ------------ | ------------------------------------------------ |
+| `GET /api/orders`                     | Admin Only   | List all orders                                  |
+| `GET /api/orders/stats`               | Admin Only   | Order statistics                                 |
+| `GET /api/orders/customer/:id`        | User + Admin | Customer's orders (users can only see their own) |
+| `GET /api/orders/:id`                 | User + Admin | Single order (ownership verified)                |
+| `GET /api/orders/number/:orderNumber` | **Guest**    | Track order with email verification              |
+| `POST /api/orders`                    | Public       | Create new order                                 |
+| `PUT /api/orders/:id`                 | Admin Only   | Update order                                     |
+| `PATCH /api/orders/:id/status`        | Admin Only   | Update order status                              |
+| `PATCH /api/orders/:id/tracking`      | Admin Only   | Add tracking info                                |
+| `POST /api/orders/:id/cancel`         | User + Admin | Cancel order (ownership verified)                |
 
 ### Testing Authentication
 
@@ -47,6 +49,7 @@ The system now includes comprehensive security features:
 ```
 
 **Guest order tracking (no headers needed):**
+
 ```bash
 GET /api/orders/number/KA-251222-5981?email=priya.sharma@email.com
 ```
@@ -61,10 +64,11 @@ GET /api/orders/number/KA-251222-5981?email=priya.sharma@email.com
    - Integrate with your authentication system
 
 2. **Update `authenticate()` middleware:**
+
 ```javascript
 const authenticate = (req, res, next) => {
   const token = req.headers.authorization?.replace('Bearer ', '');
-  
+
   try {
     const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded;
@@ -82,6 +86,7 @@ const authenticate = (req, res, next) => {
 Automatic notifications are triggered on order status changes:
 
 #### **Notification Types:**
+
 - ✅ Order Placed (pending)
 - ✅ Order Confirmed (confirmed)
 - ✅ Order Processing (processing)
@@ -90,12 +95,14 @@ Automatic notifications are triggered on order status changes:
 - ✅ Order Cancelled (cancelled)
 
 #### **Channels:**
+
 - **Email**: HTML templates with order details
 - **SMS**: Short text messages for quick updates
 
 ### Current Implementation
 
 **Console Logging (Development)**
+
 - Notifications are logged to console
 - Templates are fully populated
 - No actual emails/SMS sent
@@ -115,7 +122,7 @@ async function sendEmail(to, subject, body) {
     subject,
     html: body,
   };
-  
+
   await sgMail.send(msg);
 }
 ```
@@ -124,16 +131,13 @@ async function sendEmail(to, subject, body) {
 
 ```javascript
 const twilio = require('twilio');
-const client = twilio(
-  process.env.TWILIO_ACCOUNT_SID,
-  process.env.TWILIO_AUTH_TOKEN
-);
+const client = twilio(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
 
 async function sendSMS(phone, message) {
   await client.messages.create({
     to: phone,
     from: process.env.TWILIO_PHONE,
-    body: message
+    body: message,
   });
 }
 ```
@@ -158,6 +162,7 @@ Body: {
 ### Email Templates
 
 Templates support these placeholders:
+
 - `{customerName}` - Customer's name
 - `{orderNumber}` - Order number (e.g., KA-251222-5981)
 - `{total}` - Order total amount
@@ -178,7 +183,7 @@ Templates support these placeholders:
 SENDGRID_API_KEY=your_sendgrid_api_key
 EMAIL_FROM=orders@kalakrutianand.com
 
-# SMS Service  
+# SMS Service
 TWILIO_ACCOUNT_SID=your_twilio_account_sid
 TWILIO_AUTH_TOKEN=your_twilio_auth_token
 TWILIO_PHONE=+1234567890

@@ -44,15 +44,18 @@ export const Navigation = {
    */
   navigateTo(sectionId, updateHistory = true) {
     console.log(`🧭 Navigation.navigateTo called with: ${sectionId}`);
-    
+
     // Validate section exists
     const targetSection = document.getElementById(sectionId);
     if (!targetSection) {
       console.error(`❌ Section '${sectionId}' not found in DOM`);
-      console.log('Available sections:', Array.from(document.querySelectorAll('.section')).map(s => s.id));
+      console.log(
+        'Available sections:',
+        Array.from(document.querySelectorAll('.section')).map((s) => s.id)
+      );
       return;
     }
-    
+
     console.log(`✓ Found target section: #${sectionId}`);
 
     // Hide current section

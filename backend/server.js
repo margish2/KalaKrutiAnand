@@ -34,10 +34,12 @@ const PORT = process.env.PORT || 3001;
 // ==================== MIDDLEWARE ====================
 
 // Enable CORS for frontend
-app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    credentials: true,
+  })
+);
 
 // Parse JSON bodies
 app.use(bodyParser.json());
@@ -57,21 +59,23 @@ app.get('/health', (req, res) => {
     success: true,
     message: 'KalaKruti Anand API is running',
     timestamp: new Date().toISOString(),
-    version: '1.0.0'
+    version: '1.0.0',
   });
 });
 
 // API routes
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
-app.use('/api/inventory', inventoryRoutes);app.use('/api/orders', orderRoutes);app.use('/api/seed', seedRoutes);
+app.use('/api/inventory', inventoryRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/seed', seedRoutes);
 
 // 404 handler
 app.use((req, res) => {
   res.status(404).json({
     success: false,
     error: 'Endpoint not found',
-    path: req.path
+    path: req.path,
   });
 });
 
@@ -80,7 +84,7 @@ app.use((error, req, res, next) => {
   console.error('Error:', error);
   res.status(500).json({
     success: false,
-    error: error.message || 'Internal server error'
+    error: error.message || 'Internal server error',
   });
 });
 
