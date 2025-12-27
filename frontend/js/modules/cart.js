@@ -286,6 +286,29 @@ export const Cart = {
     console.log('🗑️ Cart cleared');
   },
 
+  // Clear entire cart (alias for clear)
+  clearCart() {
+    this.clear();
+  },
+
+  /**
+   * Get total price of all items in cart
+   * @returns {number} Total price
+   */
+  getTotal() {
+    return this.items.reduce((sum, item) => {
+      return sum + (item.price || 0) * (item.quantity || 0);
+    }, 0);
+  },
+
+  /**
+   * Get total item count in cart
+   * @returns {number} Total quantity of all items
+   */
+  getItemCount() {
+    return this.items.reduce((sum, item) => sum + (item.quantity || 0), 0);
+  },
+
   /**
    * Get cart data for checkout
    * @returns {Object} Cart data with items and totals

@@ -13,6 +13,12 @@ export const Products = {
   currentSort: 'featured',
   currentView: 'grid',
   searchQuery: '',
+  currentFilters: {
+    category: '',
+    priceRange: '',
+    search: '',
+    inStock: false,
+  },
   filters: {
     fabric: '',
     pattern: '',
@@ -148,14 +154,16 @@ export const Products = {
   // Filter products based on current filter state
   filterProducts() {
     this.filteredProducts = this.allProducts.filter((product) => {
-      // Filter by category
-      if (this.currentCategory !== 'all' && product.category !== this.currentCategory) {
+      // Filter by category (support both currentCategory and currentFilters.category)
+      const categoryFilter = this.currentFilters?.category || this.currentCategory;
+      if (categoryFilter && categoryFilter !== 'all' && product.category !== categoryFilter) {
         return false;
       }
 
-      // Filter by search query
-      if (this.searchQuery) {
-        const query = this.searchQuery.toLowerCase();
+      // Filter by search query (support both searchQuery and currentFilters.search)
+      const searchFilter = this.currentFilters?.search || this.searchQuery;
+      if (searchFilter) {
+        const query = searchFilter.toLowerCase();
         const searchableText =
           `${product.name} ${product.description} ${product.fabric} ${product.pattern} ${product.tags?.join(' ')}`.toLowerCase();
         if (!searchableText.includes(query)) {
@@ -173,14 +181,16 @@ export const Products = {
         return false;
       }
 
-      // Filter by stock
-      if (this.filters.inStock && !product.inStock) {
+      // Filter by stock (support both filters.inStock and currentFilters.inStock)
+      const inStockFilter = this.currentFilters?.inStock ?? this.filters.inStock;
+      if (inStockFilter && !product.inStock) {
         return false;
       }
 
-      // Filter by price range
-      if (this.filters.priceRange) {
-        const [min, max] = this.filters.priceRange.split('-').map(Number);
+      // Filter by price range (support both filters.priceRange and currentFilters.priceRange)
+      const priceRangeFilter = this.currentFilters?.priceRange || this.filters.priceRange;
+      if (priceRangeFilter) {
+        const [min, max] = priceRangeFilter.split('-').map(Number);
         if (max) {
           if (product.price < min || product.price > max) return false;
         } else {
@@ -211,12 +221,17 @@ export const Products = {
   },
 
   // Sort products based on current sort option
-  sortProducts() {
-    switch (this.currentSort) {
+  sortProducts(sortOption) {
+    // Support both parameter and this.currentSort
+    const sortBy = sortOption || this.currentSort;
+
+    switch (sortBy) {
       case 'price-low':
+      case 'price-asc':
         this.filteredProducts.sort((a, b) => a.price - b.price);
         break;
       case 'price-high':
+      case 'price-desc':
         this.filteredProducts.sort((a, b) => b.price - a.price);
         break;
       case 'name-asc':
@@ -239,6 +254,27 @@ export const Products = {
           return 0;
         });
     }
+  },
+
+  /**
+   * Reset all filters to default values
+   */
+  resetFilters() {
+    this.currentFilters = {
+      category: '',
+      priceRange: '',
+      search: '',
+      inStock: false,
+    };
+    this.filters = {
+      fabric: '',
+      pattern: '',
+      priceRange: '',
+      inStock: false,
+      tags: [],
+    };
+    this.currentCategory = 'all';
+    this.searchQuery = '';
   },
 
   // Update results count display
