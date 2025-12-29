@@ -128,7 +128,9 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/seed', seedRoutes);
-app.use('/api/privacy', privacyRoutes);
+
+// Apply strict rate limiting to privacy endpoints (sensitive operations)
+app.use('/api/privacy', strictLimiter, privacyRoutes);
 
 // 404 handler
 app.use((req, res) => {
