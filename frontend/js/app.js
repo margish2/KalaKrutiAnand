@@ -22,6 +22,7 @@ import { DOM } from './utils/dom.js';
 import { MobileMenu } from './utils/mobile-menu.js';
 import { enforceHTTPS } from './utils/security-config.js';
 import { Debug } from './utils/debug.js';
+import { consentManager } from './utils/consent-manager.js';
 
 /**
  * Main Application Class
@@ -58,6 +59,9 @@ class KalaKrutiApp {
 
       // Enforce HTTPS in production
       enforceHTTPS();
+
+      // Initialize consent manager and show banner if needed
+      consentManager.showBanner();
 
       // Show loading state
       this.showLoading();
