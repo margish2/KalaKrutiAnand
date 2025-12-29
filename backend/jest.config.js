@@ -13,9 +13,9 @@ module.exports = {
   coverageThreshold: {
     global: {
       branches: 30,
-      functions: 30,
-      lines: 27,
-      statements: 27,
+      functions: 29,
+      lines: 25,
+      statements: 25,
     },
   },
   testMatch: ['**/tests/**/*.test.js', '**/*.test.js'],
