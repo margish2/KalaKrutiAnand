@@ -6,6 +6,9 @@
 const express = require('express');
 const cors = require('cors');
 const bodyParser = require('body-parser');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
+const cookieParser = require('cookie-parser');
 require('dotenv').config();
 
 // Global error handlers
@@ -25,6 +28,7 @@ const categoryRoutes = require('./routes/categories');
 const inventoryRoutes = require('./routes/inventory');
 const orderRoutes = require('./routes/orders');
 const seedRoutes = require('./routes/seed');
+const privacyRoutes = require('./routes/privacy');
 console.log('✅ Routes loaded successfully');
 
 // Initialize Express app
@@ -33,6 +37,58 @@ const PORT = process.env.PORT || 3001;
 
 // ==================== MIDDLEWARE ====================
 
+// Security headers with helmet
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],
+        styleSrc: ["'self'", "'unsafe-inline'"],
+        scriptSrc: ["'self'"],
+        imgSrc: ["'self'", 'data:', 'https:'],
+        connectSrc: ["'self'"],
+        fontSrc: ["'self'"],
+        objectSrc: ["'none'"],
+        mediaSrc: ["'self'"],
+        frameSrc: ["'none'"],
+      },
+    },
+    hsts: {
+      maxAge: 31536000, // 1 year
+      includeSubDomains: true,
+      preload: true,
+    },
+    noSniff: true,
+    xssFilter: true,
+    hidePoweredBy: true,
+  })
+);
+
+// Rate limiting to prevent brute force and DDoS
+const limiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per windowMs
+  message: {
+    success: false,
+    error: 'Too many requests, please try again later.',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// Apply rate limiting to all API routes
+app.use('/api/', limiter);
+
+// Stricter rate limiting for authentication-sensitive endpoints
+const strictLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: {
+    success: false,
+    error: 'Too many attempts, please try again later.',
+  },
+});
+
 // Enable CORS for frontend
 app.use(
   cors({
@@ -40,6 +96,9 @@ app.use(
     credentials: true,
   })
 );
+
+// Parse cookies with secure settings
+app.use(cookieParser(process.env.COOKIE_SECRET || 'kalakruti-secret-key'));
 
 // Parse JSON bodies
 app.use(bodyParser.json());
@@ -69,6 +128,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/seed', seedRoutes);
+app.use('/api/privacy', privacyRoutes);
 
 // 404 handler
 app.use((req, res) => {

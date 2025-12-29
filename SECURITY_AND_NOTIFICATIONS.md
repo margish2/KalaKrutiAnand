@@ -1,8 +1,156 @@
-# Order Tracking System - Security & Notifications
+# Security, Privacy & Notifications
 
 ## Security Implementation
 
-### Authentication Middleware (`backend/middleware/auth.js`)
+### HTTPS Enforcement
+
+**Production Requirements:**
+
+- All traffic MUST use HTTPS
+- HTTP requests automatically redirected to HTTPS
+- HSTS (HTTP Strict Transport Security) enabled with 1-year max-age
+- Secure cookies with `secure` and `httpOnly` flags
+
+**Configuration:**
+
+```javascript
+// Helmet security headers
+app.use(
+  helmet({
+    hsts: {
+      maxAge: 31536000, // 1 year
+      includeSubDomains: true,
+      preload: true,
+    },
+  })
+);
+```
+
+### Content Security Policy (CSP)
+
+Implemented via Helmet.js to prevent XSS attacks:
+
+```javascript
+contentSecurityPolicy: {
+  directives: {
+    defaultSrc: ["'self'"],
+    scriptSrc: ["'self'"],
+    styleSrc: ["'self'", "'unsafe-inline'"],
+    imgSrc: ["'self'", "data:", "https:"],
+    connectSrc: ["'self'"],
+    fontSrc: ["'self'"],
+    objectSrc: ["'none'"],
+    mediaSrc: ["'self'"],
+    frameSrc: ["'none'"]
+  }
+}
+```
+
+### Rate Limiting
+
+Protection against brute force and DDoS attacks:
+
+- **General API**: 100 requests per 15 minutes per IP
+- **Sensitive endpoints**: 5 requests per 15 minutes per IP
+- Returns 429 status code when limit exceeded
+
+### Secure Cookies
+
+All cookies set with secure flags:
+
+- `httpOnly`: Prevents JavaScript access
+- `secure`: HTTPS only (production)
+- `sameSite: 'strict'`: CSRF protection
+- Signed with secret key
+
+### Payment Security (PCI Compliance)
+
+**Requirements:**
+
+- Never store full credit card numbers
+- Use payment processor tokenization (Stripe/Razorpay)
+- All payment data encrypted in transit (TLS 1.2+)
+- PCI DSS compliance through payment gateway
+- Annual security audits required for production
+
+**Implementation:**
+
+- Payment processing delegated to PCI-compliant third parties
+- Only store payment method tokens and last 4 digits
+- Transaction logs retained for 7 years (tax compliance)
+
+## Privacy & Compliance
+
+### GDPR/CCPA Compliance
+
+#### Cookie Consent Banner
+
+Displayed on first visit:
+
+- Necessary cookies (always enabled)
+- Analytics cookies (opt-in)
+- Marketing cookies (opt-in)
+- Preference cookies (opt-in)
+
+**Implementation:** `frontend/js/utils/consent-manager.js`
+
+#### Data Subject Rights
+
+**Subject Access Request (SAR):**
+
+```
+GET /api/privacy/data-export
+Headers: x-user-id, x-user-email
+```
+
+Returns all user data:
+
+- Profile information
+- Order history
+- Consent records
+- Preferences
+
+**Right to be Forgotten:**
+
+```
+DELETE /api/privacy/delete-account
+Body: { confirmEmail, reason }
+```
+
+- 30-day grace period
+- Personal data anonymized
+- Legal retention data marked separately
+- Confirmation email sent
+
+**Consent Management:**
+
+```
+POST /api/privacy/consent
+GET /api/privacy/consent/:email
+POST /api/privacy/unsubscribe
+```
+
+### Data Retention Policy
+
+| Data Type       | Retention Period        | Reason              |
+| --------------- | ----------------------- | ------------------- |
+| Order data      | 7 years                 | Tax compliance      |
+| Personal data   | Until deletion request  | GDPR requirement    |
+| Analytics       | 26 months               | Industry standard   |
+| Marketing data  | Until consent withdrawn | GDPR requirement    |
+| Payment records | 7 years                 | PCI DSS requirement |
+| Support tickets | 3 years                 | Business need       |
+| Consent logs    | Lifetime (audit trail)  | Legal requirement   |
+
+### Privacy by Design
+
+- Minimal data collection
+- Pseudonymization where possible
+- Regular data audits
+- Encryption at rest and in transit
+- Access controls and logging
+
+## Authentication Middleware (`backend/middleware/auth.js`)
 
 The system now includes comprehensive security features:
 
