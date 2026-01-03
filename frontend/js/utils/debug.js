@@ -4,16 +4,13 @@
  */
 
 export const Debug = {
-  enabled: window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1',
+  enabled: false, // Disabled debug panel
 
   // Initialize debug mode
   init() {
     if (!this.enabled) return;
 
     console.log('%c🔧 DEBUG MODE ENABLED', 'color: #ff6b6b; font-size: 16px; font-weight: bold;');
-
-    // Add debug panel to page
-    this.createDebugPanel();
 
     // Monitor performance
     this.monitorPerformance();

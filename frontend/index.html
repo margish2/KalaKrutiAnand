@@ -18,6 +18,7 @@
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/orders.css" />
     <link rel="stylesheet" href="css/consent-banner.css" />
+    <link rel="stylesheet" href="css/book-consultation.css" />
   </head>
   <body>
     <!-- Skip to main content link for accessibility -->
@@ -48,9 +49,13 @@
           <button class="nav-link" data-section="customizer" aria-label="Customize your outfit">
             Customize
           </button>
-          <a href="book-consultation.html" class="nav-link" aria-label="Book a video consultation">
-            📹 Book Consultation
-          </a>
+          <button
+            class="nav-link"
+            data-section="appointments"
+            aria-label="Book a video consultation"
+          >
+            Book Consultation
+          </button>
           <button class="nav-link" data-section="contact" aria-label="Contact us">Contact</button>
           <div class="nav-actions">
             <button class="nav-link" id="track-order-btn" aria-label="Track your order">
@@ -265,47 +270,155 @@
 
     <!-- Appointments -->
     <section id="appointments" class="section">
-      <div class="container">
-        <h1>Book Your Consultation</h1>
-        <div class="appointment-container">
-          <div class="appointment-options">
-            <div class="appointment-type">
-              <h3>Choose Consultation Type</h3>
-              <div class="radio-group">
-                <label
-                  ><input type="radio" name="appointment-type" value="store" checked /> Store
-                  Visit</label
+      <div class="booking-container">
+        <div class="booking-header">
+          <h1>📹 Book a Video Consultation</h1>
+          <p>Schedule a personalized consultation with our expert</p>
+        </div>
+
+        <!-- Consultation Type Selection -->
+        <div class="consultation-type">
+          <div class="type-card selected" id="type-general">
+            <h3>💬 General Consultation</h3>
+            <p>Discuss patterns, fabrics, designs, or any questions about our products</p>
+          </div>
+          <div class="type-card" id="type-order">
+            <h3>📦 Order Discussion</h3>
+            <p>Talk about your recent order, measurements, customizations, or concerns</p>
+          </div>
+        </div>
+
+        <div class="booking-grid">
+          <!-- Booking Form -->
+          <div class="booking-form">
+            <!-- Order Lookup (for order-related consultations) -->
+            <div class="order-lookup" id="order-lookup">
+              <h3>Enter Your Order Details</h3>
+              <div class="form-group">
+                <label for="order-id">Order ID or Email Address</label>
+                <input type="text" id="order-id" placeholder="Enter your order ID or email" />
+                <button
+                  id="find-order-btn"
+                  style="
+                    margin-top: 10px;
+                    padding: 10px 20px;
+                    background: #8d4d70;
+                    color: white;
+                    border: none;
+                    border-radius: 6px;
+                    cursor: pointer;
+                  "
                 >
-                <label
-                  ><input type="radio" name="appointment-type" value="virtual" /> Virtual
-                  Call</label
-                >
+                  Find My Order
+                </button>
+              </div>
+              <div class="order-info" id="order-info">
+                <!-- Order details will be displayed here -->
+              </div>
+            </div>
+
+            <!-- Select Date -->
+            <div class="form-section">
+              <h3>1. Select a Date</h3>
+              <div class="calendar-header">
+                <button id="prev-month">&larr;</button>
+                <span id="current-month">January 2026</span>
+                <button id="next-month">&rarr;</button>
+              </div>
+              <div id="calendar" class="calendar-grid">
+                <!-- Calendar days will be generated here -->
+              </div>
+            </div>
+
+            <!-- Select Time -->
+            <div class="form-section">
+              <h3>2. Select a Time</h3>
+              <div id="time-slots" class="time-slots">
+                <div class="time-slot disabled">Select a date first</div>
+              </div>
+            </div>
+
+            <!-- Your Information -->
+            <div class="form-section">
+              <h3>3. Your Information</h3>
+              <div class="form-group">
+                <label for="customer-name">Full Name *</label>
+                <input
+                  type="text"
+                  id="customer-name"
+                  class="form-control"
+                  required
+                  placeholder="Enter your full name"
+                />
+              </div>
+              <div class="form-group">
+                <label for="customer-email">Email Address *</label>
+                <input
+                  type="email"
+                  id="customer-email"
+                  class="form-control"
+                  required
+                  placeholder="your@email.com"
+                />
+              </div>
+              <div class="form-group">
+                <label for="customer-phone">Phone Number (Optional)</label>
+                <input
+                  type="tel"
+                  id="customer-phone"
+                  class="form-control"
+                  placeholder="+1 (555) 000-0000"
+                />
+              </div>
+              <div class="form-group">
+                <label for="customer-notes">Notes (Optional)</label>
+                <textarea
+                  id="customer-notes"
+                  class="form-control"
+                  rows="4"
+                  placeholder="Any specific questions or topics you'd like to discuss?"
+                ></textarea>
               </div>
             </div>
           </div>
-          <div class="appointment-calendar">
-            <h3>Available Slots</h3>
-            <div class="calendar-grid" id="appointment-slots"></div>
+
+          <!-- Booking Summary -->
+          <div class="booking-summary">
+            <h3>Consultation Summary</h3>
+
+            <div class="summary-item">
+              <span class="summary-label">Consultant:</span>
+              <span class="summary-value">Dr. Anand</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="summary-label">Date:</span>
+              <span class="summary-value" id="summary-date">Not selected</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="summary-label">Time:</span>
+              <span class="summary-value" id="summary-time">Not selected</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="summary-label">Duration:</span>
+              <span class="summary-value">30 minutes</span>
+            </div>
+
+            <div class="summary-item">
+              <span class="summary-label">Price:</span>
+              <span class="summary-value">Free</span>
+            </div>
+
+            <button id="book-btn" class="book-btn" disabled>Complete Booking</button>
+
+            <div id="success-message" class="success-message">
+              <h3>✅ Booking Confirmed!</h3>
+              <p>We've sent a confirmation email with the consultation link.</p>
+              <p id="consultation-link"></p>
+            </div>
           </div>
-          <form class="appointment-form" id="appointment-form">
-            <div class="form-group">
-              <label class="form-label">Name *</label>
-              <input type="text" class="form-control" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Email *</label>
-              <input type="email" class="form-control" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Phone *</label>
-              <input type="tel" class="form-control" required />
-            </div>
-            <div class="form-group">
-              <label class="form-label">Special Requirements</label>
-              <textarea class="form-control" rows="3"></textarea>
-            </div>
-            <button type="submit" class="btn btn--primary btn--full-width">Book Appointment</button>
-          </form>
         </div>
       </div>
     </section>

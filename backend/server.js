@@ -95,7 +95,7 @@ const strictLimiter = rateLimit({
 // Enable CORS for frontend
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+    origin: [process.env.FRONTEND_URL || 'http://localhost:3000', 'http://localhost:8080'],
     credentials: true,
   })
 );
@@ -181,7 +181,7 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   console.log('  - POST   /api/appointments');
   console.log('====================================');
   console.log('');
-  
+
   // Initialize WebRTC signaling server
   initSignalingServer(server);
 });
