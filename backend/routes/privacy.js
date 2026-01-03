@@ -5,14 +5,14 @@
 
 const express = require('express');
 const router = express.Router();
-const { requireAuth } = require('../middleware/auth');
+const { authenticate, optionalAuth } = require('../middleware/auth');
 const database = require('../database/database');
 
 /**
  * Subject Access Request (SAR) - Get all user data
  * GET /api/privacy/data-export
  */
-router.get('/data-export', requireAuth, async (req, res) => {
+router.get('/data-export', authenticate, async (req, res) => {
   try {
     const userId = req.headers['x-user-id'];
     const userEmail = req.headers['x-user-email'];
@@ -67,7 +67,7 @@ router.get('/data-export', requireAuth, async (req, res) => {
  * Right to be Forgotten - Delete user data
  * DELETE /api/privacy/delete-account
  */
-router.delete('/delete-account', requireAuth, async (req, res) => {
+router.delete('/delete-account', authenticate, async (req, res) => {
   try {
     const userId = req.headers['x-user-id'];
     const userEmail = req.headers['x-user-email'];

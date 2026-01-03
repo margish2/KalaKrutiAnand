@@ -23,6 +23,7 @@ import { MobileMenu } from './utils/mobile-menu.js';
 import { enforceHTTPS } from './utils/security-config.js';
 import { Debug } from './utils/debug.js';
 import { consentManager } from './utils/consent-manager.js';
+import { analytics } from './utils/analytics.js';
 
 /**
  * Main Application Class
@@ -62,6 +63,12 @@ class KalaKrutiApp {
 
       // Initialize consent manager and show banner if needed
       consentManager.showBanner();
+
+      // Initialize analytics
+      analytics.init({
+        ga4MeasurementId: 'G-XXXXXXXXXX', // Replace with your GA4 measurement ID
+        debug: window.location.hostname === 'localhost',
+      });
 
       // Show loading state
       this.showLoading();

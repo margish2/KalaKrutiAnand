@@ -5,6 +5,7 @@
 
 import { API } from '../utils/api.js';
 import { Formatter } from '../utils/formatter.js';
+import { analytics } from '../utils/analytics.js';
 
 export const Products = {
   allProducts: [],
@@ -572,6 +573,9 @@ export const Products = {
     const product = this.getProductById(productId);
     if (!product) return;
 
+    // Track analytics event
+    analytics.addToCart(product, 1);
+
     // Import Cart module dynamically to avoid circular dependency
     import('./cart.js').then(({ Cart }) => {
       Cart.addItem(product);
@@ -585,6 +589,9 @@ export const Products = {
       console.error('Product not found:', productId);
       return;
     }
+
+    // Track product view
+    analytics.productView(product);
 
     // Create modal overlay
     const modal = document.createElement('div');

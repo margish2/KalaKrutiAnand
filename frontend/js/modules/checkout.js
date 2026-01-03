@@ -11,6 +11,7 @@ import { rateLimiter } from '../utils/rate-limiter.js';
 import { notificationService } from '../services/notification-service.js';
 import { Shipping } from './shipping.js';
 import { Payment } from './payment.js';
+import { analytics } from '../utils/analytics.js';
 
 export const Checkout = {
   orderData: {
@@ -469,6 +470,9 @@ export const Checkout = {
       const { Cart } = await import('./cart.js');
       const checkoutData = Cart.getCheckoutData();
 
+      // Track begin checkout
+      analytics.beginCheckout(checkoutData.items, checkoutData.total);
+
       // Process payment first
       let paymentData = null;
       if (this.paymentMethod === 'zelle') {
@@ -525,6 +529,14 @@ export const Checkout = {
 
       // Send order confirmation notifications
       await this.sendOrderNotifications(orderDetails);
+
+      // Track purchase conversion
+      analytics.purchase({
+        orderNumber: orderDetails.orderId,
+        total: orderDetails.totals.total,
+        tax: orderDetails.totals.tax,
+        items: orderDetails.items,
+      });
 
       // Clear cart
       Cart.clear();

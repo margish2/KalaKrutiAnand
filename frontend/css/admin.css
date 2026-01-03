@@ -1269,3 +1269,114 @@
   font-weight: 500;
   transition: all 0.2s;
 }
+
+/* ================================
+   Analytics Dashboard Styles
+   ================================ */
+
+.funnel-container {
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+}
+
+.funnel-step {
+  margin-bottom: 15px;
+}
+
+.funnel-bar {
+  background: linear-gradient(90deg, #8d4d70 0%, #a55d86 100%);
+  color: white;
+  padding: 15px 20px;
+  border-radius: 6px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-width: 200px;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.funnel-bar:hover {
+  transform: translateX(5px);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.funnel-label {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.funnel-value {
+  font-weight: 700;
+  font-size: 18px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.traffic-source {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  background: #f9fafb;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  border-left: 4px solid #8d4d70;
+}
+
+.traffic-label {
+  font-weight: 500;
+  color: #374151;
+}
+
+.traffic-value {
+  font-weight: 700;
+  font-size: 18px;
+  color: #8d4d70;
+}
+
+.report-label {
+  font-size: 12px;
+  color: #6b7280;
+  display: block;
+  margin-top: 5px;
+}
+
+.date-range-filter {
+  display: flex;
+  gap: 15px;
+  align-items: flex-end;
+  padding: 20px;
+  background: white;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.date-range-filter label {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.date-range-filter label span {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.date-input {
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  min-width: 150px;
+}
+
+.date-input:focus {
+  outline: none;
+  border-color: #8d4d70;
+  box-shadow: 0 0 0 3px rgba(141, 77, 112, 0.1);
+}
