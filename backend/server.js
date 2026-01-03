@@ -29,6 +29,7 @@ const inventoryRoutes = require('./routes/inventory');
 const orderRoutes = require('./routes/orders');
 const seedRoutes = require('./routes/seed');
 const privacyRoutes = require('./routes/privacy');
+const analyticsRoutes = require('./routes/analytics');
 console.log('✅ Routes loaded successfully');
 
 // Initialize Express app
@@ -128,6 +129,7 @@ app.use('/api/categories', categoryRoutes);
 app.use('/api/inventory', inventoryRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/seed', seedRoutes);
+app.use('/api/analytics', analyticsRoutes);
 
 // Apply strict rate limiting to privacy endpoints (sensitive operations)
 app.use('/api/privacy', strictLimiter, privacyRoutes);
