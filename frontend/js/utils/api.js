@@ -526,4 +526,50 @@ export const API = {
       throw new Error('Backend required for updating orders');
     }
   },
+
+  /**
+   * Get analytics dashboard metrics
+   * @param {string} startDate - Start date (YYYY-MM-DD)
+   * @param {string} endDate - End date (YYYY-MM-DD)
+   * @returns {Promise<Object>} Analytics metrics
+   */
+  async getAnalyticsDashboard(startDate = null, endDate = null) {
+    if (this.useBackend) {
+      const params = {};
+      if (startDate) params.startDate = startDate;
+      if (endDate) params.endDate = endDate;
+      const response = await this.get('analytics/dashboard', params);
+      return response.data || response;
+    } else {
+      throw new Error('Backend required for analytics');
+    }
+  },
+
+  /**
+   * Get product analytics
+   * @param {number} limit - Number of products to return
+   * @returns {Promise<Array>} Product analytics data
+   */
+  async getProductAnalytics(limit = 10) {
+    if (this.useBackend) {
+      const response = await this.get('analytics/products', { limit });
+      return response.data || response;
+    } else {
+      throw new Error('Backend required for analytics');
+    }
+  },
+
+  /**
+   * Get sales analytics by period
+   * @param {string} period - Period (day, week, month)
+   * @returns {Promise<Array>} Sales by period
+   */
+  async getSalesAnalytics(period = 'day') {
+    if (this.useBackend) {
+      const response = await this.get('analytics/sales', { period });
+      return response.data || response;
+    } else {
+      throw new Error('Backend required for analytics');
+    }
+  },
 };

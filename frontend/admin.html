@@ -17,8 +17,9 @@
 
       <nav class="sidebar-nav">
         <a href="#dashboard" class="nav-item active" data-section="dashboard"> 📊 Dashboard </a>
+        <a href="#analytics" class="nav-item" data-section="analytics"> 📈 Analytics </a>
         <a href="#products" class="nav-item" data-section="products"> 🛍️ Products </a>
-        <a href="#reports" class="nav-item" data-section="reports"> 📈 Reports </a>
+        <a href="#reports" class="nav-item" data-section="reports"> 📋 Reports </a>
         <a href="#orders" class="nav-item" data-section="orders"> 📦 Orders </a>
         <a href="#payments" class="nav-item" data-section="payments"> 💳 Payments </a>
         <a href="#settings" class="nav-item" data-section="settings"> ⚙️ Settings </a>
@@ -62,6 +63,127 @@
             <div class="stat-card">
               <h3>Out of Stock</h3>
               <p class="stat-value" id="stat-outofstock">0</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="section-analytics" class="admin-section">
+          <h2>Analytics Dashboard</h2>
+
+          <!-- Date Range Filter -->
+          <div class="date-range-filter">
+            <label>
+              <span>From:</span>
+              <input type="date" id="analytics-date-from" class="date-input" />
+            </label>
+            <label>
+              <span>To:</span>
+              <input type="date" id="analytics-date-to" class="date-input" />
+            </label>
+            <button id="apply-analytics-filter" class="btn-primary">Apply</button>
+            <button id="refresh-analytics" class="btn-secondary">🔄 Refresh</button>
+          </div>
+
+          <!-- Overview Metrics -->
+          <div class="report-grid" style="margin-top: 20px">
+            <div class="report-card">
+              <h3>👁️ Total Views</h3>
+              <p class="report-value" id="analytics-total-views">0</p>
+              <span class="report-label">Page Views</span>
+            </div>
+            <div class="report-card">
+              <h3>👥 Unique Visitors</h3>
+              <p class="report-value" id="analytics-unique-users">0</p>
+              <span class="report-label">Sessions</span>
+            </div>
+            <div class="report-card">
+              <h3>🛒 Cart Additions</h3>
+              <p class="report-value" id="analytics-cart-adds">0</p>
+              <span class="report-label">Add to Cart Events</span>
+            </div>
+            <div class="report-card">
+              <h3>💰 Conversions</h3>
+              <p class="report-value" id="analytics-conversions">0</p>
+              <span class="report-change positive" id="analytics-conversion-rate">0%</span>
+            </div>
+          </div>
+
+          <!-- Conversion Funnel -->
+          <div class="report-chart-section" style="margin-top: 30px">
+            <h3>Conversion Funnel</h3>
+            <div class="funnel-container" id="conversion-funnel">
+              <div class="funnel-step">
+                <div class="funnel-bar" style="width: 100%" id="funnel-views">
+                  <span class="funnel-label">Product Views</span>
+                  <span class="funnel-value">0</span>
+                </div>
+              </div>
+              <div class="funnel-step">
+                <div class="funnel-bar" style="width: 75%" id="funnel-cart">
+                  <span class="funnel-label">Add to Cart</span>
+                  <span class="funnel-value">0</span>
+                </div>
+              </div>
+              <div class="funnel-step">
+                <div class="funnel-bar" style="width: 50%" id="funnel-checkout">
+                  <span class="funnel-label">Begin Checkout</span>
+                  <span class="funnel-value">0</span>
+                </div>
+              </div>
+              <div class="funnel-step">
+                <div class="funnel-bar" style="width: 25%" id="funnel-purchase">
+                  <span class="funnel-label">Purchase</span>
+                  <span class="funnel-value">0</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Most Viewed Products -->
+          <div class="report-chart-section" style="margin-top: 30px">
+            <h3>Most Viewed Products</h3>
+            <div class="chart-container">
+              <table class="report-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Views</th>
+                    <th>Cart Adds</th>
+                    <th>Conversion Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="analytics-top-products">
+                  <tr>
+                    <td colspan="4" class="no-data">Loading analytics data...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Traffic Sources -->
+          <div class="report-chart-section" style="margin-top: 30px">
+            <h3>Traffic Sources</h3>
+            <div class="chart-container">
+              <div id="traffic-sources-chart" class="pie-chart">
+                <div class="traffic-source">
+                  <span class="traffic-label">Direct</span>
+                  <span class="traffic-value" id="traffic-direct">0</span>
+                </div>
+                <div class="traffic-source">
+                  <span class="traffic-label">Referral</span>
+                  <span class="traffic-value" id="traffic-referral">0</span>
+                </div>
+                <div class="traffic-source">
+                  <span class="traffic-label">Social</span>
+                  <span class="traffic-value" id="traffic-social">0</span>
+                </div>
+                <div class="traffic-source">
+                  <span class="traffic-label">Search</span>
+                  <span class="traffic-value" id="traffic-search">0</span>
+                </div>
+              </div>
             </div>
           </div>
         </section>

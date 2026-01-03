@@ -267,6 +267,7 @@ const Admin = {
     // Update page title and buttons
     const titles = {
       dashboard: 'Dashboard',
+      analytics: 'Analytics Dashboard',
       products: 'Products Management',
       reports: 'Reports & Analytics',
       orders: 'Orders Management',
@@ -278,6 +279,11 @@ const Admin = {
     // Show/hide add product button
     const addBtn = document.getElementById('add-product-btn');
     addBtn.style.display = section === 'products' ? 'block' : 'none';
+
+    // Load analytics if switching to analytics
+    if (section === 'analytics') {
+      this.loadAnalytics();
+    }
 
     // Load report data if switching to reports
     if (section === 'reports') {
@@ -1495,6 +1501,171 @@ const Admin = {
     }
 
     this.renderPaymentsTable(filtered);
+  },
+
+  // ==========================================
+  // ANALYTICS METHODS
+  // ==========================================
+
+  /**
+   * Load analytics data
+   */
+  async loadAnalytics() {
+    try {
+      // Set default date range (last 30 days)
+      const toDate = new Date();
+      const fromDate = new Date();
+      fromDate.setDate(fromDate.getDate() - 30);
+
+      // Set date inputs
+      document.getElementById('analytics-date-from').value = fromDate.toISOString().split('T')[0];
+      document.getElementById('analytics-date-to').value = toDate.toISOString().split('T')[0];
+
+      // Setup event listeners for analytics
+      this.setupAnalyticsListeners();
+
+      // Load analytics data
+      await this.updateAnalyticsData();
+    } catch (error) {
+      console.error('Failed to load analytics:', error);
+    }
+  },
+
+  /**
+   * Setup analytics event listeners
+   */
+  setupAnalyticsListeners() {
+    const applyBtn = document.getElementById('apply-analytics-filter');
+    const refreshBtn = document.getElementById('refresh-analytics');
+
+    if (applyBtn) {
+      applyBtn.addEventListener('click', () => this.updateAnalyticsData());
+    }
+
+    if (refreshBtn) {
+      refreshBtn.addEventListener('click', () => this.updateAnalyticsData());
+    }
+  },
+
+  /**
+   * Update analytics data from API
+   */
+  async updateAnalyticsData() {
+    try {
+      const fromDate = document.getElementById('analytics-date-from').value;
+      const toDate = document.getElementById('analytics-date-to').value;
+
+      // Get dashboard metrics
+      const dashboardData = await API.getAnalyticsDashboard(fromDate, toDate);
+
+      // Get product analytics
+      const productData = await API.getProductAnalytics(10);
+
+      // Update UI
+      this.updateAnalyticsMetrics(dashboardData);
+      this.updateConversionFunnel(dashboardData);
+      this.updateTopProducts(productData);
+      this.updateTrafficSources(dashboardData);
+    } catch (error) {
+      console.error('Failed to update analytics:', error);
+      // Show error message
+      document.getElementById('analytics-total-views').textContent = 'Error';
+    }
+  },
+
+  /**
+   * Update analytics metrics cards
+   */
+  updateAnalyticsMetrics(data) {
+    // Total views
+    document.getElementById('analytics-total-views').textContent = data.totalEvents || 0;
+
+    // Unique users
+    document.getElementById('analytics-unique-users').textContent = data.uniqueUsers || 0;
+
+    // Cart additions
+    const cartAdds = data.eventsByType?.addToCart || 0;
+    document.getElementById('analytics-cart-adds').textContent = cartAdds;
+
+    // Conversions
+    const conversions = data.eventsByType?.purchase || 0;
+    document.getElementById('analytics-conversions').textContent = conversions;
+
+    // Conversion rate
+    const conversionRate =
+      data.totalEvents > 0 ? ((conversions / data.totalEvents) * 100).toFixed(2) : '0.00';
+    document.getElementById('analytics-conversion-rate').textContent = `${conversionRate}% rate`;
+  },
+
+  /**
+   * Update conversion funnel visualization
+   */
+  updateConversionFunnel(data) {
+    const views = data.eventsByType?.productView || 0;
+    const cartAdds = data.eventsByType?.addToCart || 0;
+    const checkouts = data.eventsByType?.beginCheckout || 0;
+    const purchases = data.eventsByType?.purchase || 0;
+
+    // Update values
+    document.querySelector('#funnel-views .funnel-value').textContent = views;
+    document.querySelector('#funnel-cart .funnel-value').textContent = cartAdds;
+    document.querySelector('#funnel-checkout .funnel-value').textContent = checkouts;
+    document.querySelector('#funnel-purchase .funnel-value').textContent = purchases;
+
+    // Update bar widths (percentage of views)
+    const viewsEl = document.getElementById('funnel-views');
+    const cartEl = document.getElementById('funnel-cart');
+    const checkoutEl = document.getElementById('funnel-checkout');
+    const purchaseEl = document.getElementById('funnel-purchase');
+
+    if (views > 0) {
+      viewsEl.style.width = '100%';
+      cartEl.style.width = `${(cartAdds / views) * 100}%`;
+      checkoutEl.style.width = `${(checkouts / views) * 100}%`;
+      purchaseEl.style.width = `${(purchases / views) * 100}%`;
+    }
+  },
+
+  /**
+   * Update top products table
+   */
+  updateTopProducts(products) {
+    const tbody = document.getElementById('analytics-top-products');
+
+    if (!products || products.length === 0) {
+      tbody.innerHTML = '<tr><td colspan="4" class="no-data">No product data available</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = products
+      .map((product) => {
+        const conversionRate =
+          product.views > 0 ? ((product.cartAdds / product.views) * 100).toFixed(2) : '0.00';
+
+        return `
+        <tr>
+          <td>${product.productId || 'Unknown'}</td>
+          <td>${product.views || 0}</td>
+          <td>${product.cartAdds || 0}</td>
+          <td>${conversionRate}%</td>
+        </tr>
+      `;
+      })
+      .join('');
+  },
+
+  /**
+   * Update traffic sources
+   */
+  updateTrafficSources(data) {
+    // For now, display session count as direct traffic
+    // In production, this would come from UTM parameters or referrers
+    const sessions = data.totalSessions || 0;
+
+    document.getElementById('traffic-direct').textContent = sessions;
+    document.getElementById('traffic-referral').textContent = '0';
+    document.getElementById('traffic-social').textContent = '0';
+    document.getElementById('traffic-search').textContent = '0';
   },
 };
 
