@@ -30,6 +30,8 @@ const orderRoutes = require('./routes/orders');
 const seedRoutes = require('./routes/seed');
 const privacyRoutes = require('./routes/privacy');
 const analyticsRoutes = require('./routes/analytics');
+const appointmentsRoutes = require('./routes/appointments');
+const { initSignalingServer } = require('./signaling/signaling-server');
 console.log('✅ Routes loaded successfully');
 
 // Initialize Express app
@@ -130,6 +132,7 @@ app.use('/api/inventory', inventoryRoutes);
 app.use('/api/orders', orderRoutes);
 app.use('/api/seed', seedRoutes);
 app.use('/api/analytics', analyticsRoutes);
+app.use('/api/appointments', appointmentsRoutes);
 
 // Apply strict rate limiting to privacy endpoints (sensitive operations)
 app.use('/api/privacy', strictLimiter, privacyRoutes);
@@ -174,8 +177,13 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   console.log('  - GET    /api/orders');
   console.log('  - POST   /api/orders');
   console.log('  - GET    /api/orders/:id');
+  console.log('  - GET    /api/appointments');
+  console.log('  - POST   /api/appointments');
   console.log('====================================');
   console.log('');
+  
+  // Initialize WebRTC signaling server
+  initSignalingServer(server);
 });
 
 server.on('error', (error) => {
