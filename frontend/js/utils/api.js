@@ -572,4 +572,61 @@ export const API = {
       throw new Error('Backend required for analytics');
     }
   },
+
+  /**
+   * Get all appointments
+   * @param {Object} filters - Filter options
+   * @returns {Promise<Array>} List of appointments
+   */
+  async getAppointments(filters = {}) {
+    if (this.useBackend) {
+      const response = await this.get('appointments', filters);
+      return response.data || response;
+    } else {
+      throw new Error('Backend required for appointments');
+    }
+  },
+
+  /**
+   * Get appointment by ID
+   * @param {string} appointmentId - Appointment ID
+   * @returns {Promise<Object>} Appointment details
+   */
+  async getAppointment(appointmentId) {
+    if (this.useBackend) {
+      const response = await this.get(`appointments/${appointmentId}`);
+      return response.data || response;
+    } else {
+      throw new Error('Backend required for appointments');
+    }
+  },
+
+  /**
+   * Update appointment status
+   * @param {string} appointmentId - Appointment ID
+   * @param {Object} updates - Update data
+   * @returns {Promise<Object>} Updated appointment
+   */
+  async updateAppointment(appointmentId, updates) {
+    if (this.useBackend) {
+      const response = await this.patch(`appointments/${appointmentId}`, updates);
+      return response.data || response;
+    } else {
+      throw new Error('Backend required for appointments');
+    }
+  },
+
+  /**
+   * Cancel appointment
+   * @param {string} appointmentId - Appointment ID
+   * @returns {Promise<Object>} Cancellation result
+   */
+  async cancelAppointment(appointmentId) {
+    if (this.useBackend) {
+      const response = await this.delete(`appointments/${appointmentId}`);
+      return response.data || response;
+    } else {
+      throw new Error('Backend required for appointments');
+    }
+  },
 };
