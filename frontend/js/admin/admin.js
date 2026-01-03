@@ -12,6 +12,7 @@ const Admin = {
   currentOrderId: null,
   currentPayments: [],
   currentPaymentId: null,
+  currentAppointments: [],
 
   // Initialize admin panel
   async init() {
@@ -193,6 +194,23 @@ const Admin = {
     document.getElementById('payment-search')?.addEventListener('input', () => {
       this.filterPayments();
     });
+
+    // Appointments section event listeners
+    document.getElementById('appointment-status-filter')?.addEventListener('change', () => {
+      this.loadAppointments();
+    });
+
+    document.getElementById('appointment-date-filter')?.addEventListener('change', () => {
+      this.loadAppointments();
+    });
+
+    document.getElementById('appointment-search')?.addEventListener('input', () => {
+      this.loadAppointments();
+    });
+
+    document.getElementById('refresh-appointments')?.addEventListener('click', () => {
+      this.loadAppointments();
+    });
   },
 
   // Update notification message based on type
@@ -272,6 +290,7 @@ const Admin = {
       reports: 'Reports & Analytics',
       orders: 'Orders Management',
       payments: 'Payment Verification',
+      appointments: 'Consultations Management',
       settings: 'Settings',
     };
     document.getElementById('page-title').textContent = titles[section] || section;
@@ -298,6 +317,11 @@ const Admin = {
     // Load payments if switching to payments
     if (section === 'payments') {
       this.loadPayments();
+    }
+
+    // Load appointments if switching to appointments
+    if (section === 'appointments') {
+      this.loadAppointments();
     }
   },
 
@@ -1666,6 +1690,276 @@ const Admin = {
     document.getElementById('traffic-referral').textContent = '0';
     document.getElementById('traffic-social').textContent = '0';
     document.getElementById('traffic-search').textContent = '0';
+  },
+
+  // ========== Appointments Management ==========
+
+  // Load appointments with optional filters
+  async loadAppointments() {
+    try {
+      const statusFilter = document.getElementById('appointment-status-filter').value;
+      const dateFilter = document.getElementById('appointment-date-filter').value;
+      const searchQuery = document.getElementById('appointment-search').value.trim();
+
+      const filters = {};
+
+      if (statusFilter !== 'all') {
+        filters.status = statusFilter;
+      }
+
+      // Apply date filtering
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      if (dateFilter === 'today') {
+        filters.date = today.toISOString().split('T')[0];
+      } else if (dateFilter === 'upcoming') {
+        filters.startDate = today.toISOString().split('T')[0];
+      } else if (dateFilter === 'past') {
+        filters.endDate = today.toISOString().split('T')[0];
+      }
+
+      const appointments = await API.getAppointments(filters);
+      this.currentAppointments = appointments;
+
+      // Apply search filter on client side
+      if (searchQuery) {
+        this.currentAppointments = this.currentAppointments.filter(
+          (apt) =>
+            apt.customerName.toLowerCase().includes(searchQuery.toLowerCase()) ||
+            apt.customerEmail.toLowerCase().includes(searchQuery.toLowerCase())
+        );
+      }
+
+      this.renderAppointmentsTable();
+      this.updateAppointmentStats();
+    } catch (error) {
+      console.error('Failed to load appointments:', error);
+      alert('Failed to load appointments. Please try again.');
+    }
+  },
+
+  // Render appointments table
+  renderAppointmentsTable() {
+    const tbody = document.getElementById('appointments-table');
+
+    if (!this.currentAppointments || this.currentAppointments.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="6" style="text-align: center; padding: 2rem;">
+            No appointments found
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = this.currentAppointments
+      .map((appointment) => {
+        const dateTime = new Date(appointment.date + 'T' + appointment.time);
+        const statusClass = {
+          scheduled: 'badge-info',
+          completed: 'badge-success',
+          cancelled: 'badge-danger',
+          'no-show': 'badge-warning',
+        }[appointment.status] || 'badge-secondary';
+
+        const isToday = this.isToday(dateTime);
+        const isPast = dateTime < new Date();
+
+        return `
+          <tr>
+            <td>
+              ${dateTime.toLocaleDateString('en-US', { 
+                weekday: 'short', 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+              })}
+              <br>
+              <small style="color: #666;">${dateTime.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+              })}</small>
+            </td>
+            <td>${appointment.customerName}</td>
+            <td>
+              ${appointment.customerEmail}
+              <br>
+              <small style="color: #666;">${appointment.customerPhone || 'N/A'}</small>
+            </td>
+            <td>30 minutes</td>
+            <td>
+              <span class="badge ${statusClass}">
+                ${appointment.status}
+              </span>
+            </td>
+            <td>
+              <button 
+                class="btn-sm" 
+                onclick="Admin.viewAppointmentDetails('${appointment.id}')"
+                title="View Details"
+              >
+                👁️ View
+              </button>
+              ${
+                isToday && appointment.status === 'scheduled'
+                  ? `
+                <button 
+                  class="btn-sm btn-primary" 
+                  onclick="Admin.joinVideoCall('${appointment.id}', '${appointment.roomId}', '${appointment.customerName}')"
+                  title="Join Video Call"
+                >
+                  📹 Join
+                </button>
+              `
+                  : ''
+              }
+              ${
+                appointment.status === 'scheduled' && !isPast
+                  ? `
+                <button 
+                  class="btn-sm btn-success" 
+                  onclick="Admin.updateAppointmentStatus('${appointment.id}', 'completed')"
+                  title="Mark as Completed"
+                >
+                  ✓
+                </button>
+                <button 
+                  class="btn-sm btn-danger" 
+                  onclick="Admin.cancelAppointment('${appointment.id}')"
+                  title="Cancel Appointment"
+                >
+                  ✗
+                </button>
+              `
+                  : ''
+              }
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+  },
+
+  // Update appointment statistics
+  updateAppointmentStats() {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const todayEnd = new Date(today);
+    todayEnd.setHours(23, 59, 59, 999);
+
+    const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+    const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59, 999);
+
+    const stats = {
+      today: 0,
+      upcoming: 0,
+      completed: 0,
+      month: 0,
+    };
+
+    this.currentAppointments.forEach((apt) => {
+      const aptDate = new Date(apt.date + 'T' + apt.time);
+
+      // Today's appointments
+      if (aptDate >= today && aptDate <= todayEnd) {
+        stats.today++;
+      }
+
+      // Upcoming appointments (scheduled and future)
+      if (apt.status === 'scheduled' && aptDate >= today) {
+        stats.upcoming++;
+      }
+
+      // Completed appointments
+      if (apt.status === 'completed') {
+        stats.completed++;
+      }
+
+      // This month's appointments
+      if (aptDate >= monthStart && aptDate <= monthEnd) {
+        stats.month++;
+      }
+    });
+
+    document.getElementById('appointments-today').textContent = stats.today;
+    document.getElementById('appointments-upcoming').textContent = stats.upcoming;
+    document.getElementById('appointments-completed').textContent = stats.completed;
+    document.getElementById('appointments-month').textContent = stats.month;
+  },
+
+  // Check if date is today
+  isToday(date) {
+    const today = new Date();
+    return (
+      date.getDate() === today.getDate() &&
+      date.getMonth() === today.getMonth() &&
+      date.getFullYear() === today.getFullYear()
+    );
+  },
+
+  // View appointment details
+  async viewAppointmentDetails(appointmentId) {
+    try {
+      const appointment = await API.getAppointment(appointmentId);
+      const dateTime = new Date(appointment.date + 'T' + appointment.time);
+
+      alert(`
+Appointment Details
+─────────────────────
+ID: ${appointment.id}
+Customer: ${appointment.customerName}
+Email: ${appointment.customerEmail}
+Phone: ${appointment.customerPhone || 'N/A'}
+Date & Time: ${dateTime.toLocaleString()}
+Duration: 30 minutes
+Status: ${appointment.status}
+Staff: ${appointment.staffId}
+Room ID: ${appointment.roomId}
+
+Notes:
+${appointment.notes || 'No notes provided'}
+      `);
+    } catch (error) {
+      console.error('Failed to load appointment details:', error);
+      alert('Failed to load appointment details. Please try again.');
+    }
+  },
+
+  // Join video consultation call
+  joinVideoCall(appointmentId, roomId, customerName) {
+    const url = `video-consultation.html?room=${roomId}&appointment=${appointmentId}&name=Staff&role=staff`;
+    window.open(url, '_blank', 'width=1280,height=720');
+  },
+
+  // Cancel appointment
+  async cancelAppointment(appointmentId) {
+    if (!confirm('Are you sure you want to cancel this appointment?')) {
+      return;
+    }
+
+    try {
+      await API.cancelAppointment(appointmentId);
+      alert('Appointment cancelled successfully!');
+      this.loadAppointments();
+    } catch (error) {
+      console.error('Failed to cancel appointment:', error);
+      alert('Failed to cancel appointment. Please try again.');
+    }
+  },
+
+  // Update appointment status
+  async updateAppointmentStatus(appointmentId, status) {
+    try {
+      await API.updateAppointment(appointmentId, { status });
+      alert(`Appointment marked as ${status}!`);
+      this.loadAppointments();
+    } catch (error) {
+      console.error('Failed to update appointment:', error);
+      alert('Failed to update appointment status. Please try again.');
+    }
   },
 };
 

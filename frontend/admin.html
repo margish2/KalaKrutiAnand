@@ -22,6 +22,7 @@
         <a href="#reports" class="nav-item" data-section="reports"> 📋 Reports </a>
         <a href="#orders" class="nav-item" data-section="orders"> 📦 Orders </a>
         <a href="#payments" class="nav-item" data-section="payments"> 💳 Payments </a>
+        <a href="#appointments" class="nav-item" data-section="appointments"> 📹 Consultations </a>
         <a href="#settings" class="nav-item" data-section="settings"> ⚙️ Settings </a>
       </nav>
 
@@ -884,6 +885,79 @@
             </div>
           </div>
         </div>
+
+        <!-- Appointments/Consultations Section -->
+        <section id="section-appointments" class="admin-section">
+          <h2>📹 Video Consultations</h2>
+
+          <!-- Appointment Filters -->
+          <div class="appointments-filters">
+            <div class="filter-group">
+              <label>Status:</label>
+              <select id="appointment-status-filter">
+                <option value="">All Appointments</option>
+                <option value="scheduled">Scheduled</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+                <option value="no-show">No-show</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>Date:</label>
+              <select id="appointment-date-filter">
+                <option value="">All Dates</option>
+                <option value="today">Today</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="past">Past</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <input type="text" id="appointment-search" placeholder="Search by customer..." />
+            </div>
+            <button id="refresh-appointments" class="btn-secondary">🔄 Refresh</button>
+          </div>
+
+          <!-- Appointment Stats -->
+          <div class="stats-grid" style="margin-top: 20px;">
+            <div class="stat-card">
+              <h3>Today's Consultations</h3>
+              <p class="stat-value" id="appointments-today">0</p>
+            </div>
+            <div class="stat-card">
+              <h3>Upcoming</h3>
+              <p class="stat-value" id="appointments-upcoming">0</p>
+            </div>
+            <div class="stat-card">
+              <h3>Completed</h3>
+              <p class="stat-value" id="appointments-completed">0</p>
+            </div>
+            <div class="stat-card">
+              <h3>Total This Month</h3>
+              <p class="stat-value" id="appointments-month">0</p>
+            </div>
+          </div>
+
+          <!-- Appointments Table -->
+          <div class="table-container" style="margin-top: 30px;">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Date & Time</th>
+                  <th>Customer</th>
+                  <th>Contact</th>
+                  <th>Duration</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="appointments-table">
+                <tr>
+                  <td colspan="6" class="no-data">Loading appointments...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
 
         <!-- Settings Section (Placeholder) -->
         <section id="section-settings" class="admin-section">

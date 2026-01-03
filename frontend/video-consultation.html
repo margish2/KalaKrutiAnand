@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Video Consultation - KalaKruti Anand</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/video-call.css" />
+  </head>
+  <body>
+    <!-- Video Call Container -->
+    <div class="video-call-container">
+      <!-- Header -->
+      <div class="video-call-header">
+        <div class="call-info">
+          <h2>Video Consultation</h2>
+          <p id="call-status">Connecting...</p>
+        </div>
+        <div class="call-timer">
+          <span id="call-duration">00:00</span>
+        </div>
+      </div>
+
+      <!-- Video Grid -->
+      <div class="video-grid">
+        <!-- Remote Videos -->
+        <div id="remote-videos" class="remote-videos">
+          <!-- Remote video elements will be added here dynamically -->
+        </div>
+
+        <!-- Local Video -->
+        <div class="local-video-container">
+          <video id="local-video" autoplay muted playsinline></video>
+          <div class="local-video-label">You</div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="video-controls">
+        <button id="toggle-audio" class="control-btn active" title="Mute">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/>
+            <path d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/>
+          </svg>
+          <span>Mute</span>
+        </button>
+
+        <button id="toggle-video" class="control-btn active" title="Turn off camera">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+          </svg>
+          <span>Stop Video</span>
+        </button>
+
+        <button id="end-call" class="control-btn end-call-btn" title="End call">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08c-.18-.17-.29-.42-.29-.7 0-.28.11-.53.29-.71C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28-.79-.74-1.68-1.36-2.66-1.85-.33-.16-.56-.5-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/>
+          </svg>
+          <span>End Call</span>
+        </button>
+
+        <button id="toggle-chat" class="control-btn" title="Toggle chat">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
+          </svg>
+          <span>Chat</span>
+        </button>
+      </div>
+
+      <!-- Chat Panel -->
+      <div id="chat-panel" class="chat-panel">
+        <div class="chat-header">
+          <h3>Chat</h3>
+          <button id="close-chat" class="close-chat-btn">×</button>
+        </div>
+        <div id="chat-messages" class="chat-messages">
+          <!-- Chat messages will appear here -->
+        </div>
+        <div class="chat-input-container">
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="Type a message..."
+            maxlength="500"
+          />
+          <button id="send-message" class="send-btn">Send</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Consent Modal -->
+    <div id="consent-modal" class="modal active">
+      <div class="modal-content">
+        <h2>Video Consultation Consent</h2>
+        <div class="consent-text">
+          <p><strong>Before joining this video consultation, please review and agree to the following:</strong></p>
+          
+          <h3>Privacy & Data Protection</h3>
+          <ul>
+            <li>This consultation will be conducted over a secure peer-to-peer connection</li>
+            <li>Video and audio are not recorded unless explicitly stated</li>
+            <li>Your personal information will be handled in accordance with GDPR/CCPA</li>
+            <li>We will only collect necessary information for the consultation</li>
+          </ul>
+
+          <h3>Camera & Microphone Access</h3>
+          <ul>
+            <li>We require access to your camera and microphone</li>
+            <li>You can turn off your camera or mute your microphone at any time</li>
+            <li>Access will only be used for this consultation</li>
+          </ul>
+
+          <h3>Best Practices</h3>
+          <ul>
+            <li>Find a quiet, private space for the consultation</li>
+            <li>Ensure good lighting and stable internet connection</li>
+            <li>Use headphones for better audio quality</li>
+            <li>Test your equipment before the scheduled time</li>
+          </ul>
+
+          <div class="consent-checkbox">
+            <input type="checkbox" id="consent-agree" />
+            <label for="consent-agree">
+              I have read and agree to the above terms and consent to this video consultation
+            </label>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button id="consent-cancel" class="btn-secondary">Cancel</button>
+          <button id="consent-accept" class="btn-primary" disabled>Accept & Join</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module">
+      import VideoCall from './js/modules/video-call.js';
+
+      // Get room info from URL parameters
+      const urlParams = new URLSearchParams(window.location.search);
+      const roomId = urlParams.get('room');
+      const appointmentId = urlParams.get('appointment');
+      const userName = urlParams.get('name') || 'Guest';
+      const role = urlParams.get('role') || 'customer';
+
+      if (!roomId) {
+        alert('Invalid consultation link. Please use the link provided in your appointment confirmation.');
+        window.location.href = '/';
+      }
+
+      // Consent handling
+      const consentModal = document.getElementById('consent-modal');
+      const consentCheckbox = document.getElementById('consent-agree');
+      const consentAccept = document.getElementById('consent-accept');
+      const consentCancel = document.getElementById('consent-cancel');
+
+      consentCheckbox.addEventListener('change', () => {
+        consentAccept.disabled = !consentCheckbox.checked;
+      });
+
+      consentCancel.addEventListener('click', () => {
+        window.location.href = '/';
+      });
+
+      consentAccept.addEventListener('click', async () => {
+        consentModal.classList.remove('active');
+        await initializeCall();
+      });
+
+      // Initialize call
+      let callStartTime = null;
+      let durationInterval = null;
+
+      async function initializeCall() {
+        try {
+          document.getElementById('call-status').textContent = 'Connecting...';
+
+          await VideoCall.init({
+            roomId,
+            userId: `user_${Date.now()}`,
+            userName,
+            role,
+            socketUrl: 'http://localhost:3001',
+          });
+
+          document.getElementById('call-status').textContent = 'Connected';
+          
+          // Start call timer
+          callStartTime = Date.now();
+          durationInterval = setInterval(updateCallDuration, 1000);
+
+        } catch (error) {
+          console.error('Failed to initialize call:', error);
+          document.getElementById('call-status').textContent = 'Connection failed';
+          alert('Failed to connect. Please check your camera/microphone permissions.');
+        }
+      }
+
+      // Update call duration
+      function updateCallDuration() {
+        if (!callStartTime) return;
+        
+        const elapsed = Math.floor((Date.now() - callStartTime) / 1000);
+        const minutes = Math.floor(elapsed / 60);
+        const seconds = elapsed % 60;
+        
+        document.getElementById('call-duration').textContent = 
+          `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      }
+
+      // Control buttons
+      const toggleAudioBtn = document.getElementById('toggle-audio');
+      const toggleVideoBtn = document.getElementById('toggle-video');
+      const endCallBtn = document.getElementById('end-call');
+      const toggleChatBtn = document.getElementById('toggle-chat');
+      const closeChatBtn = document.getElementById('close-chat');
+
+      toggleAudioBtn.addEventListener('click', () => {
+        const isEnabled = VideoCall.toggleAudio();
+        toggleAudioBtn.classList.toggle('active', isEnabled);
+        toggleAudioBtn.querySelector('span').textContent = isEnabled ? 'Mute' : 'Unmute';
+      });
+
+      toggleVideoBtn.addEventListener('click', () => {
+        const isEnabled = VideoCall.toggleVideo();
+        toggleVideoBtn.classList.toggle('active', isEnabled);
+        toggleVideoBtn.querySelector('span').textContent = isEnabled ? 'Stop Video' : 'Start Video';
+      });
+
+      endCallBtn.addEventListener('click', () => {
+        if (confirm('Are you sure you want to end this call?')) {
+          VideoCall.leaveCall();
+          if (durationInterval) clearInterval(durationInterval);
+          window.location.href = '/';
+        }
+      });
+
+      // Chat functionality
+      const chatPanel = document.getElementById('chat-panel');
+      const chatMessages = document.getElementById('chat-messages');
+      const chatInput = document.getElementById('chat-input');
+      const sendMessageBtn = document.getElementById('send-message');
+
+      toggleChatBtn.addEventListener('click', () => {
+        chatPanel.classList.toggle('active');
+      });
+
+      closeChatBtn.addEventListener('click', () => {
+        chatPanel.classList.remove('active');
+      });
+
+      function sendChatMessage() {
+        const message = chatInput.value.trim();
+        if (!message) return;
+
+        // Add to local chat
+        addChatMessage('You', message, true);
+        
+        // Send to peers
+        VideoCall.sendMessage(message);
+        
+        chatInput.value = '';
+      }
+
+      sendMessageBtn.addEventListener('click', sendChatMessage);
+      chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendChatMessage();
+      });
+
+      function addChatMessage(sender, message, isLocal = false) {
+        const messageEl = document.createElement('div');
+        messageEl.className = `chat-message ${isLocal ? 'local' : ''}`;
+        messageEl.innerHTML = `
+          <div class="message-sender">${sender}</div>
+          <div class="message-text">${message}</div>
+          <div class="message-time">${new Date().toLocaleTimeString()}</div>
+        `;
+        chatMessages.appendChild(messageEl);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      // Listen for chat messages from peers
+      document.addEventListener('chat-message', (event) => {
+        const { userName, message } = event.detail;
+        addChatMessage(userName, message, false);
+      });
+    </script>
+  </body>
+</html>

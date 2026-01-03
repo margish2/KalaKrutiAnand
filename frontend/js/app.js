@@ -21,7 +21,6 @@ import { Notify } from './utils/notify.js';
 import { DOM } from './utils/dom.js';
 import { MobileMenu } from './utils/mobile-menu.js';
 import { enforceHTTPS } from './utils/security-config.js';
-import { Debug } from './utils/debug.js';
 import { consentManager } from './utils/consent-manager.js';
 import { analytics } from './utils/analytics.js';
 
@@ -54,9 +53,6 @@ class KalaKrutiApp {
     try {
       console.log('🚀 Initializing KalaKruti Anand...');
       console.log('📦 Loaded modules:', Object.keys(this.modules));
-
-      // Initialize debug tools in development
-      Debug.init();
 
       // Enforce HTTPS in production
       enforceHTTPS();
