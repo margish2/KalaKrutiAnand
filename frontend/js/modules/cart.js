@@ -137,7 +137,7 @@ export const Cart = {
       cartContainer.innerHTML = `
         <div class="empty-cart">
           <p>Your cart is empty</p>
-          <button class="btn btn-primary" data-nav="products">Browse Products</button>
+          <button class="btn btn-primary" onclick="window.location.hash='catalog'">Browse Products</button>
         </div>
       `;
 

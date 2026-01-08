@@ -258,8 +258,19 @@
           <div class="customizer-actions">
             <button class="btn btn--outline" id="prev-step" style="display: none">Previous</button>
             <div class="customizer-summary">
+              <div class="design-preview">
+                <h3>Your Design</h3>
+                <div id="design-preview-visual" class="preview-visual">
+                  <div class="preview-placeholder">
+                    <p>Make selections to see preview</p>
+                  </div>
+                </div>
+                <div id="design-preview-details" class="preview-details">
+                  <!-- Will be populated by JavaScript -->
+                </div>
+              </div>
               <div class="price-summary">
-                <span>Total: $<span id="custom-price">0</span></span>
+                <span>Total: <span class="total-price">$0.00</span></span>
               </div>
             </div>
             <button class="btn btn--primary" id="next-step">Next</button>

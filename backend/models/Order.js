@@ -15,7 +15,7 @@ class Order {
     this.customerPhone = data.customerPhone || '';
 
     // Order items
-    this.items = data.items || []; // Array of { productId, sku, name, price, quantity, subtotal, image }
+    this.items = data.items || []; // Array of { productId, sku, name, price, quantity, subtotal, image, customization }
 
     // Pricing
     this.subtotal = data.subtotal || 0;
