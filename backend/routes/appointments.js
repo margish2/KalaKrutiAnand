@@ -25,7 +25,7 @@ const staffAvailability = {
 function generateTimeSlots() {
   const slots = [];
   const days = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'];
-  
+
   days.forEach((day) => {
     for (let hour = 9; hour < 17; hour++) {
       for (let minute of [0, 30]) {
@@ -38,7 +38,7 @@ function generateTimeSlots() {
       }
     }
   });
-  
+
   return slots;
 }
 
@@ -49,17 +49,17 @@ function generateTimeSlots() {
 router.get('/availability', optionalAuth, async (req, res) => {
   try {
     const { staffId, date } = req.query;
-    
+
     // Get staff or all staff
     const staff = staffId ? staffAvailability[staffId] : Object.values(staffAvailability);
-    
+
     if (!staff) {
       return res.status(404).json({
         success: false,
         error: 'Staff member not found',
       });
     }
-    
+
     // Filter available slots (not booked)
     const availableSlots = staffId
       ? filterAvailableSlots(staffAvailability[staffId], date)
@@ -69,7 +69,7 @@ router.get('/availability', optionalAuth, async (req, res) => {
           role: staffMember.role,
           availableSlots: filterAvailableSlots(staffMember, date),
         }));
-    
+
     res.json({
       success: true,
       data: staffId ? { staffId, ...availableSlots } : availableSlots,
@@ -88,18 +88,18 @@ function filterAvailableSlots(staffMember, date) {
   if (!date) {
     return staffMember.timeSlots;
   }
-  
+
   const requestedDate = new Date(date);
   const dayName = requestedDate.toLocaleDateString('en-US', { weekday: 'long' }).toLowerCase();
-  
+
   // Get slots for the requested day
   const daySlots = staffMember.timeSlots.filter((slot) => slot.day === dayName);
-  
+
   // Filter out booked slots
   const bookedTimes = staffMember.bookedSlots
     .filter((booking) => booking.date === date)
     .map((booking) => booking.time);
-  
+
   return daySlots.filter((slot) => !bookedTimes.includes(slot.time));
 }
 
@@ -109,9 +109,19 @@ function filterAvailableSlots(staffMember, date) {
  */
 router.post('/', optionalAuth, async (req, res) => {
   try {
-    const { staffId, date, time, duration, customerName, customerEmail, customerPhone, notes } =
-      req.body;
-    
+    const {
+      staffId,
+      date,
+      time,
+      duration,
+      customerName,
+      customerEmail,
+      customerPhone,
+      notes,
+      customization,
+      orderNumber,
+    } = req.body;
+
     // Validation
     if (!staffId || !date || !time || !customerName || !customerEmail) {
       return res.status(400).json({
@@ -119,7 +129,7 @@ router.post('/', optionalAuth, async (req, res) => {
         error: 'Missing required fields',
       });
     }
-    
+
     const staff = staffAvailability[staffId];
     if (!staff) {
       return res.status(404).json({
@@ -127,19 +137,19 @@ router.post('/', optionalAuth, async (req, res) => {
         error: 'Staff member not found',
       });
     }
-    
+
     // Check if slot is available
     const isBooked = staff.bookedSlots.some(
       (booking) => booking.date === date && booking.time === time
     );
-    
+
     if (isBooked) {
       return res.status(409).json({
         success: false,
         error: 'Time slot is already booked',
       });
     }
-    
+
     // Create appointment
     const appointment = {
       id: `apt_${appointmentIdCounter++}`,
@@ -150,23 +160,25 @@ router.post('/', optionalAuth, async (req, res) => {
       duration: duration || 30,
       customerName,
       customerEmail,
-      customerPhone: customerPhone || null,
+      customerPhone: customerPhone || '',
       notes: notes || '',
+      customization: customization || null,
+      orderNumber: orderNumber || null,
       status: 'scheduled', // scheduled, completed, cancelled, no-show
       roomId: `room_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
-    
+
     appointments.push(appointment);
-    
+
     // Mark slot as booked
     staff.bookedSlots.push({
       appointmentId: appointment.id,
       date,
       time,
     });
-    
+
     res.status(201).json({
       success: true,
       data: appointment,
@@ -187,36 +199,36 @@ router.post('/', optionalAuth, async (req, res) => {
 router.get('/', optionalAuth, async (req, res) => {
   try {
     const { status, staffId, customerEmail, date } = req.query;
-    
+
     let filtered = [...appointments];
-    
+
     // Filter by status
     if (status) {
       filtered = filtered.filter((apt) => apt.status === status);
     }
-    
+
     // Filter by staff
     if (staffId) {
       filtered = filtered.filter((apt) => apt.staffId === staffId);
     }
-    
+
     // Filter by customer email
     if (customerEmail) {
       filtered = filtered.filter((apt) => apt.customerEmail === customerEmail);
     }
-    
+
     // Filter by date
     if (date) {
       filtered = filtered.filter((apt) => apt.date === date);
     }
-    
+
     // Sort by date and time (newest first)
     filtered.sort((a, b) => {
       const dateCompare = new Date(b.date) - new Date(a.date);
       if (dateCompare !== 0) return dateCompare;
       return b.time.localeCompare(a.time);
     });
-    
+
     res.json({
       success: true,
       data: filtered,
@@ -238,14 +250,14 @@ router.get('/', optionalAuth, async (req, res) => {
 router.get('/:id', optionalAuth, async (req, res) => {
   try {
     const appointment = appointments.find((apt) => apt.id === req.params.id);
-    
+
     if (!appointment) {
       return res.status(404).json({
         success: false,
         error: 'Appointment not found',
       });
     }
-    
+
     res.json({
       success: true,
       data: appointment,
@@ -266,21 +278,21 @@ router.get('/:id', optionalAuth, async (req, res) => {
 router.patch('/:id', optionalAuth, async (req, res) => {
   try {
     const { status, notes } = req.body;
-    
+
     const appointment = appointments.find((apt) => apt.id === req.params.id);
-    
+
     if (!appointment) {
       return res.status(404).json({
         success: false,
         error: 'Appointment not found',
       });
     }
-    
+
     // Update fields
     if (status) appointment.status = status;
     if (notes !== undefined) appointment.notes = notes;
     appointment.updatedAt = new Date().toISOString();
-    
+
     res.json({
       success: true,
       data: appointment,
@@ -301,28 +313,26 @@ router.patch('/:id', optionalAuth, async (req, res) => {
 router.delete('/:id', optionalAuth, async (req, res) => {
   try {
     const appointmentIndex = appointments.findIndex((apt) => apt.id === req.params.id);
-    
+
     if (appointmentIndex === -1) {
       return res.status(404).json({
         success: false,
         error: 'Appointment not found',
       });
     }
-    
+
     const appointment = appointments[appointmentIndex];
-    
+
     // Remove from booked slots
     const staff = staffAvailability[appointment.staffId];
     if (staff) {
-      staff.bookedSlots = staff.bookedSlots.filter(
-        (slot) => slot.appointmentId !== appointment.id
-      );
+      staff.bookedSlots = staff.bookedSlots.filter((slot) => slot.appointmentId !== appointment.id);
     }
-    
+
     // Update status instead of deleting
     appointment.status = 'cancelled';
     appointment.updatedAt = new Date().toISOString();
-    
+
     res.json({
       success: true,
       message: 'Appointment cancelled',

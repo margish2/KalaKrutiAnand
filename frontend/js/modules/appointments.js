@@ -375,6 +375,17 @@ export const Appointments = {
         appointmentData.orderId = this.linkedOrderId;
       }
 
+      // Include active customization if available
+      const savedDesign = localStorage.getItem('customDesign');
+      if (savedDesign) {
+        try {
+          appointmentData.customization = JSON.parse(savedDesign);
+          console.log('✅ Customization attached to appointment');
+        } catch (e) {
+          console.warn('Could not parse saved customization');
+        }
+      }
+
       const response = await API.post('appointments', appointmentData);
 
       if (response.success) {
