@@ -31,6 +31,7 @@ const seedRoutes = require('./routes/seed');
 const privacyRoutes = require('./routes/privacy');
 const analyticsRoutes = require('./routes/analytics');
 const appointmentsRoutes = require('./routes/appointments');
+const newsletterRoutes = require('./routes/newsletter');
 const { initSignalingServer } = require('./signaling/signaling-server');
 console.log('✅ Routes loaded successfully');
 
@@ -133,6 +134,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/seed', seedRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/appointments', appointmentsRoutes);
+app.use('/api/newsletter', newsletterRoutes);
 
 // Apply strict rate limiting to privacy endpoints (sensitive operations)
 app.use('/api/privacy', strictLimiter, privacyRoutes);

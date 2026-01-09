@@ -147,7 +147,10 @@ export const Account = {
    */
   switchTab(tabName) {
     // Check if user is logged in for protected tabs
-    if (!this.currentUser && ['profile', 'orders', 'measurements'].includes(tabName)) {
+    if (
+      !this.currentUser &&
+      ['profile', 'orders', 'measurements', 'newsletter'].includes(tabName)
+    ) {
       Notify.error('Please login to access this section');
       return;
     }
@@ -183,9 +186,24 @@ export const Account = {
       this.loadOrders();
     } else if (tabName === 'measurements' && this.currentUser) {
       this.loadMeasurements();
+    } else if (tabName === 'newsletter' && this.currentUser) {
+      this.loadNewsletterAdmin();
     }
 
     this.currentTab = tabName;
+  },
+
+  /**
+   * Load newsletter admin module
+   */
+  async loadNewsletterAdmin() {
+    try {
+      const { default: NewsletterAdmin } = await import('./newsletter-admin.js');
+      await NewsletterAdmin.init();
+    } catch (error) {
+      console.error('Error loading newsletter admin:', error);
+      Notify.error('Failed to load newsletter admin');
+    }
   },
 
   /**
