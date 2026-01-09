@@ -15,6 +15,7 @@ import { Testimonials } from './modules/testimonials.js';
 import { Navratri } from './modules/navratri.js';
 import { Contact } from './modules/contact.js';
 import { Orders } from './modules/orders.js';
+import Newsletter from './modules/newsletter.js';
 
 // Import utilities
 import { Notify } from './utils/notify.js';
@@ -42,6 +43,7 @@ class KalaKrutiApp {
       navratri: Navratri,
       contact: Contact,
       orders: Orders,
+      newsletter: Newsletter,
     };
     this.mobileMenu = new MobileMenu();
   }
@@ -144,6 +146,7 @@ class KalaKrutiApp {
       Account.init();
       Contact.init();
       Orders.init();
+      Newsletter.init();
 
       console.log('✓ All feature modules initialized');
     } catch (error) {
@@ -190,6 +193,18 @@ class KalaKrutiApp {
         true
       ); // Use capture phase
     });
+
+    // Footer Track Order button
+    const footerTrackOrderBtn = document.getElementById('footer-track-order');
+    if (footerTrackOrderBtn) {
+      footerTrackOrderBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const trackOrderModal = document.getElementById('track-order-modal');
+        if (trackOrderModal) {
+          trackOrderModal.classList.remove('hidden');
+        }
+      });
+    }
 
     // Handle browser back/forward (handled by Navigation.init)
     // Removed duplicate popstate listener - already in Navigation.init()
