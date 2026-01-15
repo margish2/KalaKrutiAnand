@@ -4,6 +4,8 @@
  */
 
 const express = require('express');
+const http = require('http');
+const socketIo = require('socket.io');
 const cors = require('cors');
 const bodyParser = require('body-parser');
 const helmet = require('helmet');
@@ -31,6 +33,7 @@ const seedRoutes = require('./routes/seed');
 const privacyRoutes = require('./routes/privacy');
 const analyticsRoutes = require('./routes/analytics');
 const appointmentsRoutes = require('./routes/appointments');
+const chatRoutes = require('./routes/chat');
 const newsletterRoutes = require('./routes/newsletter');
 const { initSignalingServer } = require('./signaling/signaling-server');
 console.log('✅ Routes loaded successfully');
@@ -38,6 +41,16 @@ console.log('✅ Routes loaded successfully');
 // Initialize Express app
 const app = express();
 const PORT = process.env.PORT || 3001;
+
+// Create HTTP server and Socket.IO instance
+const server = http.createServer(app);
+const io = socketIo(server, {
+  cors: {
+    origin: [process.env.FRONTEND_URL || 'http://localhost:3000', 'http://localhost:8080'],
+    methods: ['GET', 'POST'],
+    credentials: true,
+  },
+});
 
 // ==================== MIDDLEWARE ====================
 
@@ -134,6 +147,7 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/seed', seedRoutes);
 app.use('/api/analytics', analyticsRoutes);
 app.use('/api/appointments', appointmentsRoutes);
+app.use('/api/chat', chatRoutes);
 app.use('/api/newsletter', newsletterRoutes);
 
 // Apply strict rate limiting to privacy endpoints (sensitive operations)
@@ -157,9 +171,76 @@ app.use((error, req, res, next) => {
   });
 });
 
+// ==================== WEBSOCKET HANDLERS ====================
+
+// Store active connections
+const activeSockets = new Map();
+
+io.on('connection', (socket) => {
+  console.log(`💬 Client connected: ${socket.id}`);
+
+  // Join conversation room
+  socket.on('join-conversation', (conversationId) => {
+    socket.join(`conversation-${conversationId}`);
+    activeSockets.set(socket.id, conversationId);
+    console.log(`📥 Socket ${socket.id} joined conversation ${conversationId}`);
+  });
+
+  // New message event
+  socket.on('send-message', (data) => {
+    const { conversationId, message } = data;
+    // Broadcast to all clients in the conversation room
+    io.to(`conversation-${conversationId}`).emit('new-message', message);
+    console.log(`💬 Message sent to conversation ${conversationId}`);
+  });
+
+  // Typing indicator
+  socket.on('typing', (data) => {
+    const { conversationId, senderName, senderType } = data;
+    socket.to(`conversation-${conversationId}`).emit('user-typing', { senderName, senderType });
+  });
+
+  // Stop typing indicator
+  socket.on('stop-typing', (data) => {
+    const { conversationId } = data;
+    socket.to(`conversation-${conversationId}`).emit('user-stop-typing');
+  });
+
+  // Message read event
+  socket.on('message-read', (data) => {
+    const { conversationId, messageId } = data;
+    io.to(`conversation-${conversationId}`).emit('message-read', { messageId });
+  });
+
+  // Conversation assigned event
+  socket.on('conversation-assigned', (data) => {
+    const { conversationId, staffId, staffName } = data;
+    io.to(`conversation-${conversationId}`).emit('conversation-assigned', { staffId, staffName });
+  });
+
+  // Conversation closed event
+  socket.on('conversation-closed', (data) => {
+    const { conversationId } = data;
+    io.to(`conversation-${conversationId}`).emit('conversation-closed');
+  });
+
+  // Disconnect
+  socket.on('disconnect', () => {
+    const conversationId = activeSockets.get(socket.id);
+    if (conversationId) {
+      console.log(`📤 Socket ${socket.id} left conversation ${conversationId}`);
+      activeSockets.delete(socket.id);
+    }
+    console.log(`💬 Client disconnected: ${socket.id}`);
+  });
+});
+
+// Make io available to routes
+app.set('io', io);
+
 // ==================== START SERVER ====================
 
-const server = app.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, '0.0.0.0', () => {
   console.log('');
   console.log('====================================');
   console.log('  KalaKruti Anand Backend API');
@@ -167,6 +248,7 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running on port ${PORT}`);
   console.log(`📡 API URL: http://localhost:${PORT}`);
   console.log(`🏥 Health: http://localhost:${PORT}/health`);
+  console.log(`💬 WebSocket: ws://localhost:${PORT}`);
   console.log('');
   console.log('Available endpoints:');
   console.log('  - GET    /api/products');
@@ -181,6 +263,7 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   console.log('  - GET    /api/orders/:id');
   console.log('  - GET    /api/appointments');
   console.log('  - POST   /api/appointments');
+  console.log('  - GET    /api/chat/*');
   console.log('====================================');
   console.log('');
 
