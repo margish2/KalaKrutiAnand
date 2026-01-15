@@ -6,6 +6,7 @@
     <title>Admin Dashboard - KalaKruti Anand</title>
     <link rel="stylesheet" href="css/style.css" />
     <link rel="stylesheet" href="css/admin.css" />
+    <link rel="stylesheet" href="css/admin-chat.css" />
   </head>
   <body class="admin-body">
     <!-- Admin Sidebar -->
@@ -23,6 +24,7 @@
         <a href="#orders" class="nav-item" data-section="orders"> 📦 Orders </a>
         <a href="#payments" class="nav-item" data-section="payments"> 💳 Payments </a>
         <a href="#appointments" class="nav-item" data-section="appointments"> 📹 Consultations </a>
+        <a href="#chat" class="nav-item" data-section="chat"> 💬 Live Chat </a>
         <a href="#settings" class="nav-item" data-section="settings"> ⚙️ Settings </a>
       </nav>
 
@@ -918,7 +920,7 @@
           </div>
 
           <!-- Appointment Stats -->
-          <div class="stats-grid" style="margin-top: 20px;">
+          <div class="stats-grid" style="margin-top: 20px">
             <div class="stat-card">
               <h3>Today's Consultations</h3>
               <p class="stat-value" id="appointments-today">0</p>
@@ -938,7 +940,7 @@
           </div>
 
           <!-- Appointments Table -->
-          <div class="table-container" style="margin-top: 30px;">
+          <div class="table-container" style="margin-top: 30px">
             <table class="admin-table">
               <thead>
                 <tr>
@@ -960,6 +962,14 @@
         </section>
 
         <!-- Settings Section (Placeholder) -->
+        <!-- Chat Section -->
+        <section id="section-chat" class="admin-section">
+          <h1 class="section-title">💬 Live Chat Support</h1>
+          <div id="admin-chat-container">
+            <!-- Admin chat dashboard will be injected here by admin-chat.js -->
+          </div>
+        </section>
+
         <section id="section-settings" class="admin-section">
           <div class="placeholder">
             <h2>⚙️ Settings</h2>
@@ -969,6 +979,8 @@
       </div>
     </main>
 
+    <script src="https://cdn.socket.io/4.8.0/socket.io.min.js"></script>
     <script type="module" src="js/admin/admin.js"></script>
+    <script src="js/modules/admin-chat.js"></script>
   </body>
 </html>
