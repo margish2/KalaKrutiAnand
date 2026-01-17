@@ -5,6 +5,14 @@
 
 const express = require('express');
 const router = express.Router();
+const {
+  notifyReturnSubmitted,
+  notifyReturnApproved,
+  notifyReturnRejected,
+  notifyReturnShipped,
+  notifyReturnReceived,
+  notifyRefundProcessed,
+} = require('../utils/notifications/return-notifications');
 
 // In-memory storage (replace with database in production)
 let returns = [];
@@ -157,8 +165,16 @@ router.post('/', (req, res) => {
 
     returns.push(returnRequest);
 
-    // TODO: Send email/SMS notification to customer
-    // TODO: Notify admin team
+    // Send notifications
+    const customerInfo = {
+      email: 'customer@example.com', // TODO: Get from user profile
+      phone: null, // TODO: Get from user profile
+      name: 'Customer', // TODO: Get from user profile
+    };
+
+    notifyReturnSubmitted(returnRequest, customerInfo).catch((err) =>
+      console.error('Failed to send notifications:', err)
+    );
 
     res.status(201).json({
       success: true,
@@ -222,9 +238,30 @@ router.patch('/:id/status', (req, res) => {
       by: 'admin',
     });
 
-    // TODO: Send notification to customer
-    // TODO: If status is APPROVED, generate return label
-    // TODO: If status is REFUNDED, process refund
+    // Send appropriate notification based on status
+    const customerInfo = {
+      email: 'customer@example.com', // TODO: Get from user profile
+      phone: null,
+      name: 'Customer',
+    };
+
+    if (status === RETURN_STATUS.APPROVED) {
+      notifyReturnApproved(returnRequest, customerInfo).catch((err) =>
+        console.error('Failed to send approval notification:', err)
+      );
+    } else if (status === RETURN_STATUS.REJECTED) {
+      notifyReturnRejected(returnRequest, customerInfo, adminNotes).catch((err) =>
+        console.error('Failed to send rejection notification:', err)
+      );
+    } else if (status === RETURN_STATUS.SHIPPED) {
+      notifyReturnShipped(returnRequest, customerInfo, trackingNumber).catch((err) =>
+        console.error('Failed to send shipment notification:', err)
+      );
+    } else if (status === RETURN_STATUS.RECEIVED) {
+      notifyReturnReceived(returnRequest, customerInfo).catch((err) =>
+        console.error('Failed to send received notification:', err)
+      );
+    }
 
     res.json({
       success: true,
@@ -288,7 +325,16 @@ router.post('/:id/refund', async (req, res) => {
       by: 'admin',
     });
 
-    // TODO: Send refund confirmation email/SMS
+    // Send refund confirmation notification
+    const customerInfo = {
+      email: 'customer@example.com', // TODO: Get from user profile
+      phone: null,
+      name: 'Customer',
+    };
+
+    notifyRefundProcessed(returnRequest, customerInfo).catch((err) =>
+      console.error('Failed to send refund notification:', err)
+    );
 
     res.json({
       success: true,
