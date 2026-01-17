@@ -14,6 +14,10 @@
 - **Customer Testimonials**: Verified reviews from satisfied customers
 - **Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
 - **Dark/Light Mode**: Automatic theme switching based on user preference
+- **🌍 Multi-Language Support**: 7 languages (English, Hindi, Gujarati, Spanish, French, German, Arabic) with RTL support
+- **💱 Multi-Currency Support**: 7 currencies (USD, EUR, GBP, INR, AED, CAD, AUD) with automatic conversion
+- **🌐 Localization**: Locale-aware date, time, and number formatting for global audiences
+- **💬 Real-Time Chat**: WebSocket-powered live chat support with Socket.IO
 
 ## 🚀 Quick Start
 
@@ -390,6 +394,57 @@ docker-compose down
 # Clean up (remove volumes)
 docker-compose down -v
 ```
+
+## 🌍 Localization & Multi-Currency
+
+KalaKrutiAnand supports 7 languages and 7 currencies for a global shopping experience.
+
+### Supported Languages
+
+- **English** (en) - Default
+- **हिन्दी** (hi) - Hindi
+- **ગુજરાતી** (gu) - Gujarati
+- **Español** (es) - Spanish
+- **Français** (fr) - French
+- **Deutsch** (de) - German
+- **العربية** (ar) - Arabic (with RTL support)
+
+### Supported Currencies
+
+- **USD** - US Dollar ($)
+- **EUR** - Euro (€)
+- **GBP** - British Pound (£)
+- **INR** - Indian Rupee (₹)
+- **AED** - UAE Dirham (د.إ)
+- **CAD** - Canadian Dollar (CA$)
+- **AUD** - Australian Dollar (A$)
+
+### Using Localization
+
+Language and currency preferences are saved in your browser and persist across sessions.
+
+**Change Language/Currency:**
+
+- Use the dropdowns in the navigation bar
+- Your selection is automatically saved
+
+**For Developers:**
+
+```javascript
+// Change language
+await window.i18n.setLanguage('hi');
+
+// Change currency
+window.i18n.setCurrency('INR');
+
+// Format prices
+const price = window.i18n.formatPrice(299.99);
+
+// Translate text
+const text = window.i18n.t('cart.title');
+```
+
+See [docs/LOCALIZATION.md](docs/LOCALIZATION.md) for complete developer guide.
 
 ## �🤝 Contributing
 

@@ -20,6 +20,7 @@
     <link rel="stylesheet" href="css/consent-banner.css" />
     <link rel="stylesheet" href="css/book-consultation.css" />
     <link rel="stylesheet" href="css/chat-widget.css" />
+    <link rel="stylesheet" href="css/localization-ui.css" />
   </head>
   <body>
     <!-- Skip to main content link for accessibility -->
@@ -43,30 +44,65 @@
           <span></span>
         </button>
         <div class="nav-menu" id="nav-menu">
-          <button class="nav-link" data-section="home" aria-label="Go to home page">Home</button>
-          <button class="nav-link" data-section="catalog" aria-label="Shop our collections">
+          <button
+            class="nav-link"
+            data-section="home"
+            data-i18n="nav.home"
+            aria-label="Go to home page"
+          >
+            Home
+          </button>
+          <button
+            class="nav-link"
+            data-section="catalog"
+            data-i18n="nav.shop"
+            aria-label="Shop our collections"
+          >
             Shop
           </button>
-          <button class="nav-link" data-section="customizer" aria-label="Customize your outfit">
+          <button
+            class="nav-link"
+            data-section="customizer"
+            data-i18n="nav.customize"
+            aria-label="Customize your outfit"
+          >
             Customize
           </button>
           <button
             class="nav-link"
             data-section="appointments"
+            data-i18n="nav.consultation"
             aria-label="Book a video consultation"
           >
             Book Consultation
           </button>
-          <button class="nav-link" data-section="contact" aria-label="Contact us">Contact</button>
+          <button
+            class="nav-link"
+            data-section="contact"
+            data-i18n="nav.contact"
+            aria-label="Contact us"
+          >
+            Contact
+          </button>
           <div class="nav-actions">
-            <button class="nav-link" id="track-order-btn" aria-label="Track your order">
+            <button
+              class="nav-link"
+              id="track-order-btn"
+              data-i18n="nav.trackOrder"
+              aria-label="Track your order"
+            >
               Track Order
             </button>
-            <button class="nav-link" data-section="account" aria-label="Your account">
+            <button
+              class="nav-link"
+              data-section="account"
+              data-i18n="nav.account"
+              aria-label="Your account"
+            >
               Account
             </button>
             <button class="cart-btn" data-section="cart" aria-label="Shopping cart with 0 items">
-              🛒 Cart (<span id="cart-count">0</span>)
+              🛒 <span data-i18n="nav.cart">Cart</span> (<span id="cart-count">0</span>)
             </button>
           </div>
         </div>
@@ -79,16 +115,24 @@
       <div class="hero" id="main-content">
         <div class="container">
           <div class="hero-content">
-            <h1>Exquisite Chaniya Choli Collections</h1>
-            <p>
+            <h1 data-i18n="hero.title">Exquisite Chaniya Choli Collections</h1>
+            <p data-i18n="hero.subtitle">
               Create your perfect traditional outfit with our custom designs, premium fabrics, and
               expert craftsmanship
             </p>
             <div class="hero-actions">
-              <button class="btn btn--primary btn--lg" data-section="customizer">
+              <button
+                class="btn btn--primary btn--lg"
+                data-section="customizer"
+                data-i18n="hero.designBtn"
+              >
                 Design Your Own
               </button>
-              <button class="btn btn--outline btn--lg" data-section="catalog">
+              <button
+                class="btn btn--outline btn--lg"
+                data-section="catalog"
+                data-i18n="hero.browseBtn"
+              >
                 Browse Collections
               </button>
             </div>
@@ -99,7 +143,7 @@
       <!-- Featured Collections -->
       <div class="container">
         <section class="featured-section" aria-labelledby="featured-heading">
-          <h2 id="featured-heading">Featured Collections</h2>
+          <h2 id="featured-heading" data-i18n="products.featured">Featured Collections</h2>
           <div class="featured-grid" id="featured-products" role="list"></div>
         </section>
 
@@ -121,10 +165,10 @@
     <section id="catalog" class="section" role="main" aria-labelledby="catalog-heading">
       <div class="container">
         <div class="catalog-header">
-          <h1 id="catalog-heading">Our Collections</h1>
+          <h1 id="catalog-heading" data-i18n="products.title">Our Collections</h1>
           <div class="filters" role="group" aria-label="Product filters">
             <select id="fabric-filter" class="form-control" aria-label="Filter by fabric">
-              <option value="">All Fabrics</option>
+              <option value="" data-i18n="common.select">All Fabrics</option>
             </select>
             <select id="pattern-filter" class="form-control" aria-label="Filter by pattern">
               <option value="">All Patterns</option>
@@ -147,11 +191,15 @@
         <div class="customizer-container">
           <div class="customizer-nav">
             <div class="step-indicator">
-              <div class="step active" data-step="1">1. Fabric</div>
-              <div class="step" data-step="2">2. Color</div>
-              <div class="step" data-step="3">3. Pattern</div>
+              <div class="step active" data-step="1" data-i18n="customizer.selectFabric">
+                1. Fabric
+              </div>
+              <div class="step" data-step="2" data-i18n="customizer.selectColor">2. Color</div>
+              <div class="step" data-step="3" data-i18n="customizer.selectPattern">3. Pattern</div>
               <div class="step" data-step="4">4. Style</div>
-              <div class="step" data-step="5">5. Measurements</div>
+              <div class="step" data-step="5" data-i18n="customizer.measurements">
+                5. Measurements
+              </div>
             </div>
           </div>
 
@@ -438,25 +486,29 @@
     <!-- Shopping Cart -->
     <section id="cart" class="section">
       <div class="container">
-        <h1>Shopping Cart</h1>
+        <h1 data-i18n="cart.title">Shopping Cart</h1>
         <div class="cart-content">
           <div class="cart-items" id="cart-items"></div>
           <div class="cart-summary">
             <div class="cart-total">
-              <h3>Order Summary</h3>
+              <h3 data-i18n="checkout.orderSummary">Order Summary</h3>
               <div class="total-line">
-                <span>Subtotal:</span>
+                <span data-i18n="common.subtotal">Subtotal:</span>
                 <span>$<span id="cart-subtotal">0</span></span>
               </div>
               <div class="total-line">
-                <span>Tax:</span>
+                <span data-i18n="common.tax">Tax:</span>
                 <span>$<span id="cart-tax">0</span></span>
               </div>
               <div class="total-line total">
-                <span>Total:</span>
+                <span data-i18n="common.total">Total:</span>
                 <span>$<span id="cart-total">0</span></span>
               </div>
-              <button class="btn btn--primary btn--full-width" id="checkout-btn">
+              <button
+                class="btn btn--primary btn--full-width"
+                id="checkout-btn"
+                data-i18n="cart.checkout"
+              >
                 Proceed to Checkout
               </button>
             </div>
@@ -468,7 +520,7 @@
     <!-- Checkout -->
     <section id="checkout" class="section">
       <div class="container">
-        <h1>Checkout</h1>
+        <h1 data-i18n="checkout.title">Checkout</h1>
         <div class="checkout-container">
           <form class="checkout-form" id="checkout-form">
             <div class="checkout-section">
@@ -480,7 +532,7 @@
             </div>
 
             <div class="checkout-section">
-              <h3>Shipping Address</h3>
+              <h3 data-i18n="checkout.shippingAddress">Shipping Address</h3>
               <div class="form-grid">
                 <div class="form-group">
                   <label class="form-label">First Name *</label>
@@ -510,7 +562,7 @@
             </div>
 
             <div class="checkout-section">
-              <h3>Shipping Method</h3>
+              <h3 data-i18n="checkout.shippingMethod">Shipping Method</h3>
               <div class="shipping-methods" id="shipping-methods">
                 <!-- Shipping options will be loaded here -->
               </div>
@@ -533,7 +585,7 @@
             </div>
 
             <div class="checkout-section">
-              <h3>Payment Method</h3>
+              <h3 data-i18n="checkout.paymentMethod">Payment Method</h3>
               <div class="payment-options">
                 <label class="payment-option">
                   <input type="radio" name="payment-method" value="card" checked />
@@ -962,6 +1014,8 @@
     </footer>
 
     <script src="https://cdn.socket.io/4.8.0/socket.io.min.js"></script>
+    <script type="module" src="js/modules/i18n.js"></script>
+    <script type="module" src="js/modules/localization-ui.js"></script>
     <script type="module" src="js/app.js"></script>
     <script src="js/modules/chat-widget.js"></script>
   </body>
