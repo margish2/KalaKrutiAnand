@@ -1,478 +1,396 @@
-# Development Setup Guide
+# Development Tools & Debugging Guide
 
-## Prerequisites
+## 🚀 Quick Start
 
-- **Code Editor**: VS Code recommended
-- **Browser**: Chrome/Firefox with DevTools
-- **Git**: For version control
-- **Optional**: Node.js for development server
-
-## Getting Started
-
-### 1. Clone the Repository
+### Option 1: Modern Development (Recommended)
 
 ```bash
-git clone https://github.com/margish2/KalaKrutiAnand.git
-cd KalaKrutiAnand
+# Install dependencies
+npm install
+
+# Start development server with hot reload
+npm run dev
 ```
 
-### 2. Project Structure
+Vite will start on http://localhost:3000 with:
 
-```
-KalaKrutiAnand/
-├── index.html          # Main HTML file
-├── style.css           # Main stylesheet
-├── js/                 # JavaScript modules
-│   ├── modules/       # Feature modules
-│   └── utils/         # Utility functions
-├── data/              # Static JSON data
-├── config/            # Configuration files
-├── assets/            # Images, fonts, icons
-└── docs/              # Documentation
-```
+- ⚡ Instant hot module replacement (HMR)
+- 🔍 Better error overlay
+- 📊 Built-in debugging tools
+- 🚀 Lightning-fast refresh
 
-### 3. Running Locally
-
-#### Option 1: Simple HTTP Server (Recommended)
-
-Using Python:
+### Option 2: Simple Python Server
 
 ```bash
-# Python 3
-python -m http.server 8000
-
-# Python 2
-python -m SimpleHTTPServer 8000
+npm run serve
 ```
 
-Using Node.js:
+Opens on http://localhost:8000 (requires manual refresh)
+
+---
+
+## 🔧 Powerful Development Tools
+
+### 1. **Vite Development Server** (Already Added)
 
 ```bash
-npx http-server -p 8000
+npm run dev
 ```
 
-Using PHP:
+**Benefits:**
 
-```bash
-php -S localhost:8000
+- Hot Module Replacement (HMR) - changes reflect instantly
+- Better error messages with source maps
+- Fast build times with ES modules
+- Built-in error overlay
+
+### 2. **Built-in Debug Panel** (Already Added)
+
+When running on localhost, a debug panel automatically appears:
+
+- Real-time module loading status
+- Performance metrics
+- Error tracking
+- Click the 🔧 icon to toggle
+
+**Console Commands:**
+
+```javascript
+// Health check
+Debug.healthCheck();
+
+// Export debug info
+Debug.exportDebugInfo();
+
+// Manual logging
+Debug.log('Test message', 'info'); // or 'warn', 'error', 'success'
 ```
 
-Visit: `http://localhost:8000`
-
-#### Option 2: VS Code Live Server
-
-1. Install "Live Server" extension in VS Code
-2. Right-click on `index.html`
-3. Select "Open with Live Server"
-
-#### Option 3: Direct File Opening
-
-Simply open `index.html` in your browser. Note: Some features may not work due to CORS restrictions.
-
-## Development Workflow
-
-### 1. Create a Feature Branch
+### 3. **ESLint + Prettier** (Already Configured)
 
 ```bash
-git checkout -b feature/your-feature-name
+# Check for code issues
+npm run lint
+
+# Auto-fix code issues
+npm run lint:fix
+
+# Format all files
+npm run format
+
+# Run all checks
+npm run check
 ```
 
-### 2. Make Changes
+### 4. **Browser DevTools Shortcuts**
 
-Edit files as needed. The project uses:
+**Chrome/Edge:**
 
-- Vanilla JavaScript (ES6+ modules)
-- CSS Custom Properties
-- JSON for data storage
+- `F12` or `Ctrl+Shift+I` - Open DevTools
+- `Ctrl+Shift+C` - Inspect element
+- `Ctrl+Shift+J` - Console
+- `Ctrl+P` - Find file
+- `Ctrl+Shift+P` - Command palette
 
-### 3. Test Changes
+**Useful Console Commands:**
 
-- Test in multiple browsers (Chrome, Firefox, Safari)
-- Test responsive design (mobile, tablet, desktop)
-- Check browser console for errors
-- Verify all features work
+```javascript
+// Access app instance
+window.KalaKrutiApp;
 
-### 4. Commit Changes
+// Check navigation state
+Navigation.currentSection;
+
+// View cart contents
+Cart.items;
+
+// Test navigation
+Navigation.navigateTo('catalog');
+
+// View all products
+Products.products;
+```
+
+---
+
+## 🐛 Common Issues & Solutions
+
+### Issue 1: "Buttons not responding"
+
+**Symptoms:** Click events don't work
+**Causes:**
+
+1. JavaScript errors preventing initialization
+2. Event listeners not attached
+3. Wrong attribute names
+
+**Debug Steps:**
+
+```javascript
+// 1. Check if app initialized
+window.KalaKrutiApp.initialized;
+
+// 2. Check button count
+document.querySelectorAll('[data-section]').length;
+
+// 3. Test manual navigation
+Navigation.navigateTo('catalog');
+
+// 4. Check console for errors
+Debug.healthCheck();
+```
+
+**Solution:**
+
+- Open DevTools Console (F12)
+- Look for red errors
+- Check the debug panel for module status
+
+### Issue 2: "Module not loading"
+
+**Symptoms:** Features not working, console errors
+**Causes:**
+
+1. Import path incorrect
+2. Syntax error in module
+3. Missing export
+
+**Debug Steps:**
 
 ```bash
+# Run linter
+npm run lint
+
+# Check build
+npm run build
+```
+
+### Issue 3: "Styles not applying"
+
+**Symptoms:** Page looks unstyled
+**Causes:**
+
+1. CSS file not linked
+2. Wrong class names
+3. CSS syntax error
+
+**Debug Steps:**
+
+```javascript
+// Check loaded stylesheets
+Array.from(document.styleSheets).map((s) => s.href);
+
+// Check element styles
+getComputedStyle(document.querySelector('.your-element'));
+```
+
+---
+
+## 📊 Performance Monitoring
+
+### Lighthouse (Built into Chrome)
+
+1. Open DevTools (F12)
+2. Click "Lighthouse" tab
+3. Click "Analyze page load"
+
+### Performance API
+
+```javascript
+// Page load time
+performance.timing.loadEventEnd - performance.timing.navigationStart;
+
+// DOM ready time
+performance.timing.domContentLoadedEventEnd - performance.timing.navigationStart;
+
+// Get all performance entries
+performance.getEntries();
+```
+
+---
+
+## 🔍 Advanced Debugging
+
+### Source Maps
+
+Already enabled in `vite.config.js`:
+
+- See original source in DevTools
+- Set breakpoints in original code
+- Step through unminified code
+
+### Breakpoints
+
+```javascript
+// Add programmatic breakpoint
+debugger;
+
+// Conditional breakpoint in DevTools:
+// Right-click line number → Add conditional breakpoint
+// Example: cart.items.length > 5
+```
+
+### Network Monitoring
+
+1. Open DevTools (F12)
+2. Go to "Network" tab
+3. Reload page
+4. Check for:
+   - Failed requests (red)
+   - Slow requests (timing column)
+   - 404 errors
+
+### Error Tracking
+
+```javascript
+// All errors are logged to window.errorLog
+window.errorLog;
+
+// Get last error
+window.errorLog[window.errorLog.length - 1];
+```
+
+---
+
+## 🚀 Recommended VS Code Extensions
+
+### Essential:
+
+1. **ESLint** - Real-time error detection
+2. **Prettier** - Auto-formatting
+3. **Error Lens** - Inline error display
+4. **Live Server** - Quick preview
+5. **Console Ninja** - Enhanced console in editor
+
+### Helpful:
+
+6. **JavaScript (ES6) code snippets**
+7. **Path Intellisense**
+8. **Auto Rename Tag**
+9. **Bracket Pair Colorizer**
+10. **GitLens**
+
+---
+
+## 📝 Best Practices
+
+### 1. Always Check Console First
+
+- Open DevTools Console (F12)
+- Look for red errors
+- Read the full error message
+
+### 2. Use Debug Panel
+
+- Check module loading status
+- Monitor performance
+- View real-time logs
+
+### 3. Test Incrementally
+
+```bash
+# After making changes:
+npm run lint          # Check for errors
+npm run format        # Format code
+npm run dev           # Test in browser
+```
+
+### 4. Use Version Control
+
+```bash
+# Before making changes
+git checkout -b feature-name
+
+# Commit frequently
 git add .
-git commit -m "Add: Brief description of changes"
-git push origin feature/your-feature-name
+git commit -m "Descriptive message"
+
+# If something breaks
+git diff              # See what changed
+git checkout -- file  # Revert specific file
 ```
 
-### 5. Create Pull Request
-
-On GitHub, create a pull request from your feature branch to main.
-
-## Code Style Guidelines
-
-### JavaScript
+### 5. Module Pattern
 
 ```javascript
-// Use ES6+ features
-const items = [];
-const filteredItems = items.filter((item) => item.active);
-
-// Use meaningful variable names
-const userShoppingCart = [];
-const totalPrice = calculateTotal();
-
-// Add JSDoc comments for functions
-/**
- * Calculate total price of items
- * @param {Array} items - Array of cart items
- * @returns {number} Total price
- */
-function calculateTotal(items) {
-  // Implementation
-}
-
-// Use async/await for promises
-async function loadProducts() {
-  try {
-    const response = await fetch('/data/products.json');
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error('Error loading products:', error);
-  }
-}
-```
-
-### CSS
-
-```css
-/* Use CSS custom properties */
-:root {
-  --color-primary: #dc143c;
-  --spacing-base: 16px;
-}
-
-/* Use BEM naming convention */
-.product-card {
-}
-.product-card__image {
-}
-.product-card__title {
-}
-.product-card--featured {
-}
-
-/* Group related properties */
-.element {
-  /* Positioning */
-  position: relative;
-  top: 0;
-
-  /* Display & Box Model */
-  display: flex;
-  width: 100%;
-  padding: 16px;
-
-  /* Typography */
-  font-size: 16px;
-  color: var(--color-text);
-
-  /* Visual */
-  background: white;
-  border: 1px solid var(--color-border);
-
-  /* Misc */
-  transition: all 0.3s ease;
-}
-```
-
-### HTML
-
-```html
-<!-- Use semantic HTML -->
-<header></header>
-<nav></nav>
-<main>
-  <section></section>
-  <article></article>
-</main>
-<footer></footer>
-
-<!-- Add accessibility attributes -->
-<button aria-label="Add to cart">🛒</button>
-
-<!-- Use data attributes for JS hooks -->
-<button data-action="add-to-cart" data-product-id="cc-001">Add to Cart</button>
-```
-
-## Module Development
-
-### Creating a New Module
-
-1. Create file in `js/modules/`:
-
-```javascript
-// js/modules/wishlist.js
-
-export const Wishlist = {
-  items: [],
-
-  init() {
-    // Initialize module
-  },
-
-  addItem(item) {
-    // Add item to wishlist
-  },
-};
-```
-
-2. Import in main app:
-
-```javascript
-// js/app.js
-import { Wishlist } from './modules/wishlist.js';
-
-Wishlist.init();
-```
-
-### Module Template
-
-```javascript
-/**
- * ModuleName Module
- * Description of what this module does
- */
-
+// Always use this pattern for new modules
 export const ModuleName = {
   // State
-  data: [],
-  config: {},
+  property: value,
 
-  /**
-   * Initialize module
-   */
+  // Initialize
   init() {
-    this.loadData();
-    this.setupListeners();
-    this.render();
+    console.log('ModuleName initializing...');
+    // Setup code
+    console.log('✅ ModuleName initialized');
   },
 
-  /**
-   * Load data
-   */
-  async loadData() {
-    // Fetch data
-  },
-
-  /**
-   * Setup event listeners
-   */
-  setupListeners() {
-    // Add event listeners
-  },
-
-  /**
-   * Render to DOM
-   */
-  render() {
-    // Update UI
+  // Methods
+  method() {
+    // Implementation
   },
 };
 ```
 
-## Testing
+---
 
-### Manual Testing Checklist
-
-#### Navigation
-
-- [ ] All nav links work
-- [ ] Browser back/forward works
-- [ ] URL hash updates correctly
-- [ ] Active nav state updates
-
-#### Products
-
-- [ ] Products load and display
-- [ ] Filters work correctly
-- [ ] Product details show properly
-- [ ] Add to cart functions
-
-#### Customizer
-
-- [ ] All 5 steps accessible
-- [ ] Selections persist across steps
-- [ ] Price updates correctly
-- [ ] Validation works
-- [ ] Can complete custom order
-
-#### Cart
-
-- [ ] Items add to cart
-- [ ] Quantity updates
-- [ ] Remove item works
-- [ ] Totals calculate correctly
-- [ ] Cart persists on refresh
-
-#### Checkout
-
-- [ ] Form validation works
-- [ ] Payment method switching
-- [ ] Order submission
-- [ ] Confirmation modal
-
-#### Appointments
-
-- [ ] Calendar displays slots
-- [ ] Slot selection works
-- [ ] Form submission
-- [ ] Confirmation
-
-#### Account
-
-- [ ] Login/register forms
-- [ ] Tab switching
-- [ ] Profile updates
-- [ ] Order history displays
-
-### Browser Testing
-
-Test in:
-
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
-- Mobile browsers (iOS Safari, Chrome Mobile)
-
-### Responsive Testing
-
-Test at breakpoints:
-
-- Mobile: 375px, 414px
-- Tablet: 768px, 1024px
-- Desktop: 1280px, 1920px
-
-## Debugging Tips
-
-### Browser DevTools
-
-```javascript
-// Add debug logs
-console.log('Cart items:', cart.items);
-console.table(products);
-
-// Use debugger
-debugger; // Execution will pause here
-
-// Check performance
-console.time('loadProducts');
-await loadProducts();
-console.timeEnd('loadProducts');
-```
-
-### Common Issues
-
-**Module not found:**
-
-- Check file path in import statement
-- Ensure file extension `.js` is included
-- Verify file exists
-
-**CORS errors:**
-
-- Use a local server (don't open files directly)
-- Check browser console for details
-
-**localStorage not working:**
-
-- Check browser privacy settings
-- Ensure you're not in incognito mode
-- Check for JSON parse errors
-
-**Styles not applying:**
-
-- Check CSS selector specificity
-- Look for typos in class names
-- Verify CSS file is linked in HTML
-- Clear browser cache
-
-## VS Code Setup
-
-### Recommended Extensions
-
-- **Live Server**: Launch dev server
-- **ESLint**: JavaScript linting
-- **Prettier**: Code formatting
-- **Path Intellisense**: Autocomplete file paths
-- **GitLens**: Git integration
-- **Error Lens**: Inline error messages
-
-### Workspace Settings
-
-Create `.vscode/settings.json`:
-
-```json
-{
-  "editor.formatOnSave": true,
-  "editor.defaultFormatter": "esbenp.prettier-vscode",
-  "editor.tabSize": 2,
-  "files.autoSave": "onFocusChange",
-  "emmet.includeLanguages": {
-    "javascript": "javascriptreact"
-  }
-}
-```
-
-### Snippets
-
-Create custom snippets for faster development.
-
-## Git Workflow
-
-### Branch Naming
-
-- `feature/add-wishlist` - New features
-- `fix/cart-calculation-bug` - Bug fixes
-- `refactor/cleanup-css` - Code refactoring
-- `docs/update-readme` - Documentation
-
-### Commit Messages
-
-```
-Add: New feature
-Fix: Bug fix
-Update: Changes to existing functionality
-Refactor: Code restructuring
-Docs: Documentation changes
-Style: Code formatting
-Test: Adding tests
-Chore: Maintenance tasks
-```
-
-### Before Committing
+## 🎯 Quick Commands Reference
 
 ```bash
-# Check status
-git status
+# Development
+npm run dev          # Start dev server with HMR
+npm run serve        # Simple Python server
+npm run build        # Build for production
+npm run preview      # Preview production build
 
-# Review changes
-git diff
+# Code Quality
+npm run lint         # Check for errors
+npm run lint:fix     # Auto-fix errors
+npm run format       # Format all files
+npm run check        # Lint + format check
+npm run validate     # Full validation + build
 
-# Stage specific files
-git add js/modules/cart.js
-
-# Commit with message
-git commit -m "Fix: Cart total calculation error"
+# Debugging
+# (In browser console)
+Debug.healthCheck()
+Debug.exportDebugInfo()
+window.KalaKrutiApp
+window.errorLog
 ```
 
-## Resources
+---
 
-- [MDN Web Docs](https://developer.mozilla.org/)
-- [CSS Tricks](https://css-tricks.com/)
-- [JavaScript.info](https://javascript.info/)
-- [Can I Use](https://caniuse.com/)
+## 🆘 Getting Help
 
-## Getting Help
+### If you're stuck:
 
-- Check documentation in `/docs`
-- Review existing code in modules
-- Search GitHub issues
-- Contact: dev@kalakrutianand.com
+1. Check browser console for errors
+2. Run `Debug.healthCheck()`
+3. Check `window.errorLog`
+4. Run `npm run lint` to find code issues
+5. Review this guide
+
+### Error not clear?
+
+```javascript
+// Export debug info
+const debugInfo = Debug.exportDebugInfo();
+console.log(debugInfo);
+// Copy and share this output
+```
+
+---
+
+## 🎉 Benefits Summary
+
+| Tool             | Before                 | After                       |
+| ---------------- | ---------------------- | --------------------------- |
+| **Development**  | Manual refresh, slow   | Instant HMR, fast           |
+| **Errors**       | Hard to find           | Clear overlay + debug panel |
+| **Debugging**    | console.log everywhere | Structured logging + panel  |
+| **Code Quality** | Manual checking        | Auto-lint + format          |
+| **Performance**  | Guess work             | Real metrics                |
+
+---
+
+**You now have enterprise-grade development tools! 🚀**

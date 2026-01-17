@@ -170,7 +170,6 @@ class I18n {
       es: 'es-ES',
       fr: 'fr-FR',
       de: 'de-DE',
-      ar: 'ar-AE',
     };
 
     return localeMap[this.currentLanguage] || 'en-US';
@@ -184,7 +183,6 @@ class I18n {
       { code: 'es', name: 'Español', flag: '🇪🇸' },
       { code: 'fr', name: 'Français', flag: '🇫🇷' },
       { code: 'de', name: 'Deutsch', flag: '🇩🇪' },
-      { code: 'ar', name: 'العربية', flag: '🇦🇪' },
     ];
   }
 
@@ -209,7 +207,7 @@ class I18n {
   }
 
   isRTL() {
-    return ['ar', 'he', 'ur'].includes(this.currentLanguage);
+    return ['he', 'ur'].includes(this.currentLanguage);
   }
 }
 

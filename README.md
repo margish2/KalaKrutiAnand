@@ -14,7 +14,7 @@
 - **Customer Testimonials**: Verified reviews from satisfied customers
 - **Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
 - **Dark/Light Mode**: Automatic theme switching based on user preference
-- **🌍 Multi-Language Support**: 7 languages (English, Hindi, Gujarati, Spanish, French, German, Arabic) with RTL support
+- **🌍 Multi-Language Support**: 6 languages (English, Hindi, Gujarati, Spanish, French, German)
 - **💱 Multi-Currency Support**: 7 currencies (USD, EUR, GBP, INR, AED, CAD, AUD) with automatic conversion
 - **🌐 Localization**: Locale-aware date, time, and number formatting for global audiences
 - **💬 Real-Time Chat**: WebSocket-powered live chat support with Socket.IO
@@ -397,7 +397,7 @@ docker-compose down -v
 
 ## 🌍 Localization & Multi-Currency
 
-KalaKrutiAnand supports 7 languages and 7 currencies for a global shopping experience.
+KalaKrutiAnand supports 6 languages and 7 currencies for a global shopping experience.
 
 ### Supported Languages
 
@@ -407,7 +407,6 @@ KalaKrutiAnand supports 7 languages and 7 currencies for a global shopping exper
 - **Español** (es) - Spanish
 - **Français** (fr) - French
 - **Deutsch** (de) - German
-- **العربية** (ar) - Arabic (with RTL support)
 
 ### Supported Currencies
 
