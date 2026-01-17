@@ -22,6 +22,7 @@
         <a href="#products" class="nav-item" data-section="products"> 🛍️ Products </a>
         <a href="#reports" class="nav-item" data-section="reports"> 📋 Reports </a>
         <a href="#orders" class="nav-item" data-section="orders"> 📦 Orders </a>
+        <a href="#returns" class="nav-item" data-section="returns"> 🔄 Returns </a>
         <a href="#payments" class="nav-item" data-section="payments"> 💳 Payments </a>
         <a href="#appointments" class="nav-item" data-section="appointments"> 📹 Consultations </a>
         <a href="#chat" class="nav-item" data-section="chat"> 💬 Live Chat </a>
@@ -787,6 +788,191 @@
           </div>
         </section>
 
+        <!-- Returns Section -->
+        <section id="section-returns" class="admin-section">
+          <h2>🔄 Return Requests Management</h2>
+
+          <!-- Returns Stats -->
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-label">Total Returns</div>
+              <div class="stat-value" id="total-returns">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Pending Approval</div>
+              <div class="stat-value" id="pending-returns">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Approved</div>
+              <div class="stat-value" id="approved-returns">0</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Refunded Amount</div>
+              <div class="stat-value" id="refunded-amount">₹0</div>
+            </div>
+          </div>
+
+          <!-- Returns Filters -->
+          <div class="returns-filters">
+            <div class="filter-group">
+              <label>Status:</label>
+              <select id="return-status-filter">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+                <option value="shipped">Shipped</option>
+                <option value="received">Received</option>
+                <option value="refunded">Refunded</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <label>Reason:</label>
+              <select id="return-reason-filter">
+                <option value="">All Reasons</option>
+                <option value="defective">Defective</option>
+                <option value="wrong_item">Wrong Item</option>
+                <option value="not_as_described">Not as Described</option>
+                <option value="damaged">Damaged</option>
+                <option value="size_issue">Size Issue</option>
+                <option value="quality_issue">Quality Issue</option>
+                <option value="changed_mind">Changed Mind</option>
+                <option value="late_delivery">Late Delivery</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+            <div class="filter-group">
+              <button id="refresh-returns-btn" class="btn-secondary">🔄 Refresh</button>
+            </div>
+          </div>
+
+          <!-- Returns Table -->
+          <div class="table-container">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>RMA Number</th>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Reason</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th>Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="returns-tbody">
+                <tr>
+                  <td colspan="8" class="loading">Loading returns...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Return Details Modal -->
+          <div id="return-details-modal" class="modal" style="display: none">
+            <div class="modal-content modal-lg">
+              <span class="modal-close" onclick="closeReturnDetailsModal()">&times;</span>
+              <h3 id="return-modal-title">Return Request Details</h3>
+              <div id="return-details-content">
+                <!-- Dynamically populated -->
+              </div>
+
+              <!-- Action Buttons -->
+              <div class="modal-actions" id="return-modal-actions">
+                <!-- Dynamically populated based on status -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Update Status Modal -->
+          <div id="update-status-modal" class="modal" style="display: none">
+            <div class="modal-content">
+              <span class="modal-close" onclick="closeUpdateStatusModal()">&times;</span>
+              <h3>Update Return Status</h3>
+              <form id="update-status-form">
+                <input type="hidden" id="update-return-id" />
+
+                <div class="form-group">
+                  <label for="new-status">New Status:</label>
+                  <select id="new-status" required>
+                    <option value="">Select Status</option>
+                    <option value="approved">Approve</option>
+                    <option value="rejected">Reject</option>
+                    <option value="shipped">Mark as Shipped</option>
+                    <option value="received">Mark as Received</option>
+                    <option value="refunded">Mark as Refunded</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="admin-notes">Admin Notes:</label>
+                  <textarea
+                    id="admin-notes"
+                    rows="3"
+                    placeholder="Add notes about this status update..."
+                  ></textarea>
+                </div>
+
+                <div class="form-group" id="tracking-number-group" style="display: none">
+                  <label for="tracking-number">Tracking Number:</label>
+                  <input type="text" id="tracking-number" placeholder="Enter tracking number" />
+                </div>
+
+                <div class="modal-actions">
+                  <button type="button" class="btn-secondary" onclick="closeUpdateStatusModal()">
+                    Cancel
+                  </button>
+                  <button type="submit" class="btn-primary">Update Status</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Process Refund Modal -->
+          <div id="process-refund-modal" class="modal" style="display: none">
+            <div class="modal-content">
+              <span class="modal-close" onclick="closeProcessRefundModal()">&times;</span>
+              <h3>Process Refund</h3>
+              <form id="process-refund-form">
+                <input type="hidden" id="refund-return-id" />
+
+                <div class="refund-info">
+                  <p><strong>Refund Amount:</strong> <span id="refund-display-amount">₹0</span></p>
+                  <p><strong>Refund Method:</strong> <span id="refund-display-method">-</span></p>
+                </div>
+
+                <div class="form-group">
+                  <label for="refund-amount">Refund Amount (₹):</label>
+                  <input type="number" id="refund-amount" step="0.01" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="transaction-id">Transaction ID:</label>
+                  <input
+                    type="text"
+                    id="transaction-id"
+                    placeholder="Enter refund transaction ID"
+                  />
+                </div>
+
+                <div class="alert alert-warning">
+                  ⚠️ This action will process the refund and cannot be undone. Make sure you have
+                  processed the payment through your payment gateway before confirming here.
+                </div>
+
+                <div class="modal-actions">
+                  <button type="button" class="btn-secondary" onclick="closeProcessRefundModal()">
+                    Cancel
+                  </button>
+                  <button type="submit" class="btn-success">Process Refund</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </section>
+
         <!-- Payments Section -->
         <section id="section-payments" class="admin-section">
           <h2>💳 Payment Verification</h2>
@@ -982,5 +1168,6 @@
     <script src="https://cdn.socket.io/4.8.0/socket.io.min.js"></script>
     <script type="module" src="js/admin/admin.js"></script>
     <script src="js/modules/admin-chat.js"></script>
+    <script src="js/admin-returns.js"></script>
   </body>
 </html>
