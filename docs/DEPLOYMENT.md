@@ -121,7 +121,7 @@ gsutil -m rsync -r ./dist gs://kalakrutianand-frontend
 
 ```bash
 # Build container
-docker build -t gcr.io/PROJECT_ID/kalakruti-backend .
+docker build -f docker/Dockerfile.backend -t gcr.io/PROJECT_ID/kalakruti-backend .
 
 # Push to registry
 docker push gcr.io/PROJECT_ID/kalakruti-backend
