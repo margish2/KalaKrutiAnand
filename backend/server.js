@@ -36,6 +36,7 @@ const appointmentsRoutes = require('./routes/appointments');
 const chatRoutes = require('./routes/chat');
 const newsletterRoutes = require('./routes/newsletter');
 const currencyRoutes = require('./routes/currency');
+const returnsRoutes = require('./routes/returns');
 const { initSignalingServer } = require('./signaling/signaling-server');
 console.log('✅ Routes loaded successfully');
 
@@ -151,6 +152,7 @@ app.use('/api/appointments', appointmentsRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/newsletter', newsletterRoutes);
 app.use('/api/currency', currencyRoutes);
+app.use('/api/returns', returnsRoutes);
 
 // Apply strict rate limiting to privacy endpoints (sensitive operations)
 app.use('/api/privacy', strictLimiter, privacyRoutes);
