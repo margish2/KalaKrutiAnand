@@ -6,10 +6,9 @@ This guide explains how to use and extend the internationalization (i18n) and mu
 
 The localization system provides:
 
-- **Multi-language support** with 7 languages (English, Hindi, Gujarati, Spanish, French, German, Arabic)
+- **Multi-language support** with 6 languages (English, Hindi, Gujarati, Spanish, French, German)
 - **Multi-currency conversion** with 7 currencies (USD, EUR, GBP, INR, AED, CAD, AUD)
 - **Locale-aware formatting** for dates, times, numbers, and prices
-- **RTL (Right-to-Left) support** for languages like Arabic
 - **User preference persistence** using localStorage
 
 ## Architecture
@@ -20,7 +19,6 @@ The localization system provides:
    - Translation engine with nested key support
    - Currency conversion system
    - Date/time/number formatting using Intl API
-   - RTL detection and management
    - Event-driven language/currency changes
 
 2. **LocalizationUI Module** (`frontend/js/modules/localization-ui.js`)
@@ -160,7 +158,6 @@ window.addEventListener('currencyChanged', (event) => {
 | es   | Spanish  | Español     | No  |
 | fr   | French   | Français    | No  |
 | de   | German   | Deutsch     | No  |
-| ar   | Arabic   | العربية     | Yes |
 
 ## Supported Currencies
 
@@ -329,13 +326,7 @@ alert(window.i18n.t('cart.itemAdded'));
 - Format for display using i18n methods
 - Consider timezone differences
 
-### 6. RTL Support
-
-- Test all layouts with Arabic language
-- Use logical CSS properties: `margin-inline-start` instead of `margin-left`
-- Mirror directional icons and layouts
-
-### 7. Performance
+### 6. Performance
 
 - Lazy load translation files
 - Cache loaded translations
@@ -345,9 +336,8 @@ alert(window.i18n.t('cart.itemAdded'));
 
 ### Manual Testing Checklist
 
-- [ ] Switch between all 7 languages
+- [ ] Switch between all 6 languages
 - [ ] Verify all UI text updates correctly
-- [ ] Test RTL layout with Arabic
 - [ ] Switch between all 7 currencies
 - [ ] Verify price conversion accuracy
 - [ ] Test date/time formatting for each locale
