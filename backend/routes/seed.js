@@ -177,7 +177,7 @@ const sampleProducts = [
  * POST /api/seed
  * Seed database with sample products (development only)
  */
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   try {
     // Only allow in development
     if (process.env.NODE_ENV === 'production') {
@@ -196,7 +196,7 @@ router.post('/', (req, res) => {
     // Create each product
     for (const productData of sampleProducts) {
       try {
-        const product = db.createProduct(productData);
+        const product = await db.createProduct(productData);
         results.created++;
         results.products.push({
           id: product.id,
@@ -209,14 +209,16 @@ router.post('/', (req, res) => {
       }
     }
 
-    // Get stats
-    const stats = db.getStats();
+    // Get product count from database
+    const allProducts = await db.getProducts({ limit: 1000 });
 
     res.json({
       success: true,
       message: `Database seeded: ${results.created} products created, ${results.failed} failed`,
       results,
-      stats,
+      stats: {
+        totalProducts: allProducts.pagination.total,
+      },
     });
   } catch (error) {
     res.status(500).json({
@@ -230,7 +232,7 @@ router.post('/', (req, res) => {
  * DELETE /api/seed
  * Clear all products (development only)
  */
-router.delete('/', (req, res) => {
+router.delete('/', async (req, res) => {
   try {
     // Only allow in development
     if (process.env.NODE_ENV === 'production') {
@@ -240,11 +242,15 @@ router.delete('/', (req, res) => {
       });
     }
 
-    db.clearAll();
+    // Get all products and delete them
+    const products = await db.getProducts({ limit: 1000, status: undefined });
+    for (const product of products.products) {
+      await db.deleteProduct(product.id);
+    }
 
     res.json({
       success: true,
-      message: 'Database cleared successfully',
+      message: `Database cleared successfully. Deleted ${products.products.length} products.`,
     });
   } catch (error) {
     res.status(500).json({

@@ -13,6 +13,9 @@ const rateLimit = require('express-rate-limit');
 const cookieParser = require('cookie-parser');
 require('dotenv').config();
 
+// Database configuration
+const { sequelize, testConnection, syncDatabase } = require('./config/database');
+
 // Global error handlers
 process.on('uncaughtException', (error) => {
   console.error('❌ Uncaught Exception:', error);
@@ -244,36 +247,58 @@ app.set('io', io);
 
 // ==================== START SERVER ====================
 
-server.listen(PORT, '0.0.0.0', () => {
-  console.log('');
-  console.log('====================================');
-  console.log('  KalaKruti Anand Backend API');
-  console.log('====================================');
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📡 API URL: http://localhost:${PORT}`);
-  console.log(`🏥 Health: http://localhost:${PORT}/health`);
-  console.log(`💬 WebSocket: ws://localhost:${PORT}`);
-  console.log('');
-  console.log('Available endpoints:');
-  console.log('  - GET    /api/products');
-  console.log('  - POST   /api/products');
-  console.log('  - GET    /api/products/:id');
-  console.log('  - PUT    /api/products/:id');
-  console.log('  - DELETE /api/products/:id');
-  console.log('  - GET    /api/categories');
-  console.log('  - GET    /api/inventory');
-  console.log('  - GET    /api/orders');
-  console.log('  - POST   /api/orders');
-  console.log('  - GET    /api/orders/:id');
-  console.log('  - GET    /api/appointments');
-  console.log('  - POST   /api/appointments');
-  console.log('  - GET    /api/chat/*');
-  console.log('====================================');
-  console.log('');
+// Initialize database and start the server
+async function startServer() {
+  try {
+    // Test database connection
+    console.log('🔌 Connecting to PostgreSQL database...');
+    await testConnection();
+    console.log('✅ Database connection successful');
 
-  // Initialize WebRTC signaling server
-  initSignalingServer(server);
-});
+    // Sync database models (create tables if they don't exist)
+    console.log('🔄 Synchronizing database models...');
+    await syncDatabase();
+    console.log('✅ Database models synchronized');
+
+    // Start the server
+    server.listen(PORT, '0.0.0.0', () => {
+      console.log('');
+      console.log('====================================');
+      console.log('  KalaKruti Anand Backend API');
+      console.log('====================================');
+      console.log(`🚀 Server running on port ${PORT}`);
+      console.log(`📡 API URL: http://localhost:${PORT}`);
+      console.log(`🏥 Health: http://localhost:${PORT}/health`);
+      console.log(`💬 WebSocket: ws://localhost:${PORT}`);
+      console.log(`🗄️  Database: kalakruti_db (PostgreSQL)`);
+      console.log('');
+      console.log('Available endpoints:');
+      console.log('  - GET    /api/products');
+      console.log('  - POST   /api/products');
+      console.log('  - GET    /api/products/:id');
+      console.log('  - PUT    /api/products/:id');
+      console.log('  - DELETE /api/products/:id');
+      console.log('  - GET    /api/categories');
+      console.log('  - GET    /api/inventory');
+      console.log('  - GET    /api/orders');
+      console.log('  - POST   /api/orders');
+      console.log('  - GET    /api/orders/:id');
+      console.log('  - GET    /api/appointments');
+      console.log('  - POST   /api/appointments');
+      console.log('  - GET    /api/chat/*');
+      console.log('====================================');
+      console.log('');
+
+      // Initialize WebRTC signaling server
+      initSignalingServer(server);
+    });
+  } catch (error) {
+    console.error('❌ Failed to start server:', error);
+    process.exit(1);
+  }
+}
+
+startServer();
 
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
@@ -288,3 +313,18 @@ server.on('error', (error) => {
 setInterval(() => {
   console.log(`⏰ Server still running at ${new Date().toLocaleTimeString()}`);
 }, 30000);
+
+// Graceful shutdown
+process.on('SIGTERM', async () => {
+  console.log('\n🛑 SIGTERM received, shutting down gracefully...');
+  await sequelize.close();
+  console.log('✅ Database connection closed');
+  process.exit(0);
+});
+
+process.on('SIGINT', async () => {
+  console.log('\n🛑 SIGINT received, shutting down gracefully...');
+  await sequelize.close();
+  console.log('✅ Database connection closed');
+  process.exit(0);
+});
