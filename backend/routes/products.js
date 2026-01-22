@@ -13,7 +13,7 @@ const db = require('../database/database');
  * GET /api/products
  * Get all products with filtering, sorting, and pagination
  */
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
   try {
     const filters = {
       category: req.query.category,
@@ -23,12 +23,14 @@ router.get('/', (req, res) => {
       newArrival: req.query.newArrival === 'true',
       inStock: req.query.inStock === 'true',
       search: req.query.search,
+      minPrice: req.query.minPrice ? parseFloat(req.query.minPrice) : undefined,
+      maxPrice: req.query.maxPrice ? parseFloat(req.query.maxPrice) : undefined,
       sortBy: req.query.sortBy,
       page: req.query.page,
       limit: req.query.limit,
     };
 
-    const result = db.getProducts(filters);
+    const result = await db.getProducts(filters);
 
     res.json({
       success: true,
@@ -47,13 +49,19 @@ router.get('/', (req, res) => {
  * GET /api/products/stats
  * Get product statistics
  */
-router.get('/stats', (req, res) => {
+router.get('/stats', async (req, res) => {
   try {
-    const stats = db.getStats();
+    const allProducts = await db.getProducts({ limit: 10000, status: undefined });
+    const lowStock = await db.getLowStockProducts();
+    const outOfStock = await db.getOutOfStockProducts();
 
     res.json({
       success: true,
-      data: stats,
+      data: {
+        totalProducts: allProducts.pagination.total,
+        lowStock: lowStock.length,
+        outOfStock: outOfStock.length,
+      },
     });
   } catch (error) {
     res.status(500).json({
@@ -67,9 +75,9 @@ router.get('/stats', (req, res) => {
  * GET /api/products/low-stock
  * Get products with low stock
  */
-router.get('/low-stock', (req, res) => {
+router.get('/low-stock', async (req, res) => {
   try {
-    const products = db.getLowStockProducts();
+    const products = await db.getLowStockProducts();
 
     res.json({
       success: true,
@@ -88,9 +96,9 @@ router.get('/low-stock', (req, res) => {
  * GET /api/products/out-of-stock
  * Get out of stock products
  */
-router.get('/out-of-stock', (req, res) => {
+router.get('/out-of-stock', async (req, res) => {
   try {
-    const products = db.getOutOfStockProducts();
+    const products = await db.getOutOfStockProducts();
 
     res.json({
       success: true,
@@ -109,7 +117,7 @@ router.get('/out-of-stock', (req, res) => {
  * GET /api/products/search
  * Search products
  */
-router.get('/search', (req, res) => {
+router.get('/search', async (req, res) => {
   try {
     const query = req.query.q;
     if (!query) {
@@ -120,13 +128,14 @@ router.get('/search', (req, res) => {
     }
 
     const filters = {
+      search: query,
       category: req.query.category,
       sortBy: req.query.sortBy,
       page: req.query.page,
       limit: req.query.limit,
     };
 
-    const result = db.searchProducts(query, filters);
+    const result = await db.getProducts(filters);
 
     res.json({
       success: true,
@@ -146,9 +155,9 @@ router.get('/search', (req, res) => {
  * GET /api/products/:id
  * Get single product by ID
  */
-router.get('/:id', (req, res) => {
+router.get('/:id', async (req, res) => {
   try {
-    const product = db.getProduct(req.params.id);
+    const product = await db.getProduct(req.params.id);
 
     res.json({
       success: true,
@@ -166,9 +175,9 @@ router.get('/:id', (req, res) => {
  * GET /api/products/sku/:sku
  * Get product by SKU
  */
-router.get('/sku/:sku', (req, res) => {
+router.get('/sku/:sku', async (req, res) => {
   try {
-    const product = db.getProductBySKU(req.params.sku);
+    const product = await db.getProductBySKU(req.params.sku);
 
     res.json({
       success: true,
@@ -186,9 +195,9 @@ router.get('/sku/:sku', (req, res) => {
  * POST /api/products
  * Create new product
  */
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   try {
-    const product = db.createProduct(req.body);
+    const product = await db.createProduct(req.body);
 
     res.status(201).json({
       success: true,
@@ -207,9 +216,9 @@ router.post('/', (req, res) => {
  * PUT /api/products/:id
  * Update product
  */
-router.put('/:id', (req, res) => {
+router.put('/:id', async (req, res) => {
   try {
-    const product = db.updateProduct(req.params.id, req.body);
+    const product = await db.updateProduct(req.params.id, req.body);
 
     res.json({
       success: true,
@@ -228,9 +237,9 @@ router.put('/:id', (req, res) => {
  * DELETE /api/products/:id
  * Delete product
  */
-router.delete('/:id', (req, res) => {
+router.delete('/:id', async (req, res) => {
   try {
-    const result = db.deleteProduct(req.params.id);
+    const result = await db.deleteProduct(req.params.id);
 
     res.json({
       success: true,

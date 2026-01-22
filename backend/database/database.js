@@ -1,717 +1,669 @@
 /**
- * Mock Database Layer
- * In-memory database for development (replace with MongoDB/PostgreSQL in production)
+ * PostgreSQL Database Layer using Sequelize ORM
+ * Production-ready database implementation with connection pooling and transactions
  */
 
-const Product = require('../models/Product');
-const Category = require('../models/Category');
-const Inventory = require('../models/Inventory');
-const Order = require('../models/Order');
+const { Op } = require('sequelize');
+const { sequelize } = require('../config/database');
+const {
+  Product,
+  Category,
+  Inventory,
+  Order,
+  NewsletterSubscriber,
+  ChatConversation,
+  ChatMessage,
+} = require('../models/sequelize');
 const { notifyOrderStatusChange } = require('../services/notifications');
 
 class Database {
   constructor() {
-    this.products = new Map();
-    this.categories = new Map();
-    this.inventory = new Map();
-    this.orders = new Map();
-    this.initializeSampleData();
+    // Database connection is managed by Sequelize config
   }
 
   // ==================== PRODUCTS ====================
 
   // Create a new product
-  createProduct(productData) {
-    const product = new Product(productData);
-    const validation = product.validate();
+  async createProduct(productData) {
+    const transaction = await sequelize.transaction();
 
-    if (!validation.valid) {
-      throw new Error(`Validation failed: ${validation.errors.join(', ')}`);
+    try {
+      // Generate SKU if not provided
+      if (!productData.sku) {
+        productData.sku = this.generateSKU();
+      }
+
+      // Create product
+      const product = await Product.create(productData, { transaction });
+
+      // Create inventory entry
+      await Inventory.create(
+        {
+          productId: product.id,
+          sku: product.sku,
+          quantity: product.stockQuantity || 0,
+          available: product.stockQuantity || 0,
+          reserved: 0,
+        },
+        { transaction }
+      );
+
+      await transaction.commit();
+      return product.toJSON();
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
     }
-
-    this.products.set(product.id, product);
-
-    // Create inventory entry
-    const inventory = new Inventory({
-      productId: product.id,
-      sku: product.sku,
-      quantity: product.stockQuantity,
-    });
-    this.inventory.set(product.id, inventory);
-
-    return product.toJSON();
   }
 
   // Get product by ID
-  getProduct(productId) {
-    const product = this.products.get(productId);
+  async getProduct(productId) {
+    const product = await Product.findByPk(productId, {
+      include: [{ model: Inventory, as: 'inventory' }],
+    });
+
     if (!product) {
       throw new Error('Product not found');
     }
+
     return product.toJSON();
   }
 
   // Get product by SKU
-  getProductBySKU(sku) {
-    const product = Array.from(this.products.values()).find((p) => p.sku === sku);
+  async getProductBySKU(sku) {
+    const product = await Product.findOne({
+      where: { sku },
+      include: [{ model: Inventory, as: 'inventory' }],
+    });
+
     if (!product) {
       throw new Error('Product not found');
     }
+
     return product.toJSON();
   }
 
   // Get all products with optional filtering
-  getProducts(filters = {}) {
-    let products = Array.from(this.products.values());
+  async getProducts(filters = {}) {
+    const where = {};
 
     // Filter by category
     if (filters.category) {
-      products = products.filter((p) => p.category === filters.category);
+      where.category = filters.category;
     }
 
     // Filter by status
     if (filters.status) {
-      products = products.filter((p) => p.status === filters.status);
+      where.status = filters.status;
+    } else {
+      // Default to active only
+      where.status = 'active';
     }
 
     // Filter by featured/bestseller/newArrival
     if (filters.featured === true) {
-      products = products.filter((p) => p.featured === true);
+      where.featured = true;
     }
     if (filters.bestseller === true) {
-      products = products.filter((p) => p.bestseller === true);
+      where.bestseller = true;
     }
     if (filters.newArrival === true) {
-      products = products.filter((p) => p.newArrival === true);
+      where.newArrival = true;
     }
 
     // Filter by in stock
     if (filters.inStock === true) {
-      products = products.filter((p) => p.isInStock());
+      where.stockQuantity = { [Op.gt]: 0 };
     }
 
-    // Search by name/description
+    // Search by name/description/tags
     if (filters.search) {
-      const searchTerm = filters.search.toLowerCase();
-      products = products.filter(
-        (p) =>
-          p.name.toLowerCase().includes(searchTerm) ||
-          p.description.toLowerCase().includes(searchTerm) ||
-          p.tags.some((tag) => tag.toLowerCase().includes(searchTerm))
-      );
+      const searchTerm = `%${filters.search}%`;
+      where[Op.or] = [
+        { name: { [Op.iLike]: searchTerm } },
+        { description: { [Op.iLike]: searchTerm } },
+        { tags: { [Op.contains]: [filters.search] } },
+      ];
     }
 
-    // Sort
+    // Price range filter
+    if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+      where.price = {};
+      if (filters.minPrice !== undefined) {
+        where.price[Op.gte] = filters.minPrice;
+      }
+      if (filters.maxPrice !== undefined) {
+        where.price[Op.lte] = filters.maxPrice;
+      }
+    }
+
+    // Sorting
+    let order = [];
     if (filters.sortBy) {
-      products.sort((a, b) => {
-        switch (filters.sortBy) {
-          case 'price-asc':
-            return a.price - b.price;
-          case 'price-desc':
-            return b.price - a.price;
-          case 'name-asc':
-            return a.name.localeCompare(b.name);
-          case 'name-desc':
-            return b.name.localeCompare(a.name);
-          case 'newest':
-            return new Date(b.createdAt) - new Date(a.createdAt);
-          case 'oldest':
-            return new Date(a.createdAt) - new Date(b.createdAt);
-          default:
-            return 0;
-        }
-      });
+      switch (filters.sortBy) {
+        case 'price-asc':
+          order.push(['price', 'ASC']);
+          break;
+        case 'price-desc':
+          order.push(['price', 'DESC']);
+          break;
+        case 'name-asc':
+          order.push(['name', 'ASC']);
+          break;
+        case 'name-desc':
+          order.push(['name', 'DESC']);
+          break;
+        case 'newest':
+          order.push(['created_at', 'DESC']);
+          break;
+        case 'oldest':
+          order.push(['created_at', 'ASC']);
+          break;
+        default:
+          order.push(['created_at', 'DESC']);
+      }
+    } else {
+      order.push(['created_at', 'DESC']);
     }
 
     // Pagination
     const page = parseInt(filters.page) || 1;
     const limit = parseInt(filters.limit) || 20;
-    const startIndex = (page - 1) * limit;
-    const endIndex = page * limit;
+    const offset = (page - 1) * limit;
 
-    const paginatedProducts = products.slice(startIndex, endIndex);
+    const { rows: products, count } = await Product.findAndCountAll({
+      where,
+      order,
+      limit,
+      offset,
+      include: [{ model: Inventory, as: 'inventory' }],
+    });
 
     return {
-      products: paginatedProducts.map((p) => p.toJSON()),
+      products: products.map((p) => p.toJSON()),
       pagination: {
         page,
         limit,
-        total: products.length,
-        totalPages: Math.ceil(products.length / limit),
-        hasMore: endIndex < products.length,
+        total: count,
+        totalPages: Math.ceil(count / limit),
+        hasMore: offset + products.length < count,
       },
     };
   }
 
   // Update product
-  updateProduct(productId, updates) {
-    const product = this.products.get(productId);
-    if (!product) {
-      throw new Error('Product not found');
-    }
+  async updateProduct(productId, updates) {
+    const transaction = await sequelize.transaction();
 
-    // Update fields
-    Object.keys(updates).forEach((key) => {
-      if (key !== 'id' && key !== 'sku' && updates[key] !== undefined) {
-        product[key] = updates[key];
+    try {
+      const product = await Product.findByPk(productId, { transaction });
+
+      if (!product) {
+        throw new Error('Product not found');
       }
-    });
 
-    product.updatedAt = new Date().toISOString();
+      const oldQuantity = product.stockQuantity;
 
-    // Validate updated product
-    const validation = product.validate();
-    if (!validation.valid) {
-      throw new Error(`Validation failed: ${validation.errors.join(', ')}`);
-    }
+      // Update product
+      await product.update(updates, { transaction });
 
-    // Update inventory if stock changed
-    if (updates.stockQuantity !== undefined) {
-      const inventory = this.inventory.get(productId);
-      if (inventory) {
-        const diff = updates.stockQuantity - inventory.quantity;
-        if (diff > 0) {
-          inventory.addStock(diff, 'manual-adjustment');
-        } else if (diff < 0) {
-          inventory.removeStock(Math.abs(diff), 'manual-adjustment');
+      // Update inventory if stock quantity changed
+      if (updates.stockQuantity !== undefined && updates.stockQuantity !== oldQuantity) {
+        const inventory = await Inventory.findOne({
+          where: { productId },
+          transaction,
+        });
+
+        if (inventory) {
+          const diff = updates.stockQuantity - oldQuantity;
+          await inventory.update(
+            {
+              quantity: inventory.quantity + diff,
+              available: inventory.available + diff,
+            },
+            { transaction }
+          );
         }
       }
-    }
 
-    return product.toJSON();
+      await transaction.commit();
+      return product.toJSON();
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
   }
 
   // Delete product
-  deleteProduct(productId) {
-    const product = this.products.get(productId);
-    if (!product) {
-      throw new Error('Product not found');
+  async deleteProduct(productId) {
+    const transaction = await sequelize.transaction();
+
+    try {
+      const product = await Product.findByPk(productId, { transaction });
+
+      if (!product) {
+        throw new Error('Product not found');
+      }
+
+      // Soft delete - set status to archived
+      await product.update({ status: 'archived' }, { transaction });
+
+      await transaction.commit();
+      return { success: true, message: 'Product archived successfully' };
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
     }
-
-    this.products.delete(productId);
-    this.inventory.delete(productId);
-
-    return { success: true, message: 'Product deleted successfully' };
   }
 
   // ==================== CATEGORIES ====================
 
   // Create a new category
-  createCategory(categoryData) {
-    const category = new Category(categoryData);
-    const validation = category.validate();
-
-    if (!validation.valid) {
-      throw new Error(`Validation failed: ${validation.errors.join(', ')}`);
+  async createCategory(categoryData) {
+    // Generate slug if not provided
+    if (!categoryData.slug) {
+      categoryData.slug = categoryData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     }
 
-    this.categories.set(category.id, category);
+    const category = await Category.create(categoryData);
     return category.toJSON();
   }
 
   // Get category by ID
-  getCategory(categoryId) {
-    const category = this.categories.get(categoryId);
+  async getCategory(categoryId) {
+    const category = await Category.findByPk(categoryId);
+
     if (!category) {
       throw new Error('Category not found');
     }
+
     return category.toJSON();
   }
 
   // Get all categories
-  getCategories() {
-    return Array.from(this.categories.values())
-      .sort((a, b) => a.order - b.order)
-      .map((c) => c.toJSON());
+  async getCategories() {
+    const categories = await Category.findAll({
+      where: { active: true },
+      order: [
+        ['displayOrder', 'ASC'],
+        ['name', 'ASC'],
+      ],
+    });
+
+    return categories.map((c) => c.toJSON());
   }
 
   // Update category
-  updateCategory(categoryId, updates) {
-    const category = this.categories.get(categoryId);
+  async updateCategory(categoryId, updates) {
+    const category = await Category.findByPk(categoryId);
+
     if (!category) {
       throw new Error('Category not found');
     }
 
-    Object.keys(updates).forEach((key) => {
-      if (key !== 'id' && updates[key] !== undefined) {
-        category[key] = updates[key];
-      }
-    });
-
-    category.updatedAt = new Date().toISOString();
-
-    const validation = category.validate();
-    if (!validation.valid) {
-      throw new Error(`Validation failed: ${validation.errors.join(', ')}`);
+    // Update slug if name changed
+    if (updates.name && !updates.slug) {
+      updates.slug = updates.name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
     }
 
+    await category.update(updates);
     return category.toJSON();
   }
 
   // Delete category
-  deleteCategory(categoryId) {
-    const category = this.categories.get(categoryId);
+  async deleteCategory(categoryId) {
+    const category = await Category.findByPk(categoryId);
+
     if (!category) {
       throw new Error('Category not found');
     }
 
-    // Check if category has products
-    const hasProducts = Array.from(this.products.values()).some(
-      (p) => p.category === category.name
-    );
-    if (hasProducts) {
-      throw new Error('Cannot delete category with existing products');
-    }
+    // Soft delete
+    await category.update({ active: false });
 
-    this.categories.delete(categoryId);
     return { success: true, message: 'Category deleted successfully' };
   }
 
   // ==================== INVENTORY ====================
 
-  // Get inventory for product
-  getInventory(productId) {
-    const inventory = this.inventory.get(productId);
+  // Get inventory for a product
+  async getInventory(productId) {
+    const inventory = await Inventory.findOne({
+      where: { productId },
+    });
+
     if (!inventory) {
       throw new Error('Inventory not found');
     }
+
     return inventory.toJSON();
   }
 
   // Get all inventory
-  getAllInventory() {
-    return Array.from(this.inventory.values()).map((inv) => inv.toJSON());
+  async getAllInventory() {
+    const inventory = await Inventory.findAll({
+      include: [{ model: Product }],
+    });
+
+    return inventory.map((i) => i.toJSON());
   }
 
   // Update inventory
-  updateInventory(productId, action, quantity, reason, reference) {
-    const inventory = this.inventory.get(productId);
-    if (!inventory) {
-      throw new Error('Inventory not found');
-    }
+  async updateInventory(productId, action, quantity, reason, reference) {
+    const transaction = await sequelize.transaction();
 
-    let movement;
-    switch (action) {
-      case 'add':
-        movement = inventory.addStock(quantity, reason, reference);
-        break;
-      case 'remove':
-        movement = inventory.removeStock(quantity, reason, reference);
-        break;
-      case 'reserve':
-        movement = inventory.reserveStock(quantity, reference);
-        break;
-      case 'release':
-        movement = inventory.releaseReserved(quantity, reference);
-        break;
-      default:
-        throw new Error('Invalid inventory action');
-    }
+    try {
+      const inventory = await Inventory.findOne({
+        where: { productId },
+        transaction,
+      });
 
-    // Update product stock quantity
-    const product = this.products.get(productId);
-    if (product) {
-      product.stockQuantity = inventory.quantity;
-      product.updatedAt = new Date().toISOString();
-    }
+      if (!inventory) {
+        throw new Error('Inventory not found');
+      }
 
-    return {
-      inventory: inventory.toJSON(),
-      movement,
-    };
+      let newQuantity = inventory.quantity;
+      let newAvailable = inventory.available;
+      let newReserved = inventory.reserved;
+
+      switch (action) {
+        case 'add':
+          newQuantity += quantity;
+          newAvailable += quantity;
+          break;
+        case 'remove':
+          newQuantity -= quantity;
+          newAvailable -= quantity;
+          break;
+        case 'reserve':
+          newAvailable -= quantity;
+          newReserved += quantity;
+          break;
+        case 'release':
+          newAvailable += quantity;
+          newReserved -= quantity;
+          break;
+        case 'set':
+          newQuantity = quantity;
+          newAvailable = quantity - newReserved;
+          break;
+      }
+
+      await inventory.update(
+        {
+          quantity: Math.max(0, newQuantity),
+          available: Math.max(0, newAvailable),
+          reserved: Math.max(0, newReserved),
+          lastRestocked: action === 'add' ? new Date() : inventory.lastRestocked,
+        },
+        { transaction }
+      );
+
+      // Update product stock quantity
+      const product = await Product.findByPk(productId, { transaction });
+      if (product) {
+        await product.update({ stockQuantity: Math.max(0, newQuantity) }, { transaction });
+      }
+
+      await transaction.commit();
+      return inventory.toJSON();
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
   }
 
   // Get low stock products
-  getLowStockProducts() {
-    return Array.from(this.products.values())
-      .filter((p) => p.isLowStock())
-      .map((p) => p.toJSON());
+  async getLowStockProducts() {
+    const products = await Product.findAll({
+      where: {
+        [Op.and]: [
+          sequelize.where(
+            sequelize.col('stock_quantity'),
+            Op.lte,
+            sequelize.col('low_stock_threshold')
+          ),
+          { stockQuantity: { [Op.gt]: 0 } },
+          { trackInventory: true },
+        ],
+      },
+      include: [{ model: Inventory, as: 'inventory' }],
+    });
+
+    return products.map((p) => p.toJSON());
   }
 
   // Get out of stock products
-  getOutOfStockProducts() {
-    return Array.from(this.products.values())
-      .filter((p) => !p.isInStock() && !p.allowBackorder)
-      .map((p) => p.toJSON());
+  async getOutOfStockProducts() {
+    const products = await Product.findAll({
+      where: {
+        stockQuantity: 0,
+        trackInventory: true,
+      },
+      include: [{ model: Inventory, as: 'inventory' }],
+    });
+
+    return products.map((p) => p.toJSON());
   }
 
   // ==================== ORDERS ====================
 
-  /**
-   * Create a new order
-   * @param {Object} orderData - Order data
-   * @returns {Object} Created order
-   */
-  createOrder(orderData) {
-    const order = new Order(orderData);
-    const validation = order.validate();
+  // Create a new order
+  async createOrder(orderData) {
+    const transaction = await sequelize.transaction();
 
-    if (!validation.valid) {
-      throw new Error(`Validation failed: ${validation.errors.join(', ')}`);
+    try {
+      // Generate order number
+      if (!orderData.orderNumber) {
+        orderData.orderNumber = this.generateOrderNumber();
+      }
+
+      // Create order
+      const order = await Order.create(orderData, { transaction });
+
+      // Reserve inventory for ordered items
+      for (const item of orderData.items) {
+        await this.updateInventory(
+          item.productId,
+          'reserve',
+          item.quantity,
+          'Order created',
+          order.id
+        );
+      }
+
+      await transaction.commit();
+
+      // Send notifications (async, don't wait)
+      notifyOrderStatusChange(order.id, 'pending', order.email).catch(console.error);
+
+      return order.toJSON();
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
     }
+  }
 
-    // Calculate totals
-    order.calculateTotals();
+  // Get order by ID
+  async getOrder(id) {
+    const order = await Order.findByPk(id);
 
-    this.orders.set(order.id, order);
-    console.log(`✅ Order created: ${order.orderNumber}`);
+    if (!order) {
+      throw new Error('Order not found');
+    }
 
     return order.toJSON();
   }
 
-  /**
-   * Get order by ID
-   * @param {string} id - Order ID
-   * @returns {Object|null} Order data
-   */
-  getOrder(id) {
-    const order = this.orders.get(id);
-    return order ? order.toJSON() : null;
-  }
-
-  /**
-   * Get order by order number
-   * @param {string} orderNumber - Order number
-   * @returns {Object|null} Order data
-   */
-  getOrderByNumber(orderNumber) {
-    const order = Array.from(this.orders.values()).find((o) => o.orderNumber === orderNumber);
-    return order ? order.toJSON() : null;
-  }
-
-  /**
-   * Get orders with filters and pagination
-   * @param {Object} filters - Filter options
-   * @returns {Object} Orders with pagination
-   */
-  getOrders(filters = {}) {
-    let orders = Array.from(this.orders.values());
-
-    // Filter by customer
-    if (filters.customerId) {
-      orders = orders.filter((o) => o.customerId === filters.customerId);
-    }
-
-    if (filters.customerEmail) {
-      orders = orders.filter((o) => o.customerEmail === filters.customerEmail);
-    }
-
-    // Filter by status
-    if (filters.status) {
-      orders = orders.filter((o) => o.status === filters.status);
-    }
-
-    // Filter by payment status
-    if (filters.paymentStatus) {
-      orders = orders.filter((o) => o.paymentStatus === filters.paymentStatus);
-    }
-
-    // Filter by date range
-    if (filters.startDate) {
-      const startDate = new Date(filters.startDate);
-      orders = orders.filter((o) => new Date(o.createdAt) >= startDate);
-    }
-
-    if (filters.endDate) {
-      const endDate = new Date(filters.endDate);
-      orders = orders.filter((o) => new Date(o.createdAt) <= endDate);
-    }
-
-    // Search by order number or customer name
-    if (filters.search) {
-      const query = filters.search.toLowerCase();
-      orders = orders.filter(
-        (o) =>
-          o.orderNumber.toLowerCase().includes(query) ||
-          o.customerName.toLowerCase().includes(query) ||
-          o.customerEmail.toLowerCase().includes(query)
-      );
-    }
-
-    // Sorting
-    const sortBy = filters.sortBy || 'newest';
-    orders.sort((a, b) => {
-      switch (sortBy) {
-        case 'newest':
-          return new Date(b.createdAt) - new Date(a.createdAt);
-        case 'oldest':
-          return new Date(a.createdAt) - new Date(b.createdAt);
-        case 'total-asc':
-          return a.total - b.total;
-        case 'total-desc':
-          return b.total - a.total;
-        default:
-          return new Date(b.createdAt) - new Date(a.createdAt);
-      }
+  // Get order by order number
+  async getOrderByNumber(orderNumber) {
+    const order = await Order.findOne({
+      where: { orderNumber },
     });
+
+    if (!order) {
+      throw new Error('Order not found');
+    }
+
+    return order.toJSON();
+  }
+
+  // Get orders with filters
+  async getOrders(filters = {}) {
+    const where = {};
+
+    if (filters.userId) {
+      where.userId = filters.userId;
+    }
+
+    if (filters.email) {
+      where.email = filters.email;
+    }
+
+    if (filters.status) {
+      where.status = filters.status;
+    }
+
+    if (filters.paymentStatus) {
+      where.paymentStatus = filters.paymentStatus;
+    }
+
+    // Date range
+    if (filters.startDate || filters.endDate) {
+      where.created_at = {};
+      if (filters.startDate) {
+        where.created_at[Op.gte] = new Date(filters.startDate);
+      }
+      if (filters.endDate) {
+        where.created_at[Op.lte] = new Date(filters.endDate);
+      }
+    }
 
     // Pagination
     const page = parseInt(filters.page) || 1;
     const limit = parseInt(filters.limit) || 20;
-    const startIndex = (page - 1) * limit;
-    const endIndex = startIndex + limit;
+    const offset = (page - 1) * limit;
 
-    const paginatedOrders = orders.slice(startIndex, endIndex);
+    const { rows: orders, count } = await Order.findAndCountAll({
+      where,
+      order: [['created_at', 'DESC']],
+      limit,
+      offset,
+    });
 
     return {
-      orders: paginatedOrders.map((o) => o.toJSON()),
+      orders: orders.map((o) => o.toJSON()),
       pagination: {
         page,
         limit,
-        total: orders.length,
-        totalPages: Math.ceil(orders.length / limit),
-        hasMore: endIndex < orders.length,
+        total: count,
+        totalPages: Math.ceil(count / limit),
+        hasMore: offset + orders.length < count,
       },
     };
   }
 
-  /**
-   * Update order
-   * @param {string} id - Order ID
-   * @param {Object} updates - Fields to update
-   * @returns {Object} Updated order
-   */
-  updateOrder(id, updates) {
-    const order = this.orders.get(id);
+  // Update order
+  async updateOrder(id, updates) {
+    const transaction = await sequelize.transaction();
 
-    if (!order) {
-      throw new Error('Order not found');
-    }
+    try {
+      const order = await Order.findByPk(id, { transaction });
 
-    // Update allowed fields
-    const allowedFields = [
-      'customerName',
-      'customerPhone',
-      'customerEmail',
-      'shippingAddress',
-      'billingAddress',
-      'shippingMethod',
-      'trackingNumber',
-      'carrier',
-      'estimatedDelivery',
-      'paymentStatus',
-      'paymentId',
-      'notes',
-      'adminNotes',
-      'metadata',
-    ];
-
-    allowedFields.forEach((field) => {
-      if (updates[field] !== undefined) {
-        order[field] = updates[field];
+      if (!order) {
+        throw new Error('Order not found');
       }
-    });
 
-    order.updatedAt = new Date().toISOString();
+      const oldStatus = order.status;
 
-    console.log(`✅ Order updated: ${order.orderNumber}`);
-    return order.toJSON();
-  }
-
-  /**
-   * Update order status
-   * @param {string} id - Order ID
-   * @param {string} newStatus - New status
-   * @param {string} message - Optional message
-   * @param {string} updatedBy - Who updated
-   * @returns {Object} Updated order
-   */
-  updateOrderStatus(id, newStatus, message = '', updatedBy = 'system') {
-    const order = this.orders.get(id);
-
-    if (!order) {
-      throw new Error('Order not found');
-    }
-
-    const oldStatus = order.status;
-    order.updateStatus(newStatus, message, updatedBy);
-
-    console.log(`✅ Order status updated: ${order.orderNumber} -> ${newStatus}`);
-
-    // Send notification asynchronously (don't wait for it)
-    notifyOrderStatusChange(order.toJSON(), oldStatus, newStatus).catch((err) => {
-      console.error('Failed to send notification:', err);
-    });
-
-    return order.toJSON();
-  }
-
-  /**
-   * Add tracking to order
-   * @param {string} id - Order ID
-   * @param {string} trackingNumber - Tracking number
-   * @param {string} carrier - Carrier name
-   * @returns {Object} Updated order
-   */
-  addOrderTracking(id, trackingNumber, carrier) {
-    const order = this.orders.get(id);
-
-    if (!order) {
-      throw new Error('Order not found');
-    }
-
-    order.addTracking(trackingNumber, carrier);
-
-    console.log(`✅ Tracking added to order: ${order.orderNumber}`);
-    return order.toJSON();
-  }
-
-  /**
-   * Cancel order
-   * @param {string} id - Order ID
-   * @param {string} reason - Cancellation reason
-   * @param {string} cancelledBy - Who cancelled
-   * @returns {Object} Cancelled order
-   */
-  cancelOrder(id, reason = '', cancelledBy = 'customer') {
-    const order = this.orders.get(id);
-
-    if (!order) {
-      throw new Error('Order not found');
-    }
-
-    if (!order.canCancel()) {
-      throw new Error(`Order cannot be cancelled (status: ${order.status})`);
-    }
-
-    order.updateStatus('cancelled', reason || 'Order cancelled by customer', cancelledBy);
-
-    console.log(`✅ Order cancelled: ${order.orderNumber}`);
-    return order.toJSON();
-  }
-
-  /**
-   * Get customer order history
-   * @param {string} customerId - Customer ID or email
-   * @returns {Array} Customer orders
-   */
-  getCustomerOrders(customerId) {
-    return Array.from(this.orders.values())
-      .filter((o) => o.customerId === customerId || o.customerEmail === customerId)
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-      .map((o) => o.toJSON());
-  }
-
-  /**
-   * Get order statistics
-   * @returns {Object} Order stats
-   */
-  getOrderStats() {
-    const orders = Array.from(this.orders.values());
-
-    return {
-      totalOrders: orders.length,
-      pendingOrders: orders.filter((o) => o.status === 'pending').length,
-      confirmedOrders: orders.filter((o) => o.status === 'confirmed').length,
-      processingOrders: orders.filter((o) => o.status === 'processing').length,
-      shippedOrders: orders.filter((o) => o.status === 'shipped').length,
-      deliveredOrders: orders.filter((o) => o.status === 'delivered').length,
-      cancelledOrders: orders.filter((o) => o.status === 'cancelled').length,
-      totalRevenue: orders
-        .filter((o) => o.paymentStatus === 'paid')
-        .reduce((sum, o) => sum + o.total, 0),
-      averageOrderValue:
-        orders.length > 0
-          ? Math.round(orders.reduce((sum, o) => sum + o.total, 0) / orders.length)
-          : 0,
-    };
-  }
-
-  // Clear all orders (for testing)
-  clearOrders() {
-    this.orders.clear();
-    console.log('🗑️ Orders cleared');
-  }
-
-  // ==================== UTILITIES ====================
-
-  // Search products
-  searchProducts(query, filters = {}) {
-    return this.getProducts({ ...filters, search: query });
-  }
-
-  // Get product stats
-  getStats() {
-    const products = Array.from(this.products.values());
-    return {
-      totalProducts: products.length,
-      activeProducts: products.filter((p) => p.status === 'active').length,
-      inStockProducts: products.filter((p) => p.isInStock()).length,
-      lowStockProducts: products.filter((p) => p.isLowStock()).length,
-      outOfStockProducts: products.filter((p) => !p.isInStock()).length,
-      totalCategories: this.categories.size,
-      totalValue: products.reduce((sum, p) => sum + p.price * p.stockQuantity, 0),
-    };
-  }
-
-  // Initialize sample data
-  initializeSampleData() {
-    // Sample categories
-    const categories = [
-      { name: 'Chaniya Choli', description: 'Traditional Gujarati attire' },
-      { name: 'Lehenga', description: 'Elegant festive wear' },
-      { name: 'Sarees', description: 'Classic Indian wear' },
-      { name: 'Accessories', description: 'Jewelry and accessories' },
-    ];
-
-    categories.forEach((cat) => {
-      try {
-        this.createCategory(cat);
-      } catch (error) {
-        console.error('Error creating sample category:', error.message);
+      // Set timestamp based on status change
+      if (updates.status && updates.status !== oldStatus) {
+        const statusField = `${updates.status}At`;
+        if (['confirmed', 'shipped', 'delivered', 'cancelled'].includes(updates.status)) {
+          updates[statusField] = new Date();
+        }
       }
-    });
 
-    console.log('✅ Sample data initialized');
+      await order.update(updates, { transaction });
+
+      // Handle inventory on status change
+      if (updates.status === 'cancelled' || updates.status === 'refunded') {
+        // Release reserved inventory
+        for (const item of order.items) {
+          await this.updateInventory(
+            item.productId,
+            'release',
+            item.quantity,
+            `Order ${updates.status}`,
+            order.id
+          );
+        }
+      } else if (updates.status === 'confirmed') {
+        // Actually deduct inventory (convert from reserved to removed)
+        for (const item of order.items) {
+          const inventory = await Inventory.findOne({
+            where: { productId: item.productId },
+            transaction,
+          });
+
+          if (inventory) {
+            await inventory.update(
+              {
+                quantity: inventory.quantity - item.quantity,
+                reserved: inventory.reserved - item.quantity,
+              },
+              { transaction }
+            );
+          }
+        }
+      }
+
+      await transaction.commit();
+
+      // Send notifications
+      if (updates.status && updates.status !== oldStatus) {
+        notifyOrderStatusChange(order.id, updates.status, order.email).catch(console.error);
+      }
+
+      return order.toJSON();
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
   }
 
-  // Clear all data
-  clearAll() {
-    this.products.clear();
-    this.categories.clear();
-    this.inventory.clear();
-    this.orders.clear();
-    console.log('🗑️ All data cleared');
+  // Delete/Cancel order
+  async deleteOrder(id) {
+    return this.updateOrder(id, { status: 'cancelled' });
   }
 
-  // Export data (for backup/migration)
-  exportData() {
-    return {
-      products: Array.from(this.products.values()).map((p) => p.toJSON()),
-      categories: Array.from(this.categories.values()).map((c) => c.toJSON()),
-      inventory: Array.from(this.inventory.values()).map((i) => i.toJSON()),
-      exportedAt: new Date().toISOString(),
-    };
+  // ==================== HELPER METHODS ====================
+
+  // Generate SKU
+  generateSKU() {
+    const prefix = 'CCC';
+    const timestamp = Date.now().toString().slice(-6);
+    const random = Math.random().toString(36).substr(2, 4).toUpperCase();
+    return `${prefix}-${timestamp}-${random}`;
   }
 
-  // Import data (for backup/migration)
-  importData(data) {
-    if (data.categories) {
-      data.categories.forEach((cat) => {
-        const category = new Category(cat);
-        this.categories.set(category.id, category);
-      });
-    }
+  // Generate order number
+  generateOrderNumber() {
+    const prefix = 'ORD';
+    const timestamp = Date.now();
+    const random = Math.random().toString(36).substr(2, 6).toUpperCase();
+    return `${prefix}-${timestamp}-${random}`;
+  }
 
-    if (data.products) {
-      data.products.forEach((prod) => {
-        const product = new Product(prod);
-        this.products.set(product.id, product);
-      });
-    }
+  // Initialize sample data (optional - called from server.js)
+  async initializeSampleData() {
+    const productCount = await Product.count();
 
-    if (data.inventory) {
-      data.inventory.forEach((inv) => {
-        const inventory = new Inventory(inv);
-        this.inventory.set(inventory.productId, inventory);
-      });
+    if (productCount === 0) {
+      console.log('ℹ  No products found. Database is empty. You may want to seed the database.');
     }
-
-    console.log('📥 Data imported successfully');
   }
 }
 
-// Singleton instance
-const db = new Database();
-
-module.exports = db;
+// Export singleton instance
+module.exports = new Database();
