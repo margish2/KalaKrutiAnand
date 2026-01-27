@@ -1,0 +1,256 @@
+/**
+ * Payment UI Styles
+ * Zelle payment, screenshot upload, and payment method selection
+ */
+
+.zelle-payment-section {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2rem;
+}
+
+.payment-instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.instruction-card {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.instruction-card h4 {
+  color: #d4006a;
+  margin-bottom: 1rem;
+  font-size: 1.25rem;
+}
+
+.zelle-details {
+  background: #f8f9fa;
+  padding: 1.5rem;
+  border-radius: 6px;
+  margin-top: 1rem;
+}
+
+.zelle-details p {
+  margin: 0.5rem 0;
+  font-size: 1.1rem;
+}
+
+.zelle-details strong {
+  color: #333;
+  margin-right: 0.5rem;
+}
+
+/* Screenshot Upload */
+.screenshot-upload {
+  margin: 1.5rem 0;
+}
+
+.file-input {
+  display: none;
+}
+
+.file-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem 2rem;
+  background: #f0f0f0;
+  border: 2px dashed #ccc;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+
+.file-label:hover {
+  background: #e8e8e8;
+  border-color: #d4006a;
+}
+
+.file-label i {
+  font-size: 1.5rem;
+  color: #d4006a;
+}
+
+.file-preview {
+  margin-top: 1rem;
+}
+
+.file-preview img {
+  max-width: 100%;
+  max-height: 300px;
+  border-radius: 6px;
+  border: 1px solid #e0e0e0;
+  margin-bottom: 0.5rem;
+}
+
+.file-preview p {
+  color: #666;
+  font-size: 0.9rem;
+}
+
+/* Submit Button */
+#submit-screenshot-btn {
+  width: 100%;
+  margin-top: 1rem;
+  padding: 1rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+#submit-screenshot-btn:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Other Payment Methods */
+.other-payment-methods {
+  background: #f8f9fa;
+  padding: 2rem;
+  border-radius: 8px;
+  margin-top: 2rem;
+}
+
+.other-payment-methods h4 {
+  color: #333;
+  margin-bottom: 1.5rem;
+  text-align: center;
+}
+
+.payment-method-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.payment-method {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.payment-method.disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.payment-method i {
+  font-size: 2.5rem;
+  color: #666;
+  margin-bottom: 0.5rem;
+}
+
+.payment-method span {
+  display: block;
+  font-weight: 500;
+  margin-bottom: 0.25rem;
+}
+
+.payment-method small {
+  color: #999;
+  font-size: 0.85rem;
+}
+
+.support-text {
+  text-align: center;
+  color: #666;
+  margin-top: 1rem;
+}
+
+.support-text a {
+  color: #d4006a;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.support-text a:hover {
+  text-decoration: underline;
+}
+
+/* Success Message */
+.success-message {
+  text-align: center;
+  padding: 3rem 2rem;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.success-icon {
+  font-size: 5rem;
+  color: #28a745;
+  margin-bottom: 1.5rem;
+}
+
+.success-message h2 {
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.success-message p {
+  color: #666;
+  margin: 0.75rem 0;
+  font-size: 1.1rem;
+}
+
+.success-message p strong {
+  color: #d4006a;
+}
+
+.next-steps {
+  background: #f8f9fa;
+  padding: 2rem;
+  border-radius: 8px;
+  margin: 2rem 0;
+  text-align: left;
+}
+
+.next-steps h3 {
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.next-steps ul {
+  list-style: none;
+  padding: 0;
+}
+
+.next-steps li {
+  padding: 0.5rem 0;
+  padding-left: 1.5rem;
+  position: relative;
+}
+
+.next-steps li:before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  color: #28a745;
+  font-weight: bold;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .zelle-payment-section {
+    padding: 1rem;
+  }
+
+  .instruction-card {
+    padding: 1.5rem;
+  }
+
+  .payment-method-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}

@@ -12,7 +12,7 @@
     <!-- Security: Content Security Policy -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.fontcdn.ir; font-src 'self' data: https://fonts.gstatic.com https://cdn.fontcdn.ir; img-src 'self' data: https:; connect-src 'self' https://api.stripe.com https://api.razorpay.com; frame-src https://js.stripe.com https://api.razorpay.com;"
+      content="default-src 'self' http://localhost:*; script-src 'self' 'unsafe-inline' https://js.stripe.com https://checkout.razorpay.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.fontcdn.ir; font-src 'self' data: https://fonts.gstatic.com https://cdn.fontcdn.ir; img-src 'self' data: https: http://localhost:*; connect-src 'self' http://localhost:* https://api.stripe.com https://api.razorpay.com; frame-src https://js.stripe.com https://api.razorpay.com; media-src 'self' http://localhost:*;"
     />
 
     <link rel="stylesheet" href="css/style.css" />
@@ -33,30 +33,20 @@
           <h2>✨ Chaniya Choli Couture</h2>
         </div>
         <!-- Hamburger Menu Button for Mobile -->
-        <button
-          class="hamburger-menu"
-          aria-label="Toggle navigation menu"
-          aria-expanded="false"
-          aria-controls="nav-menu"
-        >
+        <button class="hamburger-menu" aria-label="Toggle navigation menu">
           <span></span>
           <span></span>
           <span></span>
         </button>
         <div class="nav-menu" id="nav-menu">
-          <button
-            class="nav-link"
-            data-section="home"
-            data-i18n="nav.home"
-            aria-label="Go to home page"
-          >
+          <button class="nav-link" data-section="home" data-i18n="nav.home" aria-label="Home">
             Home
           </button>
           <button
             class="nav-link"
             data-section="catalog"
             data-i18n="nav.shop"
-            aria-label="Shop our collections"
+            aria-label="Shop our products"
           >
             Shop
           </button>
@@ -64,7 +54,7 @@
             class="nav-link"
             data-section="customizer"
             data-i18n="nav.customize"
-            aria-label="Customize your outfit"
+            aria-label="Customize your design"
           >
             Customize
           </button>
@@ -72,7 +62,7 @@
             class="nav-link"
             data-section="appointments"
             data-i18n="nav.consultation"
-            aria-label="Book a video consultation"
+            aria-label="Book a consultation"
           >
             Book Consultation
           </button>
@@ -507,6 +497,7 @@
               <button
                 class="btn btn--primary btn--full-width"
                 id="checkout-btn"
+                data-nav="checkout"
                 data-i18n="cart.checkout"
               >
                 Proceed to Checkout
@@ -536,27 +527,45 @@
               <div class="form-grid">
                 <div class="form-group">
                   <label class="form-label">First Name *</label>
-                  <input type="text" class="form-control" required />
+                  <input type="text" id="contact-name" class="form-control" required />
                 </div>
                 <div class="form-group">
                   <label class="form-label">Last Name *</label>
-                  <input type="text" class="form-control" required />
+                  <input type="text" id="contact-lastname" class="form-control" required />
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label">Email *</label>
+                  <input type="email" id="contact-email" class="form-control" required />
+                </div>
+                <div class="form-group full-width">
+                  <label class="form-label">Phone *</label>
+                  <input type="tel" id="contact-phone" class="form-control" required />
                 </div>
                 <div class="form-group full-width">
                   <label class="form-label">Address *</label>
-                  <input type="text" class="form-control" required />
+                  <input type="text" id="shipping-address" class="form-control" required />
                 </div>
                 <div class="form-group">
                   <label class="form-label">City *</label>
-                  <input type="text" class="form-control" required />
+                  <input type="text" id="shipping-city" class="form-control" required />
                 </div>
                 <div class="form-group">
                   <label class="form-label">State *</label>
-                  <input type="text" class="form-control" required />
+                  <input type="text" id="shipping-state" class="form-control" required />
                 </div>
                 <div class="form-group">
                   <label class="form-label">ZIP Code *</label>
-                  <input type="text" class="form-control" required />
+                  <input type="text" id="shipping-zip" class="form-control" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Country *</label>
+                  <input
+                    type="text"
+                    id="shipping-country"
+                    class="form-control"
+                    value="India"
+                    required
+                  />
                 </div>
               </div>
             </div>
@@ -587,34 +596,29 @@
             <div class="checkout-section">
               <h3 data-i18n="checkout.paymentMethod">Payment Method</h3>
               <div class="payment-options">
-                <label class="payment-option">
-                  <input type="radio" name="payment-method" value="card" checked />
-                  <span>Credit/Debit Card</span>
+                <label class="payment-option disabled" title="Coming soon">
+                  <input type="radio" name="payment-method" value="card" disabled />
+                  <span>Credit/Debit Card (Coming Soon)</span>
                 </label>
                 <label class="payment-option">
-                  <input type="radio" name="payment-method" value="zelle" />
+                  <input type="radio" name="payment-method" value="zelle" checked />
                   <span>Zelle Payment</span>
                 </label>
               </div>
 
-              <div class="payment-details" id="card-details">
+              <div class="payment-details hidden" id="card-details">
                 <div class="form-group">
                   <label class="form-label">Card Number *</label>
-                  <input
-                    type="text"
-                    class="form-control"
-                    placeholder="1234 5678 9012 3456"
-                    required
-                  />
+                  <input type="text" class="form-control" placeholder="1234 5678 9012 3456" />
                 </div>
                 <div class="form-grid">
                   <div class="form-group">
                     <label class="form-label">Expiry Date *</label>
-                    <input type="text" class="form-control" placeholder="MM/YY" required />
+                    <input type="text" class="form-control" placeholder="MM/YY" />
                   </div>
                   <div class="form-group">
                     <label class="form-label">CVV *</label>
-                    <input type="text" class="form-control" placeholder="123" required />
+                    <input type="text" class="form-control" placeholder="123" />
                   </div>
                 </div>
               </div>
@@ -640,10 +644,20 @@
                     >Your payment will be verified by our team within 24 hours</small
                   >
                 </div>
+                <div class="form-group">
+                  <label class="form-label">Upload Payment Screenshot (optional)</label>
+                  <input type="file" id="zelle-screenshot" class="form-control" accept="image/*" />
+                  <small class="form-text">Accepted formats: JPG, PNG. Max size 3MB.</small>
+                  <div id="zelle-screenshot-preview" class="form-text"></div>
+                </div>
               </div>
             </div>
 
-            <button type="submit" class="btn btn--primary btn--full-width btn--lg">
+            <button
+              type="submit"
+              id="checkout-submit-btn"
+              class="btn btn--primary btn--full-width btn--lg"
+            >
               Complete Order
             </button>
           </form>

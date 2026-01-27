@@ -5,15 +5,7 @@
 
 const { Op } = require('sequelize');
 const { sequelize } = require('../config/database');
-const {
-  Product,
-  Category,
-  Inventory,
-  Order,
-  NewsletterSubscriber,
-  ChatConversation,
-  ChatMessage,
-} = require('../models/sequelize');
+const { Product, Category, Inventory, Order } = require('../models/sequelize');
 const { notifyOrderStatusChange } = require('../services/notifications');
 
 class Database {
@@ -635,6 +627,74 @@ class Database {
   // Delete/Cancel order
   async deleteOrder(id) {
     return this.updateOrder(id, { status: 'cancelled' });
+  }
+
+  // Update order with payment screenshot (customer uploads)
+  async submitPaymentScreenshot(orderId, screenshotUrl) {
+    const transaction = await sequelize.transaction();
+
+    try {
+      const order = await Order.findByPk(orderId, { transaction });
+
+      if (!order) {
+        throw new Error('Order not found');
+      }
+
+      await order.update(
+        {
+          paymentScreenshotUrl: screenshotUrl,
+          paymentStatus: 'screenshot_submitted',
+          updated_at: new Date(),
+        },
+        { transaction }
+      );
+
+      await transaction.commit();
+      return order.toJSON();
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
+  }
+
+  // Verify Zelle payment (admin action)
+  async verifyZellePayment(orderId, zelleTransactionId, adminId = 'admin') {
+    const transaction = await sequelize.transaction();
+
+    try {
+      const order = await Order.findByPk(orderId, { transaction });
+
+      if (!order) {
+        throw new Error('Order not found');
+      }
+
+      const now = new Date();
+
+      await order.update(
+        {
+          zelleTransactionId,
+          paymentId: zelleTransactionId,
+          paymentStatus: 'payment_verified',
+          paymentVerifiedBy: adminId,
+          paymentVerifiedAt: now,
+          paidAt: now,
+          status: order.status === 'pending' ? 'processing' : order.status,
+          updated_at: now,
+        },
+        { transaction }
+      );
+
+      await transaction.commit();
+
+      // Send confirmation email to customer
+      const orderData = order.toJSON();
+      notifyOrderStatusChange(orderData, null, 'payment_verified').catch(console.error);
+
+      return orderData;
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
   }
 
   // ==================== HELPER METHODS ====================

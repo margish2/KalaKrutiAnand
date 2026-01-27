@@ -1254,6 +1254,40 @@ const Admin = {
       </div>
 
       <div class="order-detail-section">
+        <h3>Payment</h3>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Method:</span>
+          <span class="order-detail-value">${order.paymentMethod || 'Zelle'}</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Status:</span>
+          <span class="order-detail-value" id="payment-status-value">${this.formatStatus(
+            order.paymentStatus || 'pending'
+          )}</span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Screenshot:</span>
+          <span class="order-detail-value">
+            ${
+              order.paymentScreenshotUrl
+                ? `<a href="${order.paymentScreenshotUrl}" target="_blank">View Screenshot</a>`
+                : 'Not submitted'
+            }
+          </span>
+        </div>
+        <div class="order-detail-row">
+          <span class="order-detail-label">Transaction ID:</span>
+          <span class="order-detail-value">
+            <input id="zelle-transaction-id" class="input" placeholder="Enter Zelle transaction ID" value="${
+              order.zelleTransactionId || ''
+            }" />
+          </span>
+        </div>
+        <button id="verify-payment-btn" class="btn-primary" style="margin-top: 10px;">Mark Payment Received</button>
+        <p style="margin-top: 8px; color: #666; font-size: 14px;">Entering a transaction ID will mark payment verified and trigger a confirmation email to the customer.</p>
+      </div>
+
+      <div class="order-detail-section">
         <h3>Order Timeline</h3>
         <div class="order-status-timeline">
           ${order.statusHistory
@@ -1275,6 +1309,11 @@ const Admin = {
     `;
 
     modal.style.display = 'flex';
+
+    const verifyBtn = document.getElementById('verify-payment-btn');
+    if (verifyBtn) {
+      verifyBtn.addEventListener('click', () => this.verifyZellePayment(order.id));
+    }
   },
 
   // Show notify customer modal
@@ -1312,6 +1351,62 @@ const Admin = {
       this.renderOrdersTable();
       this.updateOrdersStats();
       alert(`Order ${orderId} status updated to: ${this.formatStatus(newStatus)}`);
+    }
+  },
+
+  // Verify Zelle payment (admin action)
+  async verifyZellePayment(orderId) {
+    const txnInput = document.getElementById('zelle-transaction-id');
+    if (!txnInput) return;
+
+    const txnId = txnInput.value.trim();
+    const btn = document.getElementById('verify-payment-btn');
+
+    if (!txnId || txnId.length < 4) {
+      alert('Please enter a valid Zelle transaction ID');
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = 'Verifying...';
+    }
+
+    try {
+      const res = await fetch(`/api/orders/${orderId}/payment/verify`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ zelleTransactionId: txnId }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Payment verification failed');
+      }
+
+      const updatedOrder = data.data || {};
+      const statusEl = document.getElementById('payment-status-value');
+      if (statusEl) {
+        statusEl.textContent = this.formatStatus(updatedOrder.paymentStatus || 'payment_verified');
+      }
+
+      // Update local cache if present
+      const idx = this.currentOrders.findIndex((o) => o.id === orderId);
+      if (idx !== -1) {
+        this.currentOrders[idx] = { ...this.currentOrders[idx], ...updatedOrder };
+        this.renderOrdersTable();
+        this.updateOrdersStats();
+      }
+
+      alert('Payment verified and customer notified.');
+    } catch (error) {
+      console.error(error);
+      alert(error.message || 'Failed to verify payment');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = 'Mark Payment Received';
+      }
     }
   },
 
@@ -1757,12 +1852,13 @@ const Admin = {
     tbody.innerHTML = this.currentAppointments
       .map((appointment) => {
         const dateTime = new Date(appointment.date + 'T' + appointment.time);
-        const statusClass = {
-          scheduled: 'badge-info',
-          completed: 'badge-success',
-          cancelled: 'badge-danger',
-          'no-show': 'badge-warning',
-        }[appointment.status] || 'badge-secondary';
+        const statusClass =
+          {
+            scheduled: 'badge-info',
+            completed: 'badge-success',
+            cancelled: 'badge-danger',
+            'no-show': 'badge-warning',
+          }[appointment.status] || 'badge-secondary';
 
         const isToday = this.isToday(dateTime);
         const isPast = dateTime < new Date();
@@ -1770,16 +1866,16 @@ const Admin = {
         return `
           <tr>
             <td>
-              ${dateTime.toLocaleDateString('en-US', { 
-                weekday: 'short', 
-                year: 'numeric', 
-                month: 'short', 
-                day: 'numeric' 
+              ${dateTime.toLocaleDateString('en-US', {
+                weekday: 'short',
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
               })}
               <br>
-              <small style="color: #666;">${dateTime.toLocaleTimeString('en-US', { 
-                hour: '2-digit', 
-                minute: '2-digit' 
+              <small style="color: #666;">${dateTime.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
               })}</small>
             </td>
             <td>${appointment.customerName}</td>

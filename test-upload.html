@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test Upload Endpoint</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 600px;
+        margin: 50px auto;
+        padding: 20px;
+      }
+      .result {
+        margin-top: 20px;
+        padding: 15px;
+        background: #f0f0f0;
+        border-radius: 5px;
+      }
+      .success {
+        background: #d4edda;
+        color: #155724;
+      }
+      .error {
+        background: #f8d7da;
+        color: #721c24;
+      }
+      button {
+        padding: 10px 20px;
+        background: #007bff;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #0056b3;
+      }
+      input[type='file'] {
+        margin: 10px 0;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Test Zelle Payment Screenshot Upload</h1>
+
+    <div>
+      <input type="file" id="fileInput" accept="image/*" />
+      <br /><br />
+      <button onclick="testUpload()">Upload Screenshot</button>
+    </div>
+
+    <div id="result" class="result" style="display: none"></div>
+
+    <script>
+      async function testUpload() {
+        const fileInput = document.getElementById('fileInput');
+        const resultDiv = document.getElementById('result');
+
+        if (!fileInput.files || !fileInput.files[0]) {
+          resultDiv.textContent = 'Please select a file first';
+          resultDiv.className = 'result error';
+          resultDiv.style.display = 'block';
+          return;
+        }
+
+        const formData = new FormData();
+        formData.append('screenshot', fileInput.files[0]);
+
+        try {
+          resultDiv.textContent = 'Uploading...';
+          resultDiv.className = 'result';
+          resultDiv.style.display = 'block';
+
+          const response = await fetch('http://localhost:3001/api/uploads/payment-screenshot', {
+            method: 'POST',
+            body: formData,
+          });
+
+          const data = await response.json();
+
+          if (data.success) {
+            resultDiv.innerHTML = `
+            <strong>✅ Upload Successful!</strong><br>
+            URL: ${data.url}<br>
+            Path: ${data.path}<br>
+            Filename: ${data.filename}
+          `;
+            resultDiv.className = 'result success';
+          } else {
+            resultDiv.textContent = '❌ Upload failed: ' + (data.error || 'Unknown error');
+            resultDiv.className = 'result error';
+          }
+        } catch (error) {
+          resultDiv.textContent = '❌ Error: ' + error.message;
+          resultDiv.className = 'result error';
+        }
+      }
+    </script>
+  </body>
+</html>

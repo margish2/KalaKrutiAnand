@@ -11,6 +11,8 @@ const bodyParser = require('body-parser');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const cookieParser = require('cookie-parser');
+const path = require('path');
+const fs = require('fs');
 require('dotenv').config();
 
 // Database configuration
@@ -40,6 +42,7 @@ const chatRoutes = require('./routes/chat');
 const newsletterRoutes = require('./routes/newsletter');
 const currencyRoutes = require('./routes/currency');
 const returnsRoutes = require('./routes/returns');
+const uploadRoutes = require('./routes/uploads');
 const { initSignalingServer } = require('./signaling/signaling-server');
 console.log('✅ Routes loaded successfully');
 
@@ -119,6 +122,13 @@ app.use(
   })
 );
 
+// Static serving for uploaded assets
+const uploadsDir = uploadRoutes.uploadDir || path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+app.use('/uploads', express.static(uploadsDir));
+
 // Parse cookies with secure settings
 app.use(cookieParser(process.env.COOKIE_SECRET || 'kalakruti-secret-key'));
 
@@ -156,6 +166,7 @@ app.use('/api/chat', chatRoutes);
 app.use('/api/newsletter', newsletterRoutes);
 app.use('/api/currency', currencyRoutes);
 app.use('/api/returns', returnsRoutes);
+app.use('/api/uploads', uploadRoutes.router);
 
 // Apply strict rate limiting to privacy endpoints (sensitive operations)
 app.use('/api/privacy', strictLimiter, privacyRoutes);

@@ -286,4 +286,74 @@ router.post('/:id/cancel', authenticate, verifyOrderOwnership(db), (req, res) =>
   }
 });
 
+// ==================== ZELLE PAYMENT ====================
+
+/**
+ * POST /api/orders/:id/payment/screenshot
+ * Upload payment screenshot for Zelle payment
+ * Body: { screenshotUrl } - URL/path to uploaded screenshot
+ * Public endpoint - allows guest checkout
+ */
+router.post('/:id/payment/screenshot', async (req, res) => {
+  try {
+    const { screenshotUrl } = req.body;
+
+    if (!screenshotUrl) {
+      return res.status(400).json({
+        success: false,
+        error: 'Screenshot URL is required',
+      });
+    }
+
+    const order = await db.submitPaymentScreenshot(req.params.id, screenshotUrl);
+
+    res.json({
+      success: true,
+      message:
+        'Payment screenshot submitted successfully. Our team will verify your payment shortly.',
+      data: order,
+    });
+  } catch (error) {
+    const status = error.message === 'Order not found' ? 404 : 400;
+    res.status(status).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
+/**
+ * POST /api/orders/:id/payment/verify
+ * Verify Zelle payment with transaction ID (Admin only)
+ * Body: { zelleTransactionId }
+ * Requires admin authentication
+ */
+router.post('/:id/payment/verify', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const { zelleTransactionId } = req.body;
+
+    if (!zelleTransactionId) {
+      return res.status(400).json({
+        success: false,
+        error: 'Zelle transaction ID is required',
+      });
+    }
+
+    const adminId = req.user?.id || 'admin';
+    const order = await db.verifyZellePayment(req.params.id, zelleTransactionId, adminId);
+
+    res.json({
+      success: true,
+      message: 'Payment verified successfully. Confirmation email sent to customer.',
+      data: order,
+    });
+  } catch (error) {
+    const status = error.message === 'Order not found' ? 404 : 400;
+    res.status(status).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
 module.exports = router;

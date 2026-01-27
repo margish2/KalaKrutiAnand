@@ -46,10 +46,16 @@ class Order {
     this.actualDelivery = data.actualDelivery || null;
 
     // Payment information
-    this.paymentMethod = data.paymentMethod || ''; // 'card', 'upi', 'cod', 'netbanking'
-    this.paymentStatus = data.paymentStatus || 'pending'; // pending, paid, failed, refunded
-    this.paymentId = data.paymentId || null; // Payment gateway transaction ID
+    this.paymentMethod = data.paymentMethod || ''; // 'zelle', 'card', 'upi', 'cod', 'netbanking'
+    this.paymentStatus = data.paymentStatus || 'pending'; // pending, screenshot_submitted, payment_verified, paid, failed, refunded
+    this.paymentId = data.paymentId || null; // Payment gateway transaction ID or Zelle transaction ID (entered by admin)
     this.paidAt = data.paidAt || null;
+
+    // Zelle-specific fields
+    this.paymentScreenshotUrl = data.paymentScreenshotUrl || null; // Customer uploaded screenshot
+    this.zelleTransactionId = data.zelleTransactionId || null; // Admin-entered Zelle transaction ID
+    this.paymentVerifiedBy = data.paymentVerifiedBy || null; // Admin ID who verified payment
+    this.paymentVerifiedAt = data.paymentVerifiedAt || null;
 
     // Order status and timeline
     this.status = data.status || 'pending'; // pending, confirmed, processing, shipped, delivered, cancelled
@@ -196,6 +202,50 @@ class Order {
   }
 
   /**
+   * Update Zelle payment with screenshot
+   * @param {string} screenshotUrl - URL/path to payment screenshot
+   */
+  submitPaymentScreenshot(screenshotUrl) {
+    this.paymentScreenshotUrl = screenshotUrl;
+    this.paymentStatus = 'screenshot_submitted';
+    this.updatedAt = new Date().toISOString();
+
+    this.timeline.push({
+      status: this.status,
+      timestamp: new Date().toISOString(),
+      message: 'Payment screenshot submitted by customer',
+      updatedBy: 'customer',
+    });
+  }
+
+  /**
+   * Verify Zelle payment (admin action)
+   * @param {string} zelleTransactionId - Zelle transaction ID from admin
+   * @param {string} adminId - Admin user ID who verified
+   */
+  verifyZellePayment(zelleTransactionId, adminId = 'admin') {
+    this.zelleTransactionId = zelleTransactionId;
+    this.paymentId = zelleTransactionId; // Also set paymentId for consistency
+    this.paymentStatus = 'payment_verified';
+    this.paymentVerifiedBy = adminId;
+    this.paymentVerifiedAt = new Date().toISOString();
+    this.paidAt = new Date().toISOString();
+    this.updatedAt = new Date().toISOString();
+
+    // Update order status to processing
+    if (this.status === 'pending') {
+      this.status = 'processing';
+    }
+
+    this.timeline.push({
+      status: this.status,
+      timestamp: new Date().toISOString(),
+      message: `Payment verified - Zelle Transaction ID: ${zelleTransactionId}`,
+      updatedBy: adminId,
+    });
+  }
+
+  /**
    * Check if order can be cancelled
    * @returns {boolean} True if order can be cancelled
    */
@@ -295,6 +345,10 @@ class Order {
       paymentStatus: this.paymentStatus,
       paymentId: this.paymentId,
       paidAt: this.paidAt,
+      paymentScreenshotUrl: this.paymentScreenshotUrl,
+      zelleTransactionId: this.zelleTransactionId,
+      paymentVerifiedBy: this.paymentVerifiedBy,
+      paymentVerifiedAt: this.paymentVerifiedAt,
       status: this.status,
       timeline: this.timeline,
       notes: this.notes,

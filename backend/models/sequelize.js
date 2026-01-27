@@ -327,11 +327,36 @@ const Order = sequelize.define(
       type: DataTypes.STRING,
     },
     paymentStatus: {
-      type: DataTypes.ENUM('pending', 'paid', 'failed', 'refunded'),
+      type: DataTypes.ENUM(
+        'pending',
+        'screenshot_submitted',
+        'payment_verified',
+        'paid',
+        'failed',
+        'refunded'
+      ),
       defaultValue: 'pending',
     },
     paymentTransactionId: {
       type: DataTypes.STRING,
+    },
+
+    // Zelle-specific payment fields
+    paymentScreenshotUrl: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    zelleTransactionId: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    paymentVerifiedBy: {
+      type: DataTypes.STRING,
+      allowNull: true,
+    },
+    paymentVerifiedAt: {
+      type: DataTypes.DATE,
+      allowNull: true,
     },
 
     // Order status
