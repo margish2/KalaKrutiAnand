@@ -32,7 +32,7 @@
     "sequelize": "^6.37.7",
     "socket.io": "^4.8.3",
     "socket.io-client": "^4.8.3",
-    "twilio": "^5.12.1"
+    "twilio": "^5.12.2"
   },
   "devDependencies": {
     "@commitlint/cli": "^20.4.1",
