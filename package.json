@@ -49,6 +49,6 @@
     "vitest": "^4.0.17"
   },
   "dependencies": {
-    "multer": "^2.0.2"
+    "multer": "^2.1.0"
   }
 }
