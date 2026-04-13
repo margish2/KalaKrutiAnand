@@ -39,6 +39,20 @@ function generateOTP() {
 }
 
 /**
+ * Validate an email address.
+ * Uses a simple bounded regex (avoids ReDoS) plus a max-length guard.
+ * @param {string} email
+ * @returns {boolean}
+ */
+function isValidEmail(email) {
+  return (
+    typeof email === 'string' &&
+    email.length <= 254 &&
+    /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)
+  );
+}
+
+/**
  * Hash an OTP with a random salt using SHA-256.
  * @param {string} otp
  * @returns {{ hash: string, salt: string }}
@@ -149,7 +163,7 @@ const otpVerifyIPLimiter = rateLimit({
 router.post('/send', otpSendIPLimiter, async (req, res) => {
   const { email } = req.body;
 
-  if (!email || typeof email !== 'string' || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+  if (!email || !isValidEmail(email)) {
     return res.status(400).json({ success: false, error: 'A valid email address is required.' });
   }
 
