@@ -2398,6 +2398,40 @@ a:hover {
   margin-bottom: var(--container-padding);
 }
 
+.auth-subtitle {
+  color: var(--color-text-secondary);
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.otp-input {
+  font-size: 24px;
+  letter-spacing: 8px;
+  text-align: center;
+}
+
+.form-error {
+  color: var(--color-red-500);
+  background: rgba(var(--color-red-500-rgb), 0.08);
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+
+.otp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.otp-cooldown {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
 .link-btn {
   background: none;
   border: none;
@@ -2409,6 +2443,12 @@ a:hover {
 
 .link-btn:hover {
   color: var(--color-link-hover);
+}
+
+.link-btn:disabled {
+  color: var(--color-text-secondary);
+  cursor: not-allowed;
+  text-decoration: none;
 }
 
 .orders-list {
