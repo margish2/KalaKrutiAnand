@@ -8,7 +8,8 @@ import { Notify } from '../utils/notify.js';
 import { Validator } from '../utils/validation.js';
 import { Orders } from './orders.js';
 
-const OTP_API_BASE = 'http://localhost:3001/api/auth/otp';
+const OTP_API_BASE = '/api/auth/otp';
+const SESSION_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 export const Account = {
   currentUser: null,
@@ -287,7 +288,7 @@ export const Account = {
   async _createSession(data) {
     Storage.set('userSession', {
       token: data.token,
-      expiresAt: Date.now() + 24 * 60 * 60 * 1000, // 24 hours
+      expiresAt: Date.now() + SESSION_TTL_MS,
     });
 
     const user = {

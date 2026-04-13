@@ -34,8 +34,8 @@ const cooldownStore = new Map();
  */
 function generateOTP() {
   const min = Math.pow(10, OTP_LENGTH - 1);
-  const max = Math.pow(10, OTP_LENGTH) - 1;
-  return crypto.randomInt(min, max + 1).toString();
+  const max = Math.pow(10, OTP_LENGTH);
+  return crypto.randomInt(min, max).toString().padStart(OTP_LENGTH, '0');
 }
 
 /**
@@ -149,7 +149,7 @@ const otpVerifyIPLimiter = rateLimit({
 router.post('/send', otpSendIPLimiter, async (req, res) => {
   const { email } = req.body;
 
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!email || typeof email !== 'string' || email.length > 254 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
     return res.status(400).json({ success: false, error: 'A valid email address is required.' });
   }
 
@@ -235,9 +235,9 @@ router.post('/verify', otpVerifyIPLimiter, async (req, res) => {
     });
   }
 
-  stored.attempts += 1;
-
   if (!verifyOTPHash(otpCode, stored.hash, stored.salt)) {
+    // Increment attempt counter only on failure
+    stored.attempts += 1;
     const attemptsLeft = OTP_MAX_ATTEMPTS - stored.attempts;
     const message =
       attemptsLeft > 0
@@ -254,7 +254,10 @@ router.post('/verify', otpVerifyIPLimiter, async (req, res) => {
   // Allow the email to request a new OTP right away after successful login
   cooldownStore.delete(emailKey);
 
-  // Issue a session token
+  // Issue a session token.
+  // NOTE: This is a placeholder. In production, replace with a signed JWT or a
+  // server-side session stored in a database/Redis, and validate it on every
+  // protected request.
   const sessionToken = crypto.randomBytes(32).toString('hex');
 
   console.log(`✅ OTP verified for ${emailKey}`);

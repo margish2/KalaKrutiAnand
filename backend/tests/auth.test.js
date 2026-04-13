@@ -35,8 +35,8 @@ describe('OTP helper functions', () => {
 
   test('generateOTP produces different values on subsequent calls', () => {
     const otps = new Set(Array.from({ length: 20 }, generateOTP));
-    // With 6 digits there are 900 000 possibilities; 20 unique results are very likely
-    expect(otps.size).toBeGreaterThan(1);
+    // With 900 000 possible 6-digit values, 20 calls should yield ≥18 unique results
+    expect(otps.size).toBeGreaterThanOrEqual(18);
   });
 
   test('hashOTP returns a non-empty hash and salt', () => {
