@@ -28,6 +28,7 @@ process.on('unhandledRejection', (reason, promise) => {
 });
 
 console.log('📦 Loading routes...');
+const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
 const categoryRoutes = require('./routes/categories');
 const inventoryRoutes = require('./routes/inventory');
@@ -145,6 +146,7 @@ app.get('/health', (req, res) => {
 });
 
 // API routes
+app.use('/api/auth/otp', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/inventory', inventoryRoutes);
