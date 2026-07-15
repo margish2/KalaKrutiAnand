@@ -21,7 +21,7 @@ const {
  * Query params: customerId, customerEmail, status, paymentStatus, startDate, endDate, search, sortBy, page, limit
  * Admin only - requires authentication
  */
-router.get('/', authenticate, requireAdmin, (req, res) => {
+router.get('/', authenticate, requireAdmin, async (req, res) => {
   try {
     const filters = {
       customerId: req.query.customerId,
@@ -36,7 +36,7 @@ router.get('/', authenticate, requireAdmin, (req, res) => {
       limit: req.query.limit,
     };
 
-    const result = db.getOrders(filters);
+    const result = await db.getOrders(filters);
 
     res.json({
       success: true,
@@ -56,9 +56,9 @@ router.get('/', authenticate, requireAdmin, (req, res) => {
  * Get order statistics
  * Admin only - requires authentication
  */
-router.get('/stats', authenticate, requireAdmin, (req, res) => {
+router.get('/stats', authenticate, requireAdmin, async (req, res) => {
   try {
-    const stats = db.getOrderStats();
+    const stats = await db.getOrderStats();
 
     res.json({
       success: true,
@@ -77,7 +77,7 @@ router.get('/stats', authenticate, requireAdmin, (req, res) => {
  * Get orders for a specific customer
  * Requires authentication - users can only see their own orders, admins can see all
  */
-router.get('/customer/:customerId', authenticate, (req, res) => {
+router.get('/customer/:customerId', authenticate, async (req, res) => {
   try {
     // Non-admin users can only see their own orders
     if (req.user.role !== 'admin' && req.params.customerId !== req.user.id) {
@@ -87,7 +87,7 @@ router.get('/customer/:customerId', authenticate, (req, res) => {
       });
     }
 
-    const orders = db.getCustomerOrders(req.params.customerId);
+    const orders = await db.getCustomerOrders(req.params.customerId);
 
     res.json({
       success: true,
@@ -107,9 +107,9 @@ router.get('/customer/:customerId', authenticate, (req, res) => {
  * Get single order by ID
  * Requires authentication - users can only see their own orders, admins can see all
  */
-router.get('/:id', authenticate, verifyOrderOwnership(db), (req, res) => {
+router.get('/:id', authenticate, verifyOrderOwnership(db), async (req, res) => {
   try {
-    const order = db.getOrder(req.params.id);
+    const order = await db.getOrder(req.params.id);
 
     if (!order) {
       return res.status(404).json({
@@ -123,7 +123,8 @@ router.get('/:id', authenticate, verifyOrderOwnership(db), (req, res) => {
       data: order,
     });
   } catch (error) {
-    res.status(500).json({
+    const status = error.message === 'Order not found' ? 404 : 500;
+    res.status(status).json({
       success: false,
       error: error.message,
     });
@@ -154,9 +155,9 @@ router.get('/number/:orderNumber', verifyGuestOrder(db), (req, res) => {
  * POST /api/orders
  * Create a new order
  */
-router.post('/', (req, res) => {
+router.post('/', async (req, res) => {
   try {
-    const order = db.createOrder(req.body);
+    const order = await db.createOrder(req.body);
 
     res.status(201).json({
       success: true,
@@ -176,9 +177,9 @@ router.post('/', (req, res) => {
  * Update order
  * Requires authentication and admin access
  */
-router.put('/:id', authenticate, requireAdmin, (req, res) => {
+router.put('/:id', authenticate, requireAdmin, async (req, res) => {
   try {
-    const order = db.updateOrder(req.params.id, req.body);
+    const order = await db.updateOrder(req.params.id, req.body);
 
     res.json({
       success: true,
@@ -200,7 +201,7 @@ router.put('/:id', authenticate, requireAdmin, (req, res) => {
  * Body: { status, message, updatedBy }
  * Requires admin authentication
  */
-router.patch('/:id/status', authenticate, requireAdmin, (req, res) => {
+router.patch('/:id/status', authenticate, requireAdmin, async (req, res) => {
   try {
     const { status, message, updatedBy } = req.body;
 
@@ -211,7 +212,12 @@ router.patch('/:id/status', authenticate, requireAdmin, (req, res) => {
       });
     }
 
-    const order = db.updateOrderStatus(req.params.id, status, message || '', updatedBy || 'system');
+    const order = await db.updateOrderStatus(
+      req.params.id,
+      status,
+      message || '',
+      updatedBy || 'system'
+    );
 
     res.json({
       success: true,
@@ -233,7 +239,7 @@ router.patch('/:id/status', authenticate, requireAdmin, (req, res) => {
  * Body: { trackingNumber, carrier }
  * Requires admin authentication
  */
-router.patch('/:id/tracking', authenticate, requireAdmin, (req, res) => {
+router.patch('/:id/tracking', authenticate, requireAdmin, async (req, res) => {
   try {
     const { trackingNumber, carrier } = req.body;
 
@@ -244,7 +250,7 @@ router.patch('/:id/tracking', authenticate, requireAdmin, (req, res) => {
       });
     }
 
-    const order = db.addOrderTracking(req.params.id, trackingNumber, carrier);
+    const order = await db.addOrderTracking(req.params.id, trackingNumber, carrier);
 
     res.json({
       success: true,
@@ -266,11 +272,11 @@ router.patch('/:id/tracking', authenticate, requireAdmin, (req, res) => {
  * Body: { reason, cancelledBy }
  * Requires authentication - users can only cancel their own orders
  */
-router.post('/:id/cancel', authenticate, verifyOrderOwnership(db), (req, res) => {
+router.post('/:id/cancel', authenticate, verifyOrderOwnership(db), async (req, res) => {
   try {
     const { reason, cancelledBy } = req.body;
 
-    const order = db.cancelOrder(req.params.id, reason || '', cancelledBy || 'customer');
+    const order = await db.cancelOrder(req.params.id, reason || '', cancelledBy || 'customer');
 
     res.json({
       success: true,

@@ -15,9 +15,9 @@ app.use(bodyParser.json());
 app.use('/api/orders', orderRoutes);
 
 describe('Orders API', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     // Clear orders before each test
-    database.clearOrders();
+    await database.clearOrders();
   });
 
   describe('POST /api/orders', () => {
