@@ -26,7 +26,7 @@ class I18n {
 
   async loadTranslations(lang) {
     try {
-      const response = await fetch(`/locales/${lang}.json`);
+      const response = await fetch(`/locales/${lang}.json?v=3`);
       if (response.ok) {
         this.translations = await response.json();
       } else {
