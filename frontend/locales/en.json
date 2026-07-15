@@ -46,17 +46,23 @@
   },
   "nav": {
     "home": "Home",
+    "shop": "Shop",
     "catalog": "Shop Our Collections",
+    "customize": "Customize",
     "customizer": "Design Your Own",
+    "consultation": "Book Consultation",
     "bookConsultation": "Book Consultation",
     "contact": "Contact Us",
     "cart": "Cart",
+    "trackOrder": "Track Order",
     "account": "My Account"
   },
   "hero": {
     "title": "Exquisite Chaniya Choli Designs",
     "subtitle": "Custom-made traditional wear with premium fabrics",
-    "cta": "Shop Now"
+    "cta": "Shop Now",
+    "designBtn": "Design Your Own",
+    "browseBtn": "Browse Collections"
   },
   "products": {
     "title": "Our Collections",
@@ -131,9 +137,12 @@
     "choliStyle": "Choli Style",
     "chaniyaStyle": "Chaniya Style",
     "fabric": "Select Fabric",
+    "selectFabric": "1. Fabric",
     "color": "Choose Color",
+    "selectColor": "2. Color",
     "embroidery": "Embroidery Type",
-    "measurements": "Enter Measurements",
+    "selectPattern": "3. Pattern",
+    "measurements": "5. Measurements",
     "preview": "Preview Design",
     "saveDesign": "Save Design",
     "orderCustom": "Order Custom Design"

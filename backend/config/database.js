@@ -4,7 +4,13 @@
  */
 
 const { Sequelize } = require('sequelize');
+const pg = require('pg');
 require('dotenv').config();
+
+// Parse numeric/decimal pg types as JS floats instead of strings
+pg.types.setTypeParser(1700, (val) => parseFloat(val)); // numeric / decimal
+pg.types.setTypeParser(700, (val) => parseFloat(val)); // float4
+pg.types.setTypeParser(701, (val) => parseFloat(val)); // float8
 
 const sequelize = new Sequelize(
   process.env.DB_NAME || 'kalakruti_db',

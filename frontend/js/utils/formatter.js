@@ -19,7 +19,7 @@ export const Formatter = {
     };
 
     const format = formats[currency] || formats.USD;
-    const formatted = amount.toFixed(2);
+    const formatted = Number(amount || 0).toFixed(2);
 
     return format.position === 'before'
       ? `${format.symbol}${formatted}`

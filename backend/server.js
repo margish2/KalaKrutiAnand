@@ -47,6 +47,23 @@ const uploadRoutes = require('./routes/uploads');
 const { initSignalingServer } = require('./signaling/signaling-server');
 console.log('✅ Routes loaded successfully');
 
+// Allowed origins helper (used by both Express CORS and Socket.IO)
+const allowedOrigins = [
+  process.env.FRONTEND_URL || 'http://localhost:3000',
+  'http://localhost:8080',
+  'http://localhost:3000',
+  'http://127.0.0.1:8080',
+  'http://127.0.0.1:3000',
+];
+const corsOriginFn = (origin, callback) => {
+  // Allow requests with no origin (mobile apps, server-to-server, curl)
+  if (!origin || allowedOrigins.includes(origin)) {
+    callback(null, origin || true);
+  } else {
+    callback(null, false);
+  }
+};
+
 // Initialize Express app
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -55,7 +72,7 @@ const PORT = process.env.PORT || 3001;
 const server = http.createServer(app);
 const io = socketIo(server, {
   cors: {
-    origin: [process.env.FRONTEND_URL || 'http://localhost:3000', 'http://localhost:8080'],
+    origin: corsOriginFn,
     methods: ['GET', 'POST'],
     credentials: true,
   },
@@ -118,7 +135,7 @@ const strictLimiter = rateLimit({
 // Enable CORS for frontend
 app.use(
   cors({
-    origin: [process.env.FRONTEND_URL || 'http://localhost:3000', 'http://localhost:8080'],
+    origin: corsOriginFn,
     credentials: true,
   })
 );
