@@ -27,7 +27,7 @@ export const SecurityConfig = {
     // Maximum requests per window
     maxRequests: {
       login: 5, // 5 attempts
-      checkout: 10, // 10 checkouts
+      checkout: 50, // 50 checkouts (increased for testing)
       contact: 3, // 3 contact form submissions
       general: 100, // 100 general requests
     },

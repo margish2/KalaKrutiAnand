@@ -120,7 +120,11 @@ export const API = {
    */
   async post(endpoint, data) {
     try {
-      const response = await fetch(endpoint, {
+      const url = endpoint.startsWith('http')
+        ? endpoint
+        : `${this.backendURL}/${endpoint.replace(/^\/+/, '')}`;
+
+      const response = await fetch(url, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -135,6 +139,34 @@ export const API = {
       return await response.json();
     } catch (error) {
       console.error(`Error posting to ${endpoint}:`, error);
+      throw error;
+    }
+  },
+
+  /**
+   * Upload file(s) using multipart/form-data
+   * @param {string} endpoint - Endpoint path
+   * @param {FormData} formData - Form data containing files
+   * @returns {Promise<Object>} Response data
+   */
+  async upload(endpoint, formData) {
+    try {
+      const url = endpoint.startsWith('http')
+        ? endpoint
+        : `${this.backendURL}/${endpoint.replace(/^\/+/, '')}`;
+
+      const response = await fetch(url, {
+        method: 'POST',
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+
+      return await response.json();
+    } catch (error) {
+      console.error(`Error uploading to ${endpoint}:`, error);
       throw error;
     }
   },
@@ -575,17 +607,8 @@ export const API = {
 
   /**
    * Get all appointments
-   * @param {Object} filters - Filter options
    * @returns {Promise<Array>} List of appointments
    */
-  async getAppointments(filters = {}) {
-    if (this.useBackend) {
-      const response = await this.get('appointments', filters);
-      return response.data || response;
-    } else {
-      throw new Error('Backend required for appointments');
-    }
-  },
 
   /**
    * Get appointment by ID

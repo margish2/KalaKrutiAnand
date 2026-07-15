@@ -5,20 +5,91 @@
 
 const { Op } = require('sequelize');
 const { sequelize } = require('../config/database');
-const {
-  Product,
-  Category,
-  Inventory,
-  Order,
-  NewsletterSubscriber,
-  ChatConversation,
-  ChatMessage,
-} = require('../models/sequelize');
+const { Product, Category, Inventory, Order } = require('../models/sequelize');
 const { notifyOrderStatusChange } = require('../services/notifications');
 
 class Database {
   constructor() {
     // Database connection is managed by Sequelize config
+  }
+
+  // Normalize persisted order shape for API/test compatibility
+  mapOrderForApi(order) {
+    const data = order?.toJSON ? order.toJSON() : order;
+
+    return {
+      ...data,
+      customerId: data.customerId || data.userId || null,
+      customerEmail: data.customerEmail || data.email || data.customer?.email || '',
+      customerName: data.customerName || data.customer?.name || '',
+      customerPhone: data.customerPhone || data.customer?.phone || '',
+      shippingCost: data.shippingCost !== undefined ? data.shippingCost : (data.shipping ?? 0),
+    };
+  }
+
+  // Normalize incoming payload so legacy and current clients both work
+  normalizeOrderInput(orderData = {}) {
+    const items = Array.isArray(orderData.items) ? orderData.items : [];
+    const subtotal =
+      orderData.subtotal !== undefined
+        ? Number(orderData.subtotal)
+        : items.reduce(
+            (sum, item) => sum + Number(item.price || 0) * Number(item.quantity || 0),
+            0
+          );
+    const shipping =
+      orderData.shipping !== undefined
+        ? Number(orderData.shipping)
+        : Number(orderData.shippingCost || 0);
+    const tax = Number(orderData.tax || 0);
+    const discount = Number(orderData.discount || 0);
+    const total =
+      orderData.total !== undefined
+        ? Number(orderData.total)
+        : Math.max(0, subtotal + shipping + tax - discount);
+
+    const customer = orderData.customer || {
+      name: orderData.customerName || orderData.shippingAddress?.name || '',
+      email: orderData.customerEmail || orderData.email || '',
+      phone: orderData.customerPhone || orderData.shippingAddress?.phone || '',
+    };
+
+    return {
+      ...orderData,
+      userId: orderData.userId || orderData.customerId || null,
+      email: orderData.email || orderData.customerEmail || customer.email,
+      customer,
+      items,
+      subtotal,
+      shipping,
+      tax,
+      discount,
+      total,
+      shippingAddress: orderData.shippingAddress || {},
+    };
+  }
+
+  validateOrderInput(orderData = {}) {
+    const errors = [];
+
+    const email = orderData.email || orderData.customerEmail || orderData.customer?.email;
+    if (!email || !String(email).includes('@')) {
+      errors.push('Valid customer email is required');
+    }
+
+    if (!Array.isArray(orderData.items) || orderData.items.length === 0) {
+      errors.push('Order must include at least one item');
+    }
+
+    if (Number(orderData.total || 0) <= 0) {
+      errors.push('Order total must be greater than 0');
+    }
+
+    if (!orderData.shippingAddress || !orderData.shippingAddress.address) {
+      errors.push('Shipping address is required');
+    }
+
+    return errors;
   }
 
   // ==================== PRODUCTS ====================
@@ -453,31 +524,45 @@ class Database {
     const transaction = await sequelize.transaction();
 
     try {
+      const validationErrors = this.validateOrderInput(orderData);
+      if (validationErrors.length > 0) {
+        throw new Error(validationErrors[0]);
+      }
+
+      const normalizedOrder = this.normalizeOrderInput(orderData);
+
       // Generate order number
-      if (!orderData.orderNumber) {
-        orderData.orderNumber = this.generateOrderNumber();
+      if (!normalizedOrder.orderNumber) {
+        normalizedOrder.orderNumber = this.generateOrderNumber();
       }
 
       // Create order
-      const order = await Order.create(orderData, { transaction });
+      const order = await Order.create(normalizedOrder, { transaction });
 
-      // Reserve inventory for ordered items
-      for (const item of orderData.items) {
-        await this.updateInventory(
-          item.productId,
-          'reserve',
-          item.quantity,
-          'Order created',
-          order.id
-        );
+      // Reserve inventory for ordered items when inventory records exist.
+      for (const item of normalizedOrder.items) {
+        const inventory = await Inventory.findOne({
+          where: { productId: item.productId },
+          transaction,
+        });
+
+        if (inventory) {
+          await this.updateInventory(
+            item.productId,
+            'reserve',
+            item.quantity,
+            'Order created',
+            order.id
+          );
+        }
       }
 
       await transaction.commit();
 
       // Send notifications (async, don't wait)
-      notifyOrderStatusChange(order.id, 'pending', order.email).catch(console.error);
+      notifyOrderStatusChange(order.id, 'pending', normalizedOrder.email).catch(console.error);
 
-      return order.toJSON();
+      return this.mapOrderForApi(order);
     } catch (error) {
       await transaction.rollback();
       throw error;
@@ -492,7 +577,7 @@ class Database {
       throw new Error('Order not found');
     }
 
-    return order.toJSON();
+    return this.mapOrderForApi(order);
   }
 
   // Get order by order number
@@ -505,19 +590,19 @@ class Database {
       throw new Error('Order not found');
     }
 
-    return order.toJSON();
+    return this.mapOrderForApi(order);
   }
 
   // Get orders with filters
   async getOrders(filters = {}) {
     const where = {};
 
-    if (filters.userId) {
-      where.userId = filters.userId;
+    if (filters.userId || filters.customerId) {
+      where.userId = filters.userId || filters.customerId;
     }
 
-    if (filters.email) {
-      where.email = filters.email;
+    if (filters.email || filters.customerEmail) {
+      where.email = filters.email || filters.customerEmail;
     }
 
     if (filters.status) {
@@ -552,7 +637,7 @@ class Database {
     });
 
     return {
-      orders: orders.map((o) => o.toJSON()),
+      orders: orders.map((o) => this.mapOrderForApi(o)),
       pagination: {
         page,
         limit,
@@ -625,6 +710,107 @@ class Database {
         notifyOrderStatusChange(order.id, updates.status, order.email).catch(console.error);
       }
 
+      return this.mapOrderForApi(order);
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
+  }
+
+  // Update order status (compatibility wrapper used by routes/tests)
+  async updateOrderStatus(id, status, message = '', updatedBy = 'system') {
+    return this.updateOrder(id, { status, notes: message, updatedBy });
+  }
+
+  // Get customer orders (compatibility wrapper used by routes)
+  async getCustomerOrders(customerId) {
+    const result = await this.getOrders({ userId: customerId });
+    return result.orders;
+  }
+
+  // Add tracking details (compatibility wrapper used by routes)
+  async addOrderTracking(id, trackingNumber, carrier) {
+    return this.updateOrder(id, {
+      trackingNumber,
+      carrier,
+      status: 'shipped',
+      shippedAt: new Date(),
+    });
+  }
+
+  // Cancel order (compatibility wrapper used by routes)
+  async cancelOrder(id, reason = '', cancelledBy = 'customer') {
+    return this.updateOrder(id, {
+      status: 'cancelled',
+      notes: reason,
+      cancelledBy,
+      cancelledAt: new Date(),
+    });
+  }
+
+  // Order stats summary (used by admin dashboard and tests)
+  async getOrderStats() {
+    const orders = await Order.findAll();
+
+    const stats = {
+      totalOrders: orders.length,
+      pendingOrders: 0,
+      confirmedOrders: 0,
+      processingOrders: 0,
+      shippedOrders: 0,
+      deliveredOrders: 0,
+      cancelledOrders: 0,
+      totalRevenue: 0,
+    };
+
+    for (const order of orders) {
+      const data = order.toJSON();
+
+      if (data.status === 'pending') stats.pendingOrders += 1;
+      if (data.status === 'confirmed') stats.confirmedOrders += 1;
+      if (data.status === 'processing') stats.processingOrders += 1;
+      if (data.status === 'shipped') stats.shippedOrders += 1;
+      if (data.status === 'delivered') stats.deliveredOrders += 1;
+      if (data.status === 'cancelled') stats.cancelledOrders += 1;
+
+      stats.totalRevenue += Number(data.total || 0);
+    }
+
+    return stats;
+  }
+
+  // Delete/Cancel order
+  async deleteOrder(id) {
+    return this.updateOrder(id, { status: 'cancelled' });
+  }
+
+  // Clear orders (used by integration tests)
+  async clearOrders() {
+    await Order.destroy({ where: {} });
+    return { success: true };
+  }
+
+  // Update order with payment screenshot (customer uploads)
+  async submitPaymentScreenshot(orderId, screenshotUrl) {
+    const transaction = await sequelize.transaction();
+
+    try {
+      const order = await Order.findByPk(orderId, { transaction });
+
+      if (!order) {
+        throw new Error('Order not found');
+      }
+
+      await order.update(
+        {
+          paymentScreenshotUrl: screenshotUrl,
+          paymentStatus: 'screenshot_submitted',
+          updated_at: new Date(),
+        },
+        { transaction }
+      );
+
+      await transaction.commit();
       return order.toJSON();
     } catch (error) {
       await transaction.rollback();
@@ -632,9 +818,44 @@ class Database {
     }
   }
 
-  // Delete/Cancel order
-  async deleteOrder(id) {
-    return this.updateOrder(id, { status: 'cancelled' });
+  // Verify Zelle payment (admin action)
+  async verifyZellePayment(orderId, zelleTransactionId, adminId = 'admin') {
+    const transaction = await sequelize.transaction();
+
+    try {
+      const order = await Order.findByPk(orderId, { transaction });
+
+      if (!order) {
+        throw new Error('Order not found');
+      }
+
+      const now = new Date();
+
+      await order.update(
+        {
+          zelleTransactionId,
+          paymentId: zelleTransactionId,
+          paymentStatus: 'payment_verified',
+          paymentVerifiedBy: adminId,
+          paymentVerifiedAt: now,
+          paidAt: now,
+          status: order.status === 'pending' ? 'processing' : order.status,
+          updated_at: now,
+        },
+        { transaction }
+      );
+
+      await transaction.commit();
+
+      // Send confirmation email to customer
+      const orderData = order.toJSON();
+      notifyOrderStatusChange(orderData, null, 'payment_verified').catch(console.error);
+
+      return orderData;
+    } catch (error) {
+      await transaction.rollback();
+      throw error;
+    }
   }
 
   // ==================== HELPER METHODS ====================

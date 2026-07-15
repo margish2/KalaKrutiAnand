@@ -12,6 +12,7 @@ import { notificationService } from '../services/notification-service.js';
 import { Shipping } from './shipping.js';
 import { Payment } from './payment.js';
 import { analytics } from '../utils/analytics.js';
+import { API } from '../utils/api.js';
 
 export const Checkout = {
   orderData: {
@@ -19,11 +20,12 @@ export const Checkout = {
     shipping: {},
     payment: {},
   },
-  paymentMethod: 'card',
+  paymentMethod: 'zelle',
   paymentResult: null,
   shippingMethod: 'standard',
   shippingCost: 0,
   cartData: null,
+  zelleScreenshotFile: null,
 
   /**
    * Initialize checkout
@@ -42,6 +44,9 @@ export const Checkout = {
 
     // Set up payment method listeners
     this.setupPaymentMethodListeners();
+
+    // Set up Zelle screenshot upload
+    this.setupZelleUploadListener();
 
     // Set up form submission
     this.setupFormSubmission();
@@ -312,18 +317,55 @@ export const Checkout = {
     this.paymentMethod = method;
     Payment.setMethod(method);
 
-    // Hide all payment forms
-    document.querySelectorAll('.payment-form').forEach((form) => {
-      form.style.display = 'none';
-    });
+    const cardDetails = document.getElementById('card-details');
+    const zelleDetails = document.getElementById('zelle-details');
 
-    // Show selected payment form
-    const selectedForm = document.getElementById(`${method}-form`);
-    if (selectedForm) {
-      selectedForm.style.display = 'block';
+    if (cardDetails) cardDetails.classList.add('hidden');
+    if (zelleDetails) zelleDetails.classList.add('hidden');
+
+    if (method === 'zelle' && zelleDetails) {
+      zelleDetails.classList.remove('hidden');
+    }
+    if (method === 'card' && cardDetails) {
+      cardDetails.classList.remove('hidden');
     }
 
     console.log(`💳 Payment method set to: ${method}`);
+  },
+
+  // Handle Zelle screenshot upload
+  setupZelleUploadListener() {
+    const fileInput = document.getElementById('zelle-screenshot');
+    const preview = document.getElementById('zelle-screenshot-preview');
+
+    if (!fileInput) return;
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) {
+        this.zelleScreenshotFile = null;
+        if (preview) preview.textContent = '';
+        return;
+      }
+
+      if (!file.type.startsWith('image/')) {
+        Notify.error('Please upload an image file');
+        fileInput.value = '';
+        return;
+      }
+
+      if (file.size > 5 * 1024 * 1024) {
+        Notify.error('File size must be under 5MB');
+        fileInput.value = '';
+        return;
+      }
+
+      // Store the file itself instead of converting to base64
+      this.zelleScreenshotFile = file;
+      if (preview) {
+        preview.textContent = `Attached: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+      }
+    });
   },
 
   // Setup form submission
@@ -374,32 +416,10 @@ export const Checkout = {
     }
 
     // Validate payment details based on method
-    if (this.paymentMethod === 'card') {
-      const cardNumber = document.getElementById('card-number')?.value;
-      const cardExpiry = document.getElementById('card-expiry')?.value;
-      const cardCVV = document.getElementById('card-cvv')?.value;
-
-      if (!cardNumber || !Validator.isValidCardNumber(cardNumber)) {
-        errors.push('Please enter a valid card number');
-      }
-
-      if (!Validator.isRequired(cardExpiry)) {
-        errors.push('Card expiry date is required');
-      }
-
-      if (!cardCVV || !Validator.isValidCVV(cardCVV)) {
-        errors.push('Please enter a valid CVV');
-      }
-    } else if (this.paymentMethod === 'zelle') {
-      const zelleEmail = document.getElementById('zelle-email')?.value;
+    if (this.paymentMethod === 'zelle') {
       const transactionId = document.getElementById('zelle-transaction-id')?.value;
-
-      if (!zelleEmail || !Validator.isValidEmail(zelleEmail)) {
-        errors.push('Please enter a valid Zelle email');
-      }
-
-      if (!Validator.isRequired(transactionId)) {
-        errors.push('Transaction ID is required');
+      if (!Validator.isRequired(transactionId) || transactionId.trim().length < 5) {
+        errors.push('Please enter a valid Zelle transaction ID');
       }
     }
 
@@ -473,78 +493,125 @@ export const Checkout = {
       // Track begin checkout
       analytics.beginCheckout(checkoutData.items, checkoutData.total);
 
-      // Process payment first
-      let paymentData = null;
-      if (this.paymentMethod === 'zelle') {
-        const transactionId = document.getElementById('zelle-transaction-id')?.value;
-        paymentData = {
-          transactionId: transactionId,
-          email: this.orderData.contact.email,
-          amount: checkoutData.total,
-        };
-
-        // Process Zelle payment
-        try {
-          this.paymentResult = await Payment.processPayment(paymentData);
-
-          if (!this.paymentResult.success) {
-            Notify.error(this.paymentResult.message || 'Payment processing failed');
-            return;
-          }
-
-          // Add payment info to order data
-          this.orderData.payment.paymentId = this.paymentResult.paymentId;
-          this.orderData.payment.status = this.paymentResult.status;
-          this.orderData.payment.transactionId = transactionId;
-
-          Notify.info(this.paymentResult.message);
-        } catch (error) {
-          console.error('❌ Payment error:', error);
-          Notify.error(error.message || 'Payment processing failed. Please try again.');
-          return;
-        }
-      } else {
-        // For other payment methods (card, paypal, razorpay)
+      // Zelle payment only for now
+      if (this.paymentMethod !== 'zelle') {
         Notify.warning('Only Zelle payment is currently supported. Other methods coming soon!');
         return;
       }
 
-      const orderDetails = {
-        orderId: this.generateOrderId(),
-        items: checkoutData.items,
-        totals: {
-          subtotal: checkoutData.subtotal,
-          tax: checkoutData.tax,
-          total: checkoutData.total,
+      const transactionId = document.getElementById('zelle-transaction-id')?.value;
+      const paymentValidation = Payment.validatePaymentData('zelle', {
+        transactionId,
+        email: this.orderData.contact.email,
+        amount: checkoutData.total,
+      });
+
+      if (!paymentValidation.isValid) {
+        paymentValidation.errors.forEach((err) => Notify.error(err));
+        return;
+      }
+
+      // Upload screenshot to server if provided
+      let screenshotUrl = null;
+      if (this.zelleScreenshotFile) {
+        try {
+          const formData = new FormData();
+          formData.append('screenshot', this.zelleScreenshotFile);
+
+          const uploadResponse = await API.upload('uploads/payment-screenshot', formData);
+
+          if (!uploadResponse.success) {
+            throw new Error('Screenshot upload failed');
+          }
+
+          screenshotUrl = uploadResponse.url;
+        } catch (uploadError) {
+          console.error('Screenshot upload failed:', uploadError);
+          Notify.error('Failed to upload screenshot. Proceeding without it.');
+          // Continue without screenshot
+        }
+      }
+
+      // Build payload for backend
+      const payload = {
+        email: this.orderData.contact.email,
+        customer: {
+          name: this.orderData.contact.name,
+          email: this.orderData.contact.email,
+          phone: this.orderData.contact.phone,
         },
-        ...this.orderData,
-        createdAt: new Date().toISOString(),
+        items: checkoutData.items,
+        subtotal: checkoutData.subtotal,
+        shipping: this.shippingCost,
+        tax: checkoutData.tax,
+        discount: 0,
+        total: checkoutData.total,
+        currency: 'INR',
+        shippingAddress: {
+          name: this.orderData.contact.name,
+          address: this.orderData.shipping.address,
+          city: this.orderData.shipping.city,
+          state: this.orderData.shipping.state,
+          postalCode: this.orderData.shipping.zipCode,
+          country: this.orderData.shipping.country || 'India',
+          phone: this.orderData.contact.phone,
+        },
+        shippingMethod: this.shippingMethod,
+        paymentMethod: 'zelle',
+        paymentStatus: screenshotUrl ? 'screenshot_submitted' : 'pending',
+        zelleTransactionId: transactionId,
+        paymentScreenshotUrl: screenshotUrl,
       };
 
-      // TODO: Send to backend API when available
-      // const response = await API.post('/orders', orderDetails);
+      const response = await API.post('orders', payload);
 
-      // For now, simulate successful order
-      await this.simulateOrderProcessing(orderDetails);
+      if (!response.success) {
+        throw new Error(response.error || 'Order creation failed');
+      }
 
-      // Send order confirmation notifications
-      await this.sendOrderNotifications(orderDetails);
+      const order = response.data;
 
       // Track purchase conversion
       analytics.purchase({
-        orderNumber: orderDetails.orderId,
-        total: orderDetails.totals.total,
-        tax: orderDetails.totals.tax,
-        items: orderDetails.items,
+        orderNumber: order.orderNumber || order.id,
+        total: order.total,
+        tax: order.tax,
+        items: order.items,
       });
 
       // Clear cart
       Cart.clear();
 
       // Show confirmation
-      this.showConfirmation(orderDetails);
+      this.showConfirmation({
+        orderId: order.orderNumber || order.id,
+        createdAt: order.createdAt,
+        items: order.items,
+        totals: {
+          subtotal: order.subtotal,
+          tax: order.tax,
+          total: order.total,
+        },
+        contact: {
+          name: order.customerName,
+          email: order.customerEmail,
+          phone: order.customerPhone,
+        },
+        shipping: {
+          address: order.shippingAddress?.address,
+          city: order.shippingAddress?.city,
+          state: order.shippingAddress?.state,
+          zipCode: order.shippingAddress?.postalCode,
+        },
+        payment: {
+          method: order.paymentMethod,
+          status: order.paymentStatus,
+          transactionId: order.zelleTransactionId,
+          paymentId: order.paymentId,
+        },
+      });
 
-      console.log('✅ Order placed successfully:', orderDetails.orderId);
+      console.log('✅ Order placed successfully:', order.orderNumber || order.id);
     } catch (error) {
       console.error('❌ Order processing failed:', error);
       Notify.error('Order processing failed. Please try again.');
@@ -634,16 +701,14 @@ export const Checkout = {
     `;
 
     // Show payment status if Zelle
-    if (
-      orderDetails.payment.method === 'zelle' &&
-      orderDetails.payment.status === 'pending_verification'
-    ) {
+    if (orderDetails.payment.method === 'zelle') {
       html += `
         <div class="alert alert--warning">
           <strong>⏳ Payment Verification Pending</strong>
           <p>Your Zelle payment is being verified by our team. You will receive a confirmation email once verified (usually within 24 hours).</p>
-          <p><strong>Transaction ID:</strong> ${orderDetails.payment.transactionId}</p>
-          <p><strong>Payment ID:</strong> ${orderDetails.payment.paymentId}</p>
+          <p><strong>Status:</strong> ${orderDetails.payment.status || 'pending'}</p>
+          <p><strong>Transaction ID:</strong> ${orderDetails.payment.transactionId || 'N/A'}</p>
+          <p><strong>Payment ID:</strong> ${orderDetails.payment.paymentId || 'N/A'}</p>
         </div>
       `;
     }

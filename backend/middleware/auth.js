@@ -62,9 +62,25 @@ const optionalAuth = (req, res, next) => {
  * Used to check if the authenticated user owns the order
  */
 const verifyOrderOwnership = (database) => {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const orderId = req.params.id || req.params.orderId;
-    const order = database.getOrder(orderId);
+    let order;
+
+    try {
+      order = await database.getOrder(orderId);
+    } catch (error) {
+      if (error.message === 'Order not found') {
+        return res.status(404).json({
+          success: false,
+          error: 'Order not found',
+        });
+      }
+
+      return res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
 
     if (!order) {
       return res.status(404).json({
@@ -81,7 +97,9 @@ const verifyOrderOwnership = (database) => {
 
     // Check if user owns the order (by customerId or email)
     const userOwnsOrder =
-      order.customerId === req.user.id || order.customerEmail === req.user.email;
+      (order.customerId || order.userId) === req.user.id ||
+      (order.customerEmail || order.email || '').toLowerCase() ===
+        (req.user.email || '').toLowerCase();
 
     if (!userOwnsOrder) {
       return res.status(403).json({
@@ -100,7 +118,7 @@ const verifyOrderOwnership = (database) => {
  * Allows tracking orders by order number + email verification
  */
 const verifyGuestOrder = (database) => {
-  return (req, res, next) => {
+  return async (req, res, next) => {
     const { orderNumber } = req.params;
     const email = req.query.email || req.body.email;
 
@@ -111,7 +129,23 @@ const verifyGuestOrder = (database) => {
       });
     }
 
-    const order = database.getOrderByNumber(orderNumber);
+    let order;
+
+    try {
+      order = await database.getOrderByNumber(orderNumber);
+    } catch (error) {
+      if (error.message === 'Order not found') {
+        return res.status(404).json({
+          success: false,
+          error: 'Order not found',
+        });
+      }
+
+      return res.status(500).json({
+        success: false,
+        error: error.message,
+      });
+    }
 
     if (!order) {
       return res.status(404).json({
@@ -121,7 +155,8 @@ const verifyGuestOrder = (database) => {
     }
 
     // Verify email matches
-    if (order.customerEmail.toLowerCase() !== email.toLowerCase()) {
+    const orderEmail = (order.customerEmail || order.email || '').toLowerCase();
+    if (orderEmail !== email.toLowerCase()) {
       return res.status(404).json({
         success: false,
         error: 'Order not found',

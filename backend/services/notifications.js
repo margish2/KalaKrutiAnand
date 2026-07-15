@@ -103,6 +103,38 @@ const templates = {
     `,
     sms: 'Your order {orderNumber} has been cancelled. Contact us if you have any questions.',
   },
+
+  paymentVerified: {
+    subject: 'Payment Received - Order in Process - {orderNumber}',
+    email: `
+      <h2>Payment Received!</h2>
+      <p>Hi {customerName},</p>
+      <p>Great news! We have received and verified your Zelle payment.</p>
+      
+      <h3>Order Details</h3>
+      <p><strong>Order Number:</strong> {orderNumber}</p>
+      <p><strong>Transaction ID:</strong> {zelleTransactionId}</p>
+      <p><strong>Amount Paid:</strong> ₹{total}</p>
+      <p><strong>Status:</strong> Order in Process</p>
+      
+      <h3>What's Next?</h3>
+      <p>Your custom Chaniya Choli is now being crafted with care. Please note:</p>
+      <ul>
+        <li><strong>Expected Wait Time:</strong> 2-3 months</li>
+        <li>Each piece is handcrafted to perfection</li>
+        <li>We'll keep you updated on the progress</li>
+      </ul>
+      
+      <h3>Need Help or Have Questions?</h3>
+      <p>Book a consultation with our team: <a href="{consultationLink}" style="color: #d4006a; font-weight: bold;">Schedule Appointment</a></p>
+      
+      <p>Track your order: <a href="{trackingLink}">{trackingLink}</a></p>
+      
+      <p>Thank you for choosing KalaKruti Anand!</p>
+      <p style="color: #666; font-size: 12px;">For support, contact us at support@kalakrutianand.com</p>
+    `,
+    sms: 'Payment received for order {orderNumber}! Your custom piece is now in process. Expected wait: 2-3 months. Track: {trackingLink}',
+  },
 };
 
 /**
@@ -191,6 +223,8 @@ async function sendOrderNotification(order, eventType) {
 
   // Prepare data for templates
   const trackingLink = `http://localhost:3000/?track=${order.orderNumber}`;
+  const consultationLink =
+    process.env.CONSULTATION_BOOKING_URL || 'http://localhost:8080/video-consultation.html';
   const data = {
     customerName: order.customerName,
     customerEmail: order.customerEmail,
@@ -204,6 +238,8 @@ async function sendOrderNotification(order, eventType) {
       : 'TBD',
     items: formatItems(order.items),
     trackingLink,
+    consultationLink,
+    zelleTransactionId: order.zelleTransactionId || 'N/A',
     reason: order.cancelReason || 'N/A',
   };
 
@@ -233,6 +269,7 @@ async function notifyOrderStatusChange(order, oldStatus, newStatus) {
     shipped: 'orderShipped',
     delivered: 'orderDelivered',
     cancelled: 'orderCancelled',
+    payment_verified: 'paymentVerified',
   };
 
   const eventType = eventMap[newStatus];
